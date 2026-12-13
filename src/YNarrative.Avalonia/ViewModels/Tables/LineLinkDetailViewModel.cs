@@ -115,7 +115,7 @@ public partial class LineLinkDetailViewModel : ViewModelBase
             lineLink.Note = Note.Trim();
 
             _lineLinkDataService.UpdateLineLink(lineLink);
-            selected.Update(lineLink, _lineContext);
+            selected.Update(lineLink);
 
             _logService.Info("已保存");
         }
@@ -161,8 +161,8 @@ public partial class LineLinkDetailViewModel : ViewModelBase
             ToLineOptions.Add(new StringOption(line.Id, $"{line.Id} {line.DefaultText}"));
         }
 
-        SelectedFromLine = FromLineOptions.FirstOrDefault(option => option.Id == selected.FromLineId);
-        SelectedToLine = ToLineOptions.FirstOrDefault(option => option.Id == selected.ToLineId);
+        SelectedFromLine = FromLineOptions.FirstOrDefault(option => option.Id == _lineContext[selected.Uid].Id);
+        SelectedToLine = ToLineOptions.FirstOrDefault(option => option.Id == _lineContext[selected.Uid].Id);
         Seq = selected.Seq;
         Label = selected.Label;
         Note = selected.Note;

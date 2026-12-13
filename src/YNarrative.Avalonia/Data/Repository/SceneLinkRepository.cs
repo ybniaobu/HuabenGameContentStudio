@@ -18,7 +18,7 @@ public sealed class SceneLinkRepository
     /// <remarks>
     /// 调用前应保证 sceneLinkData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, TableData<SceneLinkInfo> sceneLinkData)
+    public void Load(SqliteConnection connection, UidTableData<SceneLinkInfo> sceneLinkData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

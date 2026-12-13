@@ -232,7 +232,7 @@ public partial class SceneTableViewModel : ViewModelBase
     // ================================================================================
 
     /// <summary>
-    /// 项目打开后初始化章节筛选和场景表格。
+    /// 当项目打开时刷新章节选项。
     /// </summary>
     private void OnProjectOpened()
     {
@@ -240,7 +240,7 @@ public partial class SceneTableViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 项目关闭后清空场景表格。
+    /// 当项目关闭时清空表格数据和选项。
     /// </summary>
     private void OnProjectClosed()
     {
@@ -252,21 +252,18 @@ public partial class SceneTableViewModel : ViewModelBase
     }
     
     /// <summary>
-    /// 当前章节筛选变化时刷新表格。
+    /// 当选中的章节选项改变时刷新表格。
     /// </summary>
-    /// <param name="value">新的章节筛选。</param>
     partial void OnSelectedChapterOptionChanged(StringOption? value)
     {
         ApplyFilter();
     }
     
     /// <summary>
-    /// 重新生成章节筛选选项并保留当前筛选章节。
+    /// 重新生成章节选项并保留当前选中的章节。
     /// </summary>
     public void RefreshChapterOptions()
     {
-        string? selectedChapterId = SelectedChapterOption?.Id;
-
         ChapterOptions.Clear();
         ChapterOptions.Add(new StringOption(OptionIds.All, "全部场景"));
         ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档场景"));
@@ -278,6 +275,7 @@ public partial class SceneTableViewModel : ViewModelBase
                 $"{BusinessIdFormatter.GetChapterName(chapter.Id)} {chapter.Title}"));
         }
 
+        string? selectedChapterId = SelectedChapterOption?.Id;
         SelectedChapterOption = ChapterOptions.FirstOrDefault(option => option.Id == selectedChapterId)
                                 ?? ChapterOptions[0];
 
@@ -285,10 +283,10 @@ public partial class SceneTableViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 按当前章节筛选选项重建场景表格行。
+    /// 按当前章节选项重建场景表格行。
     /// </summary>
     /// <remarks>
-    /// TODO: 每次筛选变化时都是清除所有行后重新添加，未来可能需要优化。
+    /// TODO: 每次选中的章节选项变化时都是清除所有行后重新添加，未来实现虚拟化时同时优化。
     /// </remarks>
     private void ApplyFilter()
     {

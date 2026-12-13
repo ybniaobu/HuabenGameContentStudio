@@ -14,11 +14,19 @@ public static class BusinessIdFormatter
     
     public static string GetChapterName(ReadOnlySpan<char> id)
     {
-        if (id.StartsWith("ch", StringComparison.OrdinalIgnoreCase) &&
-            int.TryParse(id.Slice(2), out int number) &&
-            number >= 0)
+        if (int.TryParse(id.Slice(2), out int number) && number >= 0)
         {
             return $"第{ToChineseNumber(number)}章";
+        }
+
+        throw new ArgumentException($"Invalid business ID format: {id}", nameof(id));
+    }
+    
+    public static string GetSceneName(ReadOnlySpan<char> id)
+    {
+        if (int.TryParse(id.Slice(6), out int number) && number >= 0)
+        {
+            return $"场景{ToChineseNumber(number)}";
         }
 
         throw new ArgumentException($"Invalid business ID format: {id}", nameof(id));

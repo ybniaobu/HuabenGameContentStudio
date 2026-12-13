@@ -48,7 +48,7 @@ public partial class DataTableViewModel : ViewModelBase
         LineDetail = new LineDetailViewModel(LineTable, projectSessionService, lineDataService, logService);
 
         LineLinkDataService lineLinkDataService = new(projectStorage);
-        LineLinkTable = new LineLinkTableViewModel(projectSessionService, lineLinkDataService);
+        LineLinkTable = new LineLinkTableViewModel(projectSessionService, lineLinkDataService, logService);
         LineLinkDetail = new LineLinkDetailViewModel(LineLinkTable, projectSessionService, lineLinkDataService, logService);
     }
     

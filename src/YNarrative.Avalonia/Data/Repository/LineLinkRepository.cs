@@ -18,7 +18,7 @@ public sealed class LineLinkRepository
     /// <remarks>
     /// 调用前应保证 lineLinkData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, TableData<LineLinkInfo> lineLinkData)
+    public void Load(SqliteConnection connection, UidTableData<LineLinkInfo> lineLinkData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

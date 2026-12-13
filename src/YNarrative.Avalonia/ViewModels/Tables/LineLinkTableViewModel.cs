@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Microsoft.Data.Sqlite;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YNarrative.Avalonia.Models;
@@ -10,8 +11,12 @@ using YNarrative.Avalonia.Services;
 namespace YNarrative.Avalonia.ViewModels.Tables;
 
 /// <summary>
-/// 表示 <c>line_links</c> 表格中的一行显示数据。
+/// 表示 <c>line_links</c> 表格中的一行显示数据，供 TableView 绑定。
 /// </summary>
+/// <remarks>
+/// 该类只负责显示，数据仍以 <see cref="LineLinkInfo"/> 为准
+/// TODO: 未来大型表格可能需要使用虚拟化技术来优化性能。
+/// </remarks>
 public partial class LineLinkTableRow : ObservableObject
 {
     public long Uid { get; }
@@ -29,12 +34,6 @@ public partial class LineLinkTableRow : ObservableObject
     public partial long? ToLine { get; set; }
 
     [ObservableProperty]
-    public partial string FromLineId { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string ToLineId { get; set; } = string.Empty;
-
-    [ObservableProperty]
     public partial int Seq { get; set; }
 
     [ObservableProperty]
@@ -42,50 +41,65 @@ public partial class LineLinkTableRow : ObservableObject
 
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StyleText))]
+    public partial LinkStyle Style { get; set; } = LinkStyle.Solid;
+    
+    public string StyleText => Style.ToDisplayName();
 
-    public LineLinkTableRow(
-        LineLinkInfo lineLink,
-        KeyedTableData<LineInfo> lineContext)
+    /// <summary>
+    /// 使用台词连线数据初始化表格行。
+    /// </summary>
+    /// <param name="lineLink">台词连线。</param>
+    public LineLinkTableRow(LineLinkInfo lineLink)
     {
         Uid = lineLink.Uid;
-        ChapterUid = lineLink.ChapterUid;
-        SceneUid = lineLink.SceneUid;
-        Update(lineLink, lineContext);
+        Update(lineLink);
     }
 
-    public void Update(
-        LineLinkInfo lineLink,
-        KeyedTableData<LineInfo> lineContext)
+    /// <summary>
+    /// 使用最新的台词连线数据更新当前行。
+    /// </summary>
+    /// <param name="lineLink">最新的台词连线。</param>
+    public void Update(LineLinkInfo lineLink)
     {
+        ChapterUid = lineLink.ChapterUid;
+        SceneUid = lineLink.SceneUid;
         FromLine = lineLink.FromLine;
         ToLine = lineLink.ToLine;
         Seq = lineLink.Seq;
         Label = lineLink.Label;
         Note = lineLink.Note;
+        Style = lineLink.Style;
     }
 }
 
 /// <summary>
-/// 管理 <c>line_links</c> 表格的章节/场景筛选和连线增删操作。
+/// 表示 <c>line_links</c> 表格的 ViewModel，负责管理表格行的显示和操作。
 /// </summary>
 public partial class LineLinkTableViewModel : ViewModelBase
 {
+    private readonly KeyedTableData<ChapterInfo> _chapterData;
+    private readonly KeyedTableData<SceneInfo> _sceneData;
+    private readonly KeyedTableData<LineInfo> _lineData;
+    private readonly UidTableData<LineLinkInfo> _lineLinkData;
+    
     private readonly ProjectSessionService _projectSessionService;
-    private readonly KeyedTableData<ChapterInfo> _chapterContext;
-    private readonly KeyedTableData<SceneInfo> _sceneContext;
-    private readonly KeyedTableData<LineInfo> _lineContext;
-    private readonly UidTableData<LineLinkInfo> _lineLinkContext;
     private readonly LineLinkDataService _lineLinkDataService;
+    private readonly LogService _logService;
 
     public LineLinkTableViewModel(
         ProjectSessionService projectSessionService,
-        LineLinkDataService lineLinkDataService)
+        LineLinkDataService lineLinkDataService,
+        LogService logService)
     {
+        _logService = logService;
         _projectSessionService = projectSessionService;
-        _chapterContext = projectSessionService.ChapterData;
-        _sceneContext = projectSessionService.SceneData;
-        _lineContext = projectSessionService.LineData;
-        _lineLinkContext = projectSessionService.LineLinkData;
+        _chapterData = projectSessionService.ChapterData;
+        _sceneData = projectSessionService.SceneData;
+        _lineData = projectSessionService.LineData;
+        _lineLinkData = projectSessionService.LineLinkData;
         _lineLinkDataService = lineLinkDataService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
@@ -119,9 +133,9 @@ public partial class LineLinkTableViewModel : ViewModelBase
         ChapterOptions.Add(new StringOption(null, "全部章节"));
         ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档"));
 
-        for (int i = 0; i < _chapterContext.Count; i++)
+        for (int i = 0; i < _chapterData.Count; i++)
         {
-            ChapterInfo chapter = _chapterContext[i];
+            ChapterInfo chapter = _chapterData[i];
             ChapterOptions.Add(new StringOption(chapter.Id, $"{chapter.Id} {chapter.Title}"));
         }
 
@@ -141,7 +155,7 @@ public partial class LineLinkTableViewModel : ViewModelBase
 
         SceneInfo? scene = unassignedScene
             ? null
-            : _sceneContext[sceneId!];
+            : _sceneData[sceneId!];
 
         if (!unassignedScene && scene is null)
         {
@@ -149,10 +163,10 @@ public partial class LineLinkTableViewModel : ViewModelBase
         }
 
         ChapterInfo? chapter = scene?.ChapterUid is long chapterUid
-            ? _chapterContext.Items.FirstOrDefault(item => item.Uid == chapterUid)
+            ? _chapterData.Items.FirstOrDefault(item => item.Uid == chapterUid)
             : null;
 
-        LineInfo[] lines = _lineContext.Items
+        LineInfo[] lines = _lineData.Items
             .Where(line =>
                 unassignedChapter
                     ? line.ChapterUid is null
@@ -180,9 +194,9 @@ public partial class LineLinkTableViewModel : ViewModelBase
 
         _lineLinkDataService.AddLineLink(lineLink); // TODO：加入保存功能后，移出
 
-        _lineLinkContext.Add(lineLink);
+        _lineLinkData.Add(lineLink);
 
-        LineLinkTableRow row = new(lineLink, _lineContext);
+        LineLinkTableRow row = new(lineLink);
         Rows.Add(row);
         SelectedRowIndex = Rows.Count - 1;
     }
@@ -197,7 +211,7 @@ public partial class LineLinkTableViewModel : ViewModelBase
             return;
         }
 
-        LineLinkInfo? lineLink = _lineLinkContext.Items
+        LineLinkInfo? lineLink = _lineLinkData.Items
             .FirstOrDefault(item => item.Uid == selected.Uid);
 
         if (lineLink is null)
@@ -208,7 +222,7 @@ public partial class LineLinkTableViewModel : ViewModelBase
         int index = Rows.IndexOf(selected);
 
         _lineLinkDataService.DeleteLineLink(lineLink);
-        _lineLinkContext.Remove(lineLink);
+        _lineLinkData.Remove(lineLink);
         Rows.RemoveAt(index);
 
         SelectedRowIndex = Rows.Count == 0
@@ -240,15 +254,15 @@ public partial class LineLinkTableViewModel : ViewModelBase
 
         ChapterInfo? chapter = string.IsNullOrWhiteSpace(chapterId) || unassignedChapter
             ? null
-            : _chapterContext[chapterId];
+            : _chapterData[chapterId];
 
         SceneOptions.Clear();
         SceneOptions.Add(new StringOption(null, "全部场景"));
         SceneOptions.Add(new StringOption(OptionIds.Unassigned, "未归档场景"));
 
-        for (int i = 0; i < _sceneContext.Count; i++)
+        for (int i = 0; i < _sceneData.Count; i++)
         {
-            SceneInfo scene = _sceneContext[i];
+            SceneInfo scene = _sceneData[i];
 
             if (unassignedChapter && scene.ChapterUid is not null)
             {
@@ -278,18 +292,18 @@ public partial class LineLinkTableViewModel : ViewModelBase
 
         ChapterInfo? chapter = string.IsNullOrWhiteSpace(chapterId) || unassignedChapter
             ? null
-            : _chapterContext[chapterId];
+            : _chapterData[chapterId];
         SceneInfo? scene = string.IsNullOrWhiteSpace(sceneId) || unassignedScene
             ? null
-            : _sceneContext[sceneId];
+            : _sceneData[sceneId];
 
         SelectedRow = null;
         SelectedRowIndex = -1;
         Rows.Clear();
 
-        for (int i = 0; i < _lineLinkContext.Count; i++)
+        for (int i = 0; i < _lineLinkData.Count; i++)
         {
-            LineLinkInfo lineLink = _lineLinkContext[i];
+            LineLinkInfo lineLink = _lineLinkData[i];
 
             if (unassignedChapter && lineLink.ChapterUid is not null)
             {
@@ -311,7 +325,7 @@ public partial class LineLinkTableViewModel : ViewModelBase
                 continue;
             }
 
-            Rows.Add(new LineLinkTableRow(lineLink, _lineContext));
+            Rows.Add(new LineLinkTableRow(lineLink));
         }
     }
 
@@ -319,9 +333,9 @@ public partial class LineLinkTableViewModel : ViewModelBase
     {
         int maxSeq = 0;
 
-        for (int i = 0; i < _lineLinkContext.Count; i++)
+        for (int i = 0; i < _lineLinkData.Count; i++)
         {
-            LineLinkInfo lineLink = _lineLinkContext[i];
+            LineLinkInfo lineLink = _lineLinkData[i];
 
             if (lineLink.FromLine == fromLineUid)
             {

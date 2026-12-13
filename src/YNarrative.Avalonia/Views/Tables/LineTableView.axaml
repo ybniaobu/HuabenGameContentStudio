@@ -101,11 +101,11 @@
                                      Width="80"
                                      Binding="{Binding FlowTypeText}" />
 
-                    <TableViewColumn Header="文本"
+                    <TableViewColumn Header="台词文本"
                                      Width="280"
                                      Binding="{Binding DefaultText}" />
 
-                    <TableViewColumn Header="一次性"
+                    <TableViewColumn Header="是否一次性"
                                      Width="80"
                                      Binding="{Binding Once}" />
                     
