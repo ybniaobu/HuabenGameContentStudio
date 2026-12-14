@@ -20,13 +20,13 @@ public partial class CharacterDetailViewModel : ViewModelBase
     private readonly KeyedTableData<CharacterInfo> _characterData;
     
     private readonly CharacterDataService _characterDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public CharacterDetailViewModel(
         CharacterTableViewModel characterTable,
         ProjectSessionService projectSessionService,
         CharacterDataService characterDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _characterTable = characterTable;
         _characterTable.PropertyChanged += OnCharacterTablePropertyChanged;
@@ -34,7 +34,7 @@ public partial class CharacterDetailViewModel : ViewModelBase
         _characterData = projectSessionService.CharacterData;
         
         _characterDataService = characterDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     // ================================================================================
@@ -102,7 +102,7 @@ public partial class CharacterDetailViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
     

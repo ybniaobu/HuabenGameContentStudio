@@ -125,12 +125,12 @@ public partial class LineTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly LineDataService _lineDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public LineTableViewModel(
         ProjectSessionService projectSessionService, 
         LineDataService lineDataService, 
-        LogService logService)
+        ConsoleService consoleService)
     {
         _chapterData = projectSessionService.ChapterData;
         _characterData = projectSessionService.CharacterData;
@@ -139,7 +139,7 @@ public partial class LineTableViewModel : ViewModelBase
         
         _projectSessionService = projectSessionService;
         _lineDataService = lineDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -219,7 +219,7 @@ public partial class LineTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"添加台词失败: {e.Message}");
+            _consoleService.Error($"添加台词失败: {e.Message}");
             return;
         }
 
@@ -243,7 +243,7 @@ public partial class LineTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"删除台词失败: {e.Message}");
+            _consoleService.Error($"删除台词失败: {e.Message}");
             return;
         }
         
@@ -292,7 +292,6 @@ public partial class LineTableViewModel : ViewModelBase
     /// <summary>
     /// 当选中的场景选项改变时刷新表格。
     /// </summary>
-    /// <param name="value"></param>
     partial void OnSelectedSceneOptionChanged(StringOption? value)
     {
         ApplyFilter();

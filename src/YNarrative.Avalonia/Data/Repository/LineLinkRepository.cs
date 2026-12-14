@@ -160,8 +160,8 @@ public sealed class LineLinkRepository
         command.Parameters.AddWithValue("$uid", lineLinkInfo.Uid);
         command.Parameters.AddWithValue("$chapterUid", (object?) lineLinkInfo.ChapterUid ?? DBNull.Value);
         command.Parameters.AddWithValue("$sceneUid", (object?) lineLinkInfo.SceneUid ?? DBNull.Value);
-        command.Parameters.AddWithValue("$fromLine", lineLinkInfo.FromLine);
-        command.Parameters.AddWithValue("$toLine", lineLinkInfo.ToLine);
+        command.Parameters.AddWithValue("$fromLine", (object?) lineLinkInfo.FromLine ?? DBNull.Value);
+        command.Parameters.AddWithValue("$toLine", (object?) lineLinkInfo.ToLine ?? DBNull.Value);
         command.Parameters.AddWithValue("$seq", lineLinkInfo.Seq);
         command.Parameters.AddWithValue("$label", lineLinkInfo.Label);
         command.Parameters.AddWithValue("$note", lineLinkInfo.Note);

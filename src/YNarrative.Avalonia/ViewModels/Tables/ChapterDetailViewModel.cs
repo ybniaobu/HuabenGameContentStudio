@@ -17,13 +17,13 @@ public partial class ChapterDetailViewModel : ViewModelBase
     private readonly KeyedTableData<ChapterInfo> _chapterData;
     
     private readonly ChapterDataService _chapterDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public ChapterDetailViewModel(
         ChapterTableViewModel chapterTable, 
         ProjectSessionService projectSessionService, 
         ChapterDataService chapterDataService, 
-        LogService logService)
+        ConsoleService consoleService)
     {
         _chapterTable = chapterTable;
         _chapterTable.PropertyChanged += OnChapterTablePropertyChanged;
@@ -31,7 +31,7 @@ public partial class ChapterDetailViewModel : ViewModelBase
         _chapterData = projectSessionService.ChapterData;
         
         _chapterDataService = chapterDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     // ================================================================================
@@ -99,7 +99,7 @@ public partial class ChapterDetailViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
     

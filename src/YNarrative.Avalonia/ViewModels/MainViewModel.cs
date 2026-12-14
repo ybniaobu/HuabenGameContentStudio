@@ -18,30 +18,35 @@ public partial class MainViewModel : ViewModelBase
     public DataTableViewModel DataTable { get; }
     public SceneGraphViewModel SceneGraph { get; }
     public NodeGraphViewModel NodeGraph { get; }
+    public BakeViewModel Bake { get; }
     
-    public MainViewModel() : this(
-        new ProjectCommands(new AvaloniaFilePicker(), new ProjectSessionService(new ProjectStorage()), new LogService()),
-        new TabSelectionViewModel(),
-        new ConsoleViewModel(new LogService()),
-        new StatusBarViewModel(),
-        new StartViewModel(new ProjectCommands(new AvaloniaFilePicker(), new ProjectSessionService(new ProjectStorage()), new LogService())),
-        new ProjectViewModel(
-            new ProjectSessionService(new ProjectStorage()),
-            new ProjectDataService(new ProjectStorage()),
-            new LogService()),
-        new DataTableViewModel(),
-        new SceneGraphViewModel(
-            new ProjectSessionService(new ProjectStorage()),
-            new SceneDataService(new ProjectStorage()),
-            new SceneLinkDataService(new ProjectStorage()),
-            new LogService()),
-        new NodeGraphViewModel(new ProjectSessionService(new ProjectStorage()),
-            new LineDataService(new ProjectStorage()),
-            new LineLinkDataService(new ProjectStorage()),
-            new LogService()),
-        new ProjectSessionService(new ProjectStorage()))
+    public MainViewModel()
     {
+        ProjectStorage projectStorage = new();
+        ProjectSessionService projectSessionService = new(projectStorage);
+        ConsoleService consoleService = new();
+        BakeValidationService bakeValidationService = new(projectSessionService);
+        AvaloniaFilePicker filePicker = new();
         
+        ProjectDataService projectDataService = new(projectStorage);
+        ChapterDataService chapterDataService = new(projectStorage);
+        CharacterDataService characterDataService = new(projectStorage);
+        SceneDataService sceneDataService = new(projectStorage);
+        SceneLinkDataService sceneLinkDataService = new(projectStorage);
+        LineDataService lineDataService = new(projectStorage);
+        LineLinkDataService lineLinkDataService = new(projectStorage);
+
+        ProjectCommands = new(filePicker, projectSessionService, consoleService);
+        TabSelection = new();
+        Console = new(consoleService);
+        StatusBar = new();
+        
+        Start = new(ProjectCommands);
+        Project = new(projectSessionService, projectDataService, consoleService);
+        DataTable = new();
+        SceneGraph = new(projectSessionService, sceneDataService, sceneLinkDataService, consoleService);
+        NodeGraph = new(projectSessionService, lineDataService, lineLinkDataService, consoleService);
+        Bake = new(filePicker, projectSessionService, bakeValidationService, consoleService);
     }
 
     [ActivatorUtilitiesConstructor]
@@ -55,6 +60,7 @@ public partial class MainViewModel : ViewModelBase
         DataTableViewModel dataTable,
         SceneGraphViewModel sceneGraph,
         NodeGraphViewModel nodeGraph,
+        BakeViewModel bake,
         ProjectSessionService projectSessionService)
     {
         ProjectCommands = projectCommands;
@@ -66,6 +72,7 @@ public partial class MainViewModel : ViewModelBase
         DataTable = dataTable;
         SceneGraph = sceneGraph;
         NodeGraph = nodeGraph;
+        Bake = bake;
         
         _projectSessionService = projectSessionService;
         _projectSessionService.ProjectOpened += OnProjectOpened;

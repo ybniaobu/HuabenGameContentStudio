@@ -21,13 +21,13 @@ public partial class SceneDetailViewModel : ViewModelBase
     private readonly KeyedTableData<SceneInfo> _sceneData;
     
     private readonly SceneDataService _sceneDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public SceneDetailViewModel(
         SceneTableViewModel sceneTable,
         ProjectSessionService projectSessionService,
         SceneDataService sceneDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _sceneTable = sceneTable;
         _sceneTable.PropertyChanged += OnSceneTablePropertyChanged;
@@ -36,7 +36,7 @@ public partial class SceneDetailViewModel : ViewModelBase
         _sceneData = projectSessionService.SceneData;
         
         _sceneDataService = sceneDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     // ================================================================================
@@ -130,7 +130,7 @@ public partial class SceneDetailViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
     

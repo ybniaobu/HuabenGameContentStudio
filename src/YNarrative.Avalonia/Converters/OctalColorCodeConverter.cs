@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 
-namespace YNarrative.Avalonia.Views.Converters;
+namespace YNarrative.Avalonia.Converters;
 
 public sealed class OctalColorCodeConverter : IValueConverter
 {

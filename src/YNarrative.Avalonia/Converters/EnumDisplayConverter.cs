@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using YNarrative.Avalonia.Models;
 
-namespace YNarrative.Avalonia.Views.Converters;
+namespace YNarrative.Avalonia.Converters;
 
 public sealed class EnumDisplayConverter : IValueConverter
 {

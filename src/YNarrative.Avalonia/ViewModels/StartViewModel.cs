@@ -10,7 +10,7 @@ public partial class StartViewModel : ViewModelBase
 {
     public ProjectCommands Commands { get; }
 
-    public StartViewModel( ProjectCommands commands)
+    public StartViewModel(ProjectCommands commands)
     {
         Commands = commands;
     }

@@ -87,35 +87,28 @@ public partial class LineLinkTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly LineLinkDataService _lineLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public LineLinkTableViewModel(
         ProjectSessionService projectSessionService,
         LineLinkDataService lineLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
-        _logService = logService;
-        _projectSessionService = projectSessionService;
         _chapterData = projectSessionService.ChapterData;
         _sceneData = projectSessionService.SceneData;
         _lineData = projectSessionService.LineData;
         _lineLinkData = projectSessionService.LineLinkData;
+        
+        _projectSessionService = projectSessionService;
         _lineLinkDataService = lineLinkDataService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
     }
 
     public ObservableCollection<LineLinkTableRow> Rows { get; } = new();
-    public ObservableCollection<StringOption> ChapterOptions { get; } = new();
-    public ObservableCollection<StringOption> SceneOptions { get; } = new();
-
-    [ObservableProperty]
-    public partial StringOption? SelectedChapterOption { get; set; }
-
-    [ObservableProperty]
-    public partial StringOption? SelectedSceneOption { get; set; }
-
+    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedRow))]
     public partial LineLinkTableRow? SelectedRow { get; set; }
@@ -124,147 +117,186 @@ public partial class LineLinkTableViewModel : ViewModelBase
     public partial int SelectedRowIndex { get; set; } = -1;
 
     public bool HasSelectedRow => SelectedRow is not null;
+    
+    public ObservableCollection<StringOption> ChapterOptions { get; } = new();
+    public ObservableCollection<StringOption> SceneOptions { get; } = new();
 
-    public void RefreshChapterOptions()
-    {
-        string? selectedChapterId = SelectedChapterOption?.Id;
+    [ObservableProperty]
+    public partial StringOption? SelectedChapterOption { get; set; }
 
-        ChapterOptions.Clear();
-        ChapterOptions.Add(new StringOption(null, "全部章节"));
-        ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档"));
+    [ObservableProperty]
+    public partial StringOption? SelectedSceneOption { get; set; }
+    
+    // ================================================================================
+    // 命令
+    // ================================================================================
 
-        for (int i = 0; i < _chapterData.Count; i++)
-        {
-            ChapterInfo chapter = _chapterData[i];
-            ChapterOptions.Add(new StringOption(chapter.Id, $"{chapter.Id} {chapter.Title}"));
-        }
-
-        SelectedChapterOption = ChapterOptions.FirstOrDefault(option => option.Id == selectedChapterId)
-            ?? ChapterOptions[0];
-
-        RefreshSceneOptions();
-    }
-
+    /// <summary>
+    /// 添加新台词连线。
+    /// </summary>
+    /// <remarks>
+    /// 写入数据库后同步写入 <see cref="ProjectSessionService.LineLinkData"/> 和 <see cref="Rows"/>，并选中新行。
+    /// </remarks>
     [RelayCommand]
     private void AddLineLink()
     {
-        string? sceneId = SelectedSceneOption?.Id;
-        bool unassignedScene = string.IsNullOrWhiteSpace(sceneId) ||
-                               sceneId == OptionIds.Unassigned;
-        bool unassignedChapter = SelectedChapterOption?.Id == OptionIds.Unassigned;
-
-        SceneInfo? scene = unassignedScene
-            ? null
-            : _sceneData[sceneId!];
-
-        if (!unassignedScene && scene is null)
-        {
-            return;
-        }
-
-        ChapterInfo? chapter = scene?.ChapterUid is long chapterUid
-            ? _chapterData.Items.FirstOrDefault(item => item.Uid == chapterUid)
-            : null;
-
-        LineInfo[] lines = _lineData.Items
-            .Where(line =>
-                unassignedChapter
-                    ? line.ChapterUid is null
-                    : scene is null || line.SceneUid == scene.Uid)
-            .OrderBy(line => line.Id)
-            .Take(2)
-            .ToArray();
-
-        if (lines.Length < 2)
-        {
-            return;
-        }
+        if (SelectedChapterOption is null) return;
+        if (SelectedSceneOption is null) return;
+        
+        string chapterId = SelectedChapterOption.Id;
+        string sceneId = SelectedSceneOption.Id;
+        bool chapterUnassigned = chapterId == OptionIds.Unassigned || chapterId == OptionIds.All;
+        bool sceneUnassigned = sceneId == OptionIds.Unassigned || sceneId == OptionIds.All;
+        ChapterInfo? chapter = chapterUnassigned ? null : _chapterData[chapterId];
+        SceneInfo? scene = sceneUnassigned ? null : _sceneData[sceneId];
 
         LineLinkInfo lineLink = new()
         {
             Uid = UidGenerator.CreateUid(),
-            ChapterUid = chapter?.Uid,
+            ChapterUid = sceneUnassigned ? chapter?.Uid : scene?.ChapterUid,
             SceneUid = scene?.Uid,
-            FromLine = lines[0].Uid,
-            ToLine = lines[1].Uid,
-            Seq = NextSeq(lines[0].Uid),
+            FromLine = null,
+            ToLine = null,
+            Seq = 1,
             Label = string.Empty,
-            Note = string.Empty
+            Note = string.Empty,
+            Style = LinkStyle.Solid
         };
-
-        _lineLinkDataService.AddLineLink(lineLink); // TODO：加入保存功能后，移出
+        
+        try
+        {
+            _lineLinkDataService.AddLineLink(lineLink); // TODO：加入保存功能后，移出
+        }
+        catch (SqliteException e)
+        {
+            _consoleService.Error($"添加台词连线失败: {e.Message}");
+            return;
+        }
 
         _lineLinkData.Add(lineLink);
-
         LineLinkTableRow row = new(lineLink);
         Rows.Add(row);
         SelectedRowIndex = Rows.Count - 1;
     }
 
+    /// <summary>
+    /// 删除当前选中的台词连线。
+    /// </summary>
+    /// <remarks>
+    /// 删除顺序为数据库、上下文、表格行。
+    /// 删除后优先选中原位置的行，如果删除的是最后一行，则选中前一行。
+    /// </remarks>
     [RelayCommand]
     private void DeleteLineLink()
     {
         LineLinkTableRow? selected = SelectedRow;
-
-        if (selected is null)
+        if (selected is null) return;
+        
+        LineLinkInfo lineLink = _lineLinkData[selected.Uid];
+        
+        try
         {
+            _lineLinkDataService.DeleteLineLink(lineLink); // TODO：加入保存功能后，移出
+        }
+        catch (SqliteException e)
+        {
+            _consoleService.Error($"删除台词连线失败: {e.Message}");
             return;
         }
-
-        LineLinkInfo? lineLink = _lineLinkData.Items
-            .FirstOrDefault(item => item.Uid == selected.Uid);
-
-        if (lineLink is null)
-        {
-            return;
-        }
-
-        int index = Rows.IndexOf(selected);
-
-        _lineLinkDataService.DeleteLineLink(lineLink);
+        
         _lineLinkData.Remove(lineLink);
-        Rows.RemoveAt(index);
+        int index = SelectedRowIndex;
+        Rows.RemoveAt(SelectedRowIndex);  // 删除后会自动将 SelectedRowIndex 设置为 -1
 
-        SelectedRowIndex = Rows.Count == 0
-            ? -1
-            : Math.Min(index, Rows.Count - 1);
+        // 如果删除的是最后一行，则选中前一行，否则选中当前行
+        SelectedRowIndex = Rows.Count == 0 ? -1 : Math.Min(index, Rows.Count - 1);
     }
+    
+    // ================================================================================
+    // 私有方法
+    // ================================================================================
 
+    /// <summary>
+    /// 当项目打开时刷新章节选项。
+    /// </summary>
     private void OnProjectOpened()
     {
         RefreshChapterOptions();
     }
 
+    /// <summary>
+    /// 当项目关闭时清空表格数据和选项。
+    /// </summary>
     private void OnProjectClosed()
     {
-        SelectedRow = null;
         SelectedRowIndex = -1;
         Rows.Clear();
-        ChapterOptions.Clear();
-        SceneOptions.Clear();
+        
         SelectedChapterOption = null;
         SelectedSceneOption = null;
+        ChapterOptions.Clear();
+        SceneOptions.Clear();
+    }
+    
+    /// <summary>
+    /// 当选中的章节选项改变时刷新场景选项。
+    /// </summary>
+    partial void OnSelectedChapterOptionChanged(StringOption? value)
+    {
+        RefreshSceneOptions();
     }
 
+    /// <summary>
+    /// 当选中的场景选项改变时刷新表格。
+    /// </summary>
+    partial void OnSelectedSceneOptionChanged(StringOption? value)
+    {
+        ApplyFilter();
+    }
+    
+    /// <summary>
+    /// 重新生成章节选项并保留当前选中的章节。
+    /// </summary>
+    public void RefreshChapterOptions()
+    {
+        ChapterOptions.Clear();
+        ChapterOptions.Add(new StringOption(OptionIds.All, "全部台词连线"));
+        ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档台词连线"));
+
+        for (int i = 0; i < _chapterData.Count; i++)
+        {
+            ChapterInfo chapter = _chapterData[i];
+            ChapterOptions.Add(new StringOption(chapter.Id, 
+                $"{BusinessIdFormatter.GetChapterName(chapter.Id)} {chapter.Title}"));
+        }
+
+        string? selectedChapterId = SelectedChapterOption?.Id;
+        SelectedChapterOption = ChapterOptions.FirstOrDefault(option => option.Id == selectedChapterId)
+                                ?? ChapterOptions[0];
+
+        RefreshSceneOptions();
+    }
+
+    /// <summary>
+    /// 重新生成场景选项并保留当前选中的场景。
+    /// </summary>
     private void RefreshSceneOptions()
     {
-        string? selectedSceneId = SelectedSceneOption?.Id;
-        string? chapterId = SelectedChapterOption?.Id;
-        bool unassignedChapter = chapterId == OptionIds.Unassigned;
-
-        ChapterInfo? chapter = string.IsNullOrWhiteSpace(chapterId) || unassignedChapter
-            ? null
-            : _chapterData[chapterId];
+        if (SelectedChapterOption is null) return;
+        string selectedChapterId = SelectedChapterOption.Id;
+        bool unassigned = selectedChapterId == OptionIds.Unassigned;
+        bool all = selectedChapterId == OptionIds.All;
+        ChapterInfo? chapter = unassigned || all ? null : _chapterData[selectedChapterId];
 
         SceneOptions.Clear();
-        SceneOptions.Add(new StringOption(null, "全部场景"));
-        SceneOptions.Add(new StringOption(OptionIds.Unassigned, "未归档场景"));
+        SceneOptions.Add(new StringOption(OptionIds.All, "全部台词连线"));
+        SceneOptions.Add(new StringOption(OptionIds.Unassigned, "未归档台词连线"));
 
         for (int i = 0; i < _sceneData.Count; i++)
         {
             SceneInfo scene = _sceneData[i];
 
-            if (unassignedChapter && scene.ChapterUid is not null)
+            if (unassigned && scene.ChapterUid is not null)
             {
                 continue;
             }
@@ -274,31 +306,39 @@ public partial class LineLinkTableViewModel : ViewModelBase
                 continue;
             }
 
-            SceneOptions.Add(new StringOption(scene.Id, $"{scene.Id} {scene.Title}"));
+            SceneOptions.Add(new StringOption(scene.Id, 
+                $"{BusinessIdFormatter.GetSceneName(scene.Id)} {scene.Title}"));
         }
 
+        string? selectedSceneId = SelectedSceneOption?.Id;
         SelectedSceneOption = SceneOptions.FirstOrDefault(option => option.Id == selectedSceneId)
             ?? SceneOptions[0];
 
         ApplyFilter();
     }
 
+    /// <summary>
+    /// 按当前章节和场景选项重建台词表格行。
+    /// </summary>
+    /// <remarks>
+    /// TODO: 每次筛选变化时都是清除所有行后重新添加，未来实现虚拟化时同时优化。
+    /// </remarks>
     private void ApplyFilter()
     {
-        string? chapterId = SelectedChapterOption?.Id;
-        string? sceneId = SelectedSceneOption?.Id;
-        bool unassignedChapter = chapterId == OptionIds.Unassigned;
-        bool unassignedScene = sceneId == OptionIds.Unassigned;
+        if (SelectedChapterOption is null) return;
+        if (SelectedSceneOption is null) return;
+        
+        string selectedChapterId = SelectedChapterOption.Id;
+        string selectedSceneId = SelectedSceneOption.Id;
+        bool unassignedChapter = selectedChapterId == OptionIds.Unassigned;
+        bool allChapter = selectedChapterId == OptionIds.All;
+        bool unassignedScene = selectedSceneId == OptionIds.Unassigned;
+        bool allScene = selectedSceneId == OptionIds.All;
 
-        ChapterInfo? chapter = string.IsNullOrWhiteSpace(chapterId) || unassignedChapter
-            ? null
-            : _chapterData[chapterId];
-        SceneInfo? scene = string.IsNullOrWhiteSpace(sceneId) || unassignedScene
-            ? null
-            : _sceneData[sceneId];
-
+        ChapterInfo? chapter = unassignedChapter || allChapter ? null : _chapterData[selectedChapterId];
+        SceneInfo? scene = unassignedScene || allScene ? null : _sceneData[selectedSceneId];
+        
         SelectedRow = null;
-        SelectedRowIndex = -1;
         Rows.Clear();
 
         for (int i = 0; i < _lineLinkData.Count; i++)
@@ -327,32 +367,5 @@ public partial class LineLinkTableViewModel : ViewModelBase
 
             Rows.Add(new LineLinkTableRow(lineLink));
         }
-    }
-
-    private int NextSeq(long fromLineUid)
-    {
-        int maxSeq = 0;
-
-        for (int i = 0; i < _lineLinkData.Count; i++)
-        {
-            LineLinkInfo lineLink = _lineLinkData[i];
-
-            if (lineLink.FromLine == fromLineUid)
-            {
-                maxSeq = Math.Max(maxSeq, lineLink.Seq);
-            }
-        }
-
-        return maxSeq + 1;
-    }
-
-    partial void OnSelectedChapterOptionChanged(StringOption? value)
-    {
-        RefreshSceneOptions();
-    }
-
-    partial void OnSelectedSceneOptionChanged(StringOption? value)
-    {
-        ApplyFilter();
     }
 }

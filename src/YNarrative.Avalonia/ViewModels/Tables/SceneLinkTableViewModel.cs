@@ -81,19 +81,19 @@ public partial class SceneLinkTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly SceneLinkDataService _sceneLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public SceneLinkTableViewModel(
         ProjectSessionService projectSessionService,
         SceneLinkDataService sceneLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _chapterData = projectSessionService.ChapterData;
         _sceneLinkData = projectSessionService.SceneLinkData;
         
         _projectSessionService = projectSessionService;
         _sceneLinkDataService = sceneLinkDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -156,7 +156,7 @@ public partial class SceneLinkTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"添加场景连线失败: {e.Message}");
+            _consoleService.Error($"添加场景连线失败: {e.Message}");
             return;
         }
 
@@ -187,7 +187,7 @@ public partial class SceneLinkTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"删除场景连线失败: {e.Message}");
+            _consoleService.Error($"删除场景连线失败: {e.Message}");
             return;
         }
         
@@ -237,8 +237,8 @@ public partial class SceneLinkTableViewModel : ViewModelBase
     public void RefreshChapterOptions()
     {
         ChapterOptions.Clear();
-        ChapterOptions.Add(new StringOption(OptionIds.All, "全部场景"));
-        ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档场景"));
+        ChapterOptions.Add(new StringOption(OptionIds.All, "全部场景连线"));
+        ChapterOptions.Add(new StringOption(OptionIds.Unassigned, "未归档场景连线"));
 
         for (int i = 0; i < _chapterData.Count; i++)
         {

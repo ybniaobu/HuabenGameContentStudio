@@ -14,17 +14,17 @@ public partial class ProjectViewModel : ViewModelBase
     private readonly TableData<ProjectInfo> _projectData;
     
     private readonly ProjectDataService _projectDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public ProjectViewModel(
         ProjectSessionService projectSessionService,
         ProjectDataService projectDataService, 
-        LogService logService)
+        ConsoleService consoleService)
     {
         _projectData = projectSessionService.ProjectData;
         
         _projectDataService = projectDataService;
-        _logService = logService;
+        _consoleService = consoleService;
         
         projectSessionService.ProjectOpened += OnProjectOpened;
         
@@ -141,7 +141,7 @@ public partial class ProjectViewModel : ViewModelBase
         catch (Exception e)
         {
             StatusText = $"保存失败：{e.Message}";
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
     

@@ -104,19 +104,19 @@ public partial class SceneTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly SceneDataService _sceneDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public SceneTableViewModel(
         ProjectSessionService projectSessionService,
         SceneDataService sceneDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _chapterData = projectSessionService.ChapterData;
         _sceneData = projectSessionService.SceneData;
         
         _projectSessionService = projectSessionService;
         _sceneDataService = sceneDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -184,7 +184,7 @@ public partial class SceneTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"添加场景失败: {e.Message}");
+            _consoleService.Error($"添加场景失败: {e.Message}");
             return;
         }
 
@@ -215,7 +215,7 @@ public partial class SceneTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"删除场景失败: {e.Message}");
+            _consoleService.Error($"删除场景失败: {e.Message}");
             return;
         }
         

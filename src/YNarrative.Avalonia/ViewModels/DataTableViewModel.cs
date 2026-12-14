@@ -25,60 +25,48 @@ public partial class DataTableViewModel : ViewModelBase
     {
         ProjectStorage projectStorage = new();
         ProjectSessionService projectSessionService = new(projectStorage);
-        LogService logService = new();
+        ConsoleService consoleService = new();
 
         ChapterDataService chapterDataService = new(projectStorage);
-        ChapterTable = new ChapterTableViewModel(projectSessionService, chapterDataService, logService);
-        ChapterDetail = new ChapterDetailViewModel(ChapterTable, projectSessionService, chapterDataService, logService);
+        ChapterTable = new ChapterTableViewModel(projectSessionService, chapterDataService, consoleService);
+        ChapterDetail = new ChapterDetailViewModel(ChapterTable, projectSessionService, chapterDataService, consoleService);
 
         CharacterDataService characterDataService = new(projectStorage);
-        CharacterTable = new CharacterTableViewModel(projectSessionService, characterDataService, logService);
-        CharacterDetail = new CharacterDetailViewModel(CharacterTable, projectSessionService, characterDataService, logService);
+        CharacterTable = new CharacterTableViewModel(projectSessionService, characterDataService, consoleService);
+        CharacterDetail = new CharacterDetailViewModel(CharacterTable, projectSessionService, characterDataService, consoleService);
 
         SceneDataService sceneDataService = new(projectStorage);
-        SceneTable = new SceneTableViewModel(projectSessionService, sceneDataService, logService);
-        SceneDetail = new SceneDetailViewModel(SceneTable, projectSessionService, sceneDataService, logService);
+        SceneTable = new SceneTableViewModel(projectSessionService, sceneDataService, consoleService);
+        SceneDetail = new SceneDetailViewModel(SceneTable, projectSessionService, sceneDataService, consoleService);
 
         SceneLinkDataService sceneLinkDataService = new(projectStorage);
-        SceneLinkTable = new SceneLinkTableViewModel(projectSessionService, sceneLinkDataService, logService);
-        SceneLinkDetail = new SceneLinkDetailViewModel(SceneLinkTable, projectSessionService, sceneLinkDataService, logService);
+        SceneLinkTable = new SceneLinkTableViewModel(projectSessionService, sceneLinkDataService, consoleService);
+        SceneLinkDetail = new SceneLinkDetailViewModel(SceneLinkTable, projectSessionService, sceneLinkDataService, consoleService);
 
         LineDataService lineDataService = new(projectStorage);
-        LineTable = new LineTableViewModel(projectSessionService, lineDataService, logService);
-        LineDetail = new LineDetailViewModel(LineTable, projectSessionService, lineDataService, logService);
+        LineTable = new LineTableViewModel(projectSessionService, lineDataService, consoleService);
+        LineDetail = new LineDetailViewModel(LineTable, projectSessionService, lineDataService, consoleService);
 
         LineLinkDataService lineLinkDataService = new(projectStorage);
-        LineLinkTable = new LineLinkTableViewModel(projectSessionService, lineLinkDataService, logService);
-        LineLinkDetail = new LineLinkDetailViewModel(LineLinkTable, projectSessionService, lineLinkDataService, logService);
+        LineLinkTable = new LineLinkTableViewModel(projectSessionService, lineLinkDataService, consoleService);
+        LineLinkDetail = new LineLinkDetailViewModel(LineLinkTable, projectSessionService, lineLinkDataService, consoleService);
     }
     
     [ActivatorUtilitiesConstructor]
     public DataTableViewModel(
-        ChapterTableViewModel chapterTable,
-        ChapterDetailViewModel chapterDetail,
-        CharacterTableViewModel characterTable,
-        CharacterDetailViewModel characterDetail,
-        SceneTableViewModel sceneTable,
-        SceneDetailViewModel sceneDetail,
-        SceneLinkTableViewModel sceneLinkTable,
-        SceneLinkDetailViewModel sceneLinkDetail,
-        LineTableViewModel lineTable,
-        LineDetailViewModel lineDetail,
-        LineLinkTableViewModel lineLinkTable,
-        LineLinkDetailViewModel lineLinkDetail)
+        ChapterTableViewModel chapterTable, ChapterDetailViewModel chapterDetail,
+        CharacterTableViewModel characterTable, CharacterDetailViewModel characterDetail,
+        SceneTableViewModel sceneTable, SceneDetailViewModel sceneDetail,
+        SceneLinkTableViewModel sceneLinkTable, SceneLinkDetailViewModel sceneLinkDetail,
+        LineTableViewModel lineTable, LineDetailViewModel lineDetail,
+        LineLinkTableViewModel lineLinkTable, LineLinkDetailViewModel lineLinkDetail)
     {
-        ChapterTable = chapterTable;
-        ChapterDetail = chapterDetail;
-        CharacterTable = characterTable;
-        CharacterDetail = characterDetail;
-        SceneTable = sceneTable;
-        SceneDetail = sceneDetail;
-        SceneLinkTable = sceneLinkTable;
-        SceneLinkDetail = sceneLinkDetail;
-        LineTable = lineTable;
-        LineDetail = lineDetail;
-        LineLinkTable = lineLinkTable;
-        LineLinkDetail = lineLinkDetail;
+        ChapterTable = chapterTable; ChapterDetail = chapterDetail;
+        CharacterTable = characterTable; CharacterDetail = characterDetail;
+        SceneTable = sceneTable; SceneDetail = sceneDetail;
+        SceneLinkTable = sceneLinkTable; SceneLinkDetail = sceneLinkDetail;
+        LineTable = lineTable; LineDetail = lineDetail;
+        LineLinkTable = lineLinkTable; LineLinkDetail = lineLinkDetail;
         
         SelectedGlobalTable = "chapters";
     }

@@ -15,16 +15,16 @@ public sealed partial class ProjectCommands
     private readonly IFilePicker _filePicker;
     
     private readonly ProjectSessionService _projectSessionService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public ProjectCommands(
         IFilePicker filePicker,
         ProjectSessionService projectSessionService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _filePicker = filePicker;
         _projectSessionService = projectSessionService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     /// <summary>
@@ -46,11 +46,11 @@ public sealed partial class ProjectCommands
         try
         {
             _projectSessionService.CreateProject(dbPath);
-            _logService.Info($"项目创建成功：{Path.GetFileName(dbPath)}");
+            _consoleService.Info($"项目创建成功：{Path.GetFileName(dbPath)}");
         }
         catch (Exception e)
         {
-            _logService.Error($"项目创建失败：{e.Message}");
+            _consoleService.Error($"项目创建失败：{e.Message}");
         }
     }
 
@@ -73,11 +73,11 @@ public sealed partial class ProjectCommands
         try
         {
             _projectSessionService.OpenProject(dbPath);
-            _logService.Info($"项目打开成功：{Path.GetFileName(dbPath)}");
+            _consoleService.Info($"项目打开成功：{Path.GetFileName(dbPath)}");
         }
         catch (Exception e)
         {
-            _logService.Error($"项目打开失败：{e}");
+            _consoleService.Error($"项目打开失败：{e}");
         }
     }
 
@@ -88,6 +88,6 @@ public sealed partial class ProjectCommands
     private void CloseProject()
     {
         _projectSessionService.CloseProject();
-        _logService.Info("项目已关闭");
+        _consoleService.Info("项目已关闭");
     }
 }

@@ -1,0 +1,106 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:YNarrative.Avalonia.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="800"
+             x:Class="YNarrative.Avalonia.Views.BakeView"
+             x:DataType="vm:BakeViewModel">
+    
+<Grid RowDefinitions="Auto,Auto,Auto" Margin="20">
+
+        <!-- 校验规则 -->
+        <Border Grid.Row="0"
+                BorderBrush="#E2E2E4"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="12">
+            <StackPanel Spacing="8">
+                <TextBlock Text="校验规则"
+                           FontWeight="SemiBold" />
+
+                <ScrollViewer MaxHeight="180"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Rules}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"
+                                           ItemWidth="180" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BakeRuleOption">
+                                <CheckBox Content="{Binding DisplayName}"
+                                          IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"
+                                          Margin="0,4,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                
+            </StackPanel>
+            
+        </Border>
+
+        <!-- 输出目录和状态 -->
+        <Grid Grid.Row="1"
+              Margin="0,16,0,0"
+              ColumnDefinitions="110,*,Auto"
+              RowDefinitions="Auto,Auto"
+              RowSpacing="8">
+
+            <TextBlock Grid.Row="0"
+                       Grid.Column="0"
+                       Text="输出目录"
+                       VerticalAlignment="Center"
+                       Foreground="#666666" />
+
+            <TextBox Grid.Row="0"
+                     Grid.Column="1"
+                     Text="{Binding OutputDirectory, Mode=TwoWay}"
+                     PlaceholderText="选择烘焙产物输出目录"
+                     IsReadOnly="True" />
+
+            <Button Grid.Row="0"
+                    Grid.Column="2"
+                    Content="浏览"
+                    Command="{Binding BrowseOutputCommand}"
+                    Margin="8,0,0,0"
+                    Padding="16,6" />
+
+            <TextBlock Grid.Row="1"
+                       Grid.Column="0"
+                       Text="状态"
+                       VerticalAlignment="Center"
+                       Foreground="#666666" />
+
+            <TextBlock Grid.Row="1"
+                       Grid.Column="1"
+                       Text="{Binding StatusText}"
+                       VerticalAlignment="Center"
+                       Foreground="#444444" />
+        </Grid>
+
+        <!-- 操作 -->
+        <StackPanel Grid.Row="2"
+                    Margin="0,16,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+            <Button Content="校验"
+                    Command="{Binding ValidateCommand}"
+                    HorizontalContentAlignment="Center"
+                    Width="90"
+                    Padding="20,6" />
+
+            <Button Content="开始烘焙"
+                    Command="{Binding BakeCommand}"
+                    HorizontalContentAlignment="Center"
+                    Width="90"
+                    Padding="20,6" />
+        </StackPanel>
+
+    </Grid>
+</UserControl>

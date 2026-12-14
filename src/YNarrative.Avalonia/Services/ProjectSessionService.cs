@@ -18,10 +18,10 @@ public sealed class ProjectSessionService
     public TableData<ProjectInfo> ProjectData { get; } = new(1);
     public KeyedTableData<ChapterInfo> ChapterData { get; } = new(3);
     public KeyedTableData<CharacterInfo> CharacterData { get; } = new(10);
-    public KeyedTableData<SceneInfo> SceneData { get; } = new(20);
-    public UidTableData<SceneLinkInfo> SceneLinkData { get; } = new(20);
-    public KeyedTableData<LineInfo> LineData { get; } = new(200);
-    public UidTableData<LineLinkInfo> LineLinkData { get; } = new(200);
+    public KeyedTableData<SceneInfo> SceneData { get; } = new(50);
+    public UidTableData<SceneLinkInfo> SceneLinkData { get; } = new(50);
+    public KeyedTableData<LineInfo> LineData { get; } = new(500);
+    public UidTableData<LineLinkInfo> LineLinkData { get; } = new(500);
     public TableData<EditorMetaInfo> EditorMetaData { get; } = new(1);
     
     // ================================================================================
@@ -41,6 +41,7 @@ public sealed class ProjectSessionService
     public ProjectSessionService(ProjectStorage projectStorage)
     {
         _dbFactory = projectStorage.DbFactory;
+        
         _projectRepository = projectStorage.ProjectRepository;
         _chapterRepository = projectStorage.ChapterRepository;
         _characterRepository = projectStorage.CharacterRepository;

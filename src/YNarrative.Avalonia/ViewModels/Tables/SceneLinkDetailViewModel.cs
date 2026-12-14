@@ -18,13 +18,13 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
     private readonly UidTableData<SceneLinkInfo> _sceneLinkData;
     
     private readonly SceneLinkDataService _sceneLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public SceneLinkDetailViewModel(
         SceneLinkTableViewModel sceneLinkTable,
         ProjectSessionService projectSessionService,
         SceneLinkDataService sceneLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _sceneLinkTable = sceneLinkTable;
         _sceneLinkTable.PropertyChanged += OnSceneLinkTablePropertyChanged;
@@ -33,7 +33,7 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
         _sceneLinkData = projectSessionService.SceneLinkData;
         
         _sceneLinkDataService = sceneLinkDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     // ================================================================================
@@ -96,7 +96,7 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
     

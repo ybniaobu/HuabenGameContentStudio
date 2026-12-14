@@ -6,35 +6,116 @@
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="420"
              x:Class="YNarrative.Avalonia.Views.Tables.LineLinkTableView"
              x:DataType="tables:LineLinkTableViewModel">
-    <Grid RowDefinitions="Auto,Auto,*" Background="White">
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,*,Auto" Margin="0,0,0,8">
-            <TextBlock Grid.Column="0" Text="章节" Foreground="#777777" VerticalAlignment="Center" Margin="0,0,8,0" />
-            <ComboBox Grid.Column="1" ItemsSource="{Binding ChapterOptions}" SelectedItem="{Binding SelectedChapterOption, Mode=TwoWay}" DisplayMemberBinding="{Binding DisplayName}" Width="220" HorizontalAlignment="Left" />
-            <TextBlock Grid.Column="2" Text="场景" Foreground="#777777" VerticalAlignment="Center" Margin="16,0,8,0" />
-            <ComboBox Grid.Column="3" ItemsSource="{Binding SceneOptions}" SelectedItem="{Binding SelectedSceneOption, Mode=TwoWay}" DisplayMemberBinding="{Binding DisplayName}" Width="220" HorizontalAlignment="Left" />
-            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Content="新增连线" Command="{Binding AddLineLinkCommand}" Padding="16,6" />
-                <Button Content="删除连线" Command="{Binding DeleteLineLinkCommand}" Padding="16,6" />
+    
+    <Grid RowDefinitions="Auto,*" 
+          Background="White">
+        
+        <Grid Grid.Row="0" 
+              ColumnDefinitions="Auto,*,Auto,*,Auto" 
+              Margin="0,0,0,8">
+            
+            <TextBlock Grid.Column="0" 
+                       Text="章节" 
+                       Foreground="#777777" 
+                       VerticalAlignment="Center" 
+                       Margin="0,0,8,0" />
+            
+            <ComboBox Grid.Column="1" 
+                      ItemsSource="{Binding ChapterOptions}" 
+                      SelectedItem="{Binding SelectedChapterOption, Mode=TwoWay}" 
+                      DisplayMemberBinding="{Binding DisplayName}" 
+                      Width="220" 
+                      HorizontalAlignment="Left" />
+            
+            <TextBlock Grid.Column="2" 
+                       Text="场景" 
+                       Foreground="#777777" 
+                       VerticalAlignment="Center" 
+                       Margin="16,0,8,0" />
+            
+            <ComboBox Grid.Column="3" 
+                      ItemsSource="{Binding SceneOptions}" 
+                      SelectedItem="{Binding SelectedSceneOption, Mode=TwoWay}" 
+                      DisplayMemberBinding="{Binding DisplayName}" 
+                      Width="220" 
+                      HorizontalAlignment="Left" />
+            
+            <StackPanel Grid.Column="4" 
+                        Orientation="Horizontal" 
+                        Spacing="8" 
+                        VerticalAlignment="Center">
+                
+                <Button Content="新增连线" 
+                        Command="{Binding AddLineLinkCommand}" 
+                        Padding="16,6" />
+                
+                <Button Content="删除连线" 
+                        Command="{Binding DeleteLineLinkCommand}" 
+                        Padding="16,6" />
+                
             </StackPanel>
+            
         </Grid>
-        <Border Grid.Row="1" Height="1" Background="#E5E5E5" Margin="0,0,0,8" />
-        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        
+        <ScrollViewer Grid.Row="1" 
+                      HorizontalScrollBarVisibility="Auto" 
+                      VerticalScrollBarVisibility="Disabled">
+            
             <TableView ItemsSource="{Binding Rows}"
                        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                        SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
-                       MinWidth="960" HorizontalAlignment="Left"
-                       CornerRadius="0" BorderThickness="0" CanUserResizeColumns="True"
+                       MinWidth="960" 
+                       HorizontalAlignment="Left"
+                       CornerRadius="0" 
+                       BorderThickness="0,1,0,0" 
+                       CanUserResizeColumns="True"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+                
                 <TableView.Columns>
-                    <TableViewColumn Header="uid" Width="90" Binding="{Binding Uid}" />
-                    <TableViewColumn Header="from_line" Width="190" Binding="{Binding FromLineId}" />
-                    <TableViewColumn Header="to_line" Width="190" Binding="{Binding ToLineId}" />
-                    <TableViewColumn Header="seq" Width="70" Binding="{Binding Seq}" />
-                    <TableViewColumn Header="label" Width="180" Binding="{Binding Label}" />
-                    <TableViewColumn Header="note" Width="240" Binding="{Binding Note}" />
+                    
+                    <TableViewColumn Header="UID" 
+                                     Width="160" 
+                                     Binding="{Binding Uid}" />
+                    
+                    <TableViewColumn Header="所属章节 UID"
+                                     Width="160"
+                                     Binding="{Binding ChapterUid}" />
+                    
+                    <TableViewColumn Header="所属场景 UID"
+                                     Width="160"
+                                     Binding="{Binding SceneUid}" />
+                    
+                    <TableViewColumn Header="源台词 UID" 
+                                     Width="160" 
+                                     Binding="{Binding FromLine}" />
+                    
+                    <TableViewColumn Header="目标台词 UID" 
+                                     Width="160" 
+                                     Binding="{Binding ToLine}" />
+                    
+                    <TableViewColumn Header="顺序" 
+                                     Width="80" 
+                                     Binding="{Binding Seq}" />
+                    
+                    <TableViewColumn Header="标签" 
+                                     Width="100" 
+                                     Binding="{Binding Label}" />
+                    
+                    <TableViewColumn Header="备注" 
+                                     Width="200" 
+                                     Binding="{Binding Note}" />
+                    
+                    <TableViewColumn Header="连线样式"
+                                     Width="80"
+                                     Binding="{Binding StyleText}" />
+                    
                 </TableView.Columns>
+                
             </TableView>
+            
         </ScrollViewer>
+        
     </Grid>
+    
 </UserControl>

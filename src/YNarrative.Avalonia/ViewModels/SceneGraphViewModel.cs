@@ -26,13 +26,13 @@ public partial class SceneGraphViewModel : ViewModelBase
     private readonly TableData<SceneLinkInfo> _sceneLinkContext;
     private readonly SceneDataService _sceneDataService;
     private readonly SceneLinkDataService _sceneLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public SceneGraphViewModel(
         ProjectSessionService projectSessionService,
         SceneDataService sceneDataService,
         SceneLinkDataService sceneLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _projectSessionService = projectSessionService;
         _chapterContext = projectSessionService.ChapterData;
@@ -40,7 +40,7 @@ public partial class SceneGraphViewModel : ViewModelBase
         _sceneLinkContext = projectSessionService.SceneLinkData;
         _sceneDataService = sceneDataService;
         _sceneLinkDataService = sceneLinkDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -144,11 +144,11 @@ public partial class SceneGraphViewModel : ViewModelBase
             scene.PosX = (float) Math.Max(0, node.X - 40);
             scene.PosY = (float) Math.Max(0, node.Y - 40);
             _sceneDataService.UpdateScene(scene);
-            _logService.Info("场景位置已保存");
+            _consoleService.Info("场景位置已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存位置失败：{e.Message}");
+            _consoleService.Error($"保存位置失败：{e.Message}");
         }
     }
 
@@ -162,7 +162,7 @@ public partial class SceneGraphViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(NodeId) || string.IsNullOrWhiteSpace(NodeTitle))
         {
-            _logService.Error("保存失败：场景 ID 和标题不能为空");
+            _consoleService.Error("保存失败：场景 ID 和标题不能为空");
             return;
         }
 
@@ -190,11 +190,11 @@ public partial class SceneGraphViewModel : ViewModelBase
             BuildGraph();
             SelectedNode = Nodes.FirstOrDefault(node => node.Key == selectedKey);
 
-            _logService.Info("场景已保存");
+            _consoleService.Info("场景已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
 
@@ -225,11 +225,11 @@ public partial class SceneGraphViewModel : ViewModelBase
                 SelectEdge(edge);
             }
 
-            _logService.Info("场景连线已保存");
+            _consoleService.Info("场景连线已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
 

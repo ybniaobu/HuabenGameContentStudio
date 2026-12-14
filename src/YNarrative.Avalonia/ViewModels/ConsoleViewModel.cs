@@ -8,18 +8,18 @@ namespace YNarrative.Avalonia.ViewModels;
 
 public partial class ConsoleViewModel : ViewModelBase
 {
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
-    public ConsoleViewModel(LogService logService)
+    public ConsoleViewModel(ConsoleService consoleService)
     {
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
-    public ObservableCollection<ConsoleEntry> Entries => _logService.Entries;
+    public ObservableCollection<LogEntry> Entries => _consoleService.Entries;
     
     [RelayCommand]
     private void Clear()
     {
-        _logService.Clear();
+        _consoleService.Clear();
     }
 }

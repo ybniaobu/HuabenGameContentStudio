@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace YNarrative.Avalonia.Models;
+namespace YNarrative.Avalonia.ViewModels;
 
 /// <summary>
 /// 表示枚举类型的选项。用于 ComboBox 等控件的绑定。

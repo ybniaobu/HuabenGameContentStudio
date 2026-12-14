@@ -28,13 +28,13 @@ public partial class NodeGraphViewModel : ViewModelBase
     private readonly TableData<LineLinkInfo> _lineLinkContext;
     private readonly LineDataService _lineDataService;
     private readonly LineLinkDataService _lineLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public NodeGraphViewModel(
         ProjectSessionService projectSessionService,
         LineDataService lineDataService,
         LineLinkDataService lineLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _projectSessionService = projectSessionService;
         _chapterContext = projectSessionService.ChapterData;
@@ -44,7 +44,7 @@ public partial class NodeGraphViewModel : ViewModelBase
         _lineLinkContext = projectSessionService.LineLinkData;
         _lineDataService = lineDataService;
         _lineLinkDataService = lineLinkDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -159,11 +159,11 @@ public partial class NodeGraphViewModel : ViewModelBase
             line.PosX = Math.Max(0f, node.X - 40f);
             line.PosY = Math.Max(0f, node.Y - 40f);
             _lineDataService.UpdateLine(line);
-            _logService.Info("台词位置已保存");
+            _consoleService.Info("台词位置已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存位置失败：{e.Message}");
+            _consoleService.Error($"保存位置失败：{e.Message}");
         }
     }
 
@@ -177,7 +177,7 @@ public partial class NodeGraphViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(NodeId))
         {
-            _logService.Error("保存失败：台词 ID 不能为空");
+            _consoleService.Error("保存失败：台词 ID 不能为空");
             return;
         }
 
@@ -187,7 +187,7 @@ public partial class NodeGraphViewModel : ViewModelBase
             CharacterInfo? character = _characterContext[NodeCharacterOption.Id];
             if (character is null)
             {
-                _logService.Error("保存失败：角色不存在");
+                _consoleService.Error("保存失败：角色不存在");
                 return;
             }
 
@@ -222,11 +222,11 @@ public partial class NodeGraphViewModel : ViewModelBase
             BuildGraph();
             SelectedNode = Nodes.FirstOrDefault(node => node.Key == selectedKey);
 
-            _logService.Info("台词已保存");
+            _consoleService.Info("台词已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
 
@@ -240,7 +240,7 @@ public partial class NodeGraphViewModel : ViewModelBase
 
         if (EdgeSeq < 1)
         {
-            _logService.Error("保存失败：Seq 必须大于等于 1");
+            _consoleService.Error("保存失败：Seq 必须大于等于 1");
             return;
         }
 
@@ -263,11 +263,11 @@ public partial class NodeGraphViewModel : ViewModelBase
                 SelectEdge(edge);
             }
 
-            _logService.Info("台词连线已保存");
+            _consoleService.Info("台词连线已保存");
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
 

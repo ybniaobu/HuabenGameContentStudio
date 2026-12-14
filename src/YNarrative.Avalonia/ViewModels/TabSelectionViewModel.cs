@@ -21,7 +21,8 @@ public partial class TabSelectionViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsDataTableTabSelected))]
     [NotifyPropertyChangedFor(nameof(IsSceneGraphTabSelected))]
     [NotifyPropertyChangedFor(nameof(IsNodeGraphTabSelected))]
-    [NotifyPropertyChangedFor(nameof(IsPlaceholderTabSelected))]
+    [NotifyPropertyChangedFor(nameof(IsLocalizationTabSelected))]
+    [NotifyPropertyChangedFor(nameof(IsBakeTabSelected))]
     public partial int SelectedTabIndex { get; set; }
     
     public string CurrentTabTitle => SelectedTabIndex == -1 ? "项目" : TabTitles[SelectedTabIndex];
@@ -30,6 +31,7 @@ public partial class TabSelectionViewModel : ViewModelBase
     public bool IsDataTableTabSelected => SelectedTabIndex == 1;
     public bool IsSceneGraphTabSelected => SelectedTabIndex == 2;
     public bool IsNodeGraphTabSelected => SelectedTabIndex == 3;
-    public bool IsPlaceholderTabSelected => SelectedTabIndex > 3;
+    public bool IsLocalizationTabSelected => SelectedTabIndex == 4;
+    public bool IsBakeTabSelected => SelectedTabIndex == 5;
     
 }

@@ -76,18 +76,18 @@ public partial class ChapterTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly ChapterDataService _chapterDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public ChapterTableViewModel(
         ProjectSessionService projectSessionService, 
         ChapterDataService chapterDataService, 
-        LogService logService)
+        ConsoleService consoleService)
     {
         _chapterData = projectSessionService.ChapterData;
         
         _projectSessionService = projectSessionService;
         _chapterDataService = chapterDataService;
-        _logService = logService;
+        _consoleService = consoleService;
         
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -139,7 +139,7 @@ public partial class ChapterTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"添加章节失败: {e.Message}");
+            _consoleService.Error($"添加章节失败: {e.Message}");
             return;
         }
         
@@ -170,7 +170,7 @@ public partial class ChapterTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"删除章节失败: {e.Message}");
+            _consoleService.Error($"删除章节失败: {e.Message}");
             return;
         }
         

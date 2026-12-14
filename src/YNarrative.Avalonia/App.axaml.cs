@@ -32,7 +32,8 @@ public partial class App : Application
             
             // 业务服务
             serviceCollection.AddSingleton<ProjectSessionService>();
-            serviceCollection.AddSingleton<LogService>();
+            serviceCollection.AddSingleton<ConsoleService>();
+            serviceCollection.AddSingleton<BakeValidationService>();
             serviceCollection.AddSingleton<IFilePicker>(_ => new AvaloniaFilePicker(window));
             
             serviceCollection.AddSingleton<ProjectDataService>();
@@ -69,6 +70,7 @@ public partial class App : Application
             serviceCollection.AddSingleton<DataTableViewModel>();
             serviceCollection.AddSingleton<SceneGraphViewModel>();
             serviceCollection.AddSingleton<NodeGraphViewModel>();
+            serviceCollection.AddSingleton<BakeViewModel>();
             
             // 主 ViewModel
             serviceCollection.AddSingleton<MainViewModel>();

@@ -4,51 +4,62 @@ using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using YNarrative.Avalonia.Data;
 using YNarrative.Avalonia.Models;
 using YNarrative.Avalonia.Services;
 
 namespace YNarrative.Avalonia.ViewModels.Tables;
 
 /// <summary>
-/// 编辑当前选中台词连线的详情。
+/// 表示当前选中台词连线详情的 ViewModel，编辑连线台词信息时使用。
 /// </summary>
 public partial class LineLinkDetailViewModel : ViewModelBase
 {
     private readonly LineLinkTableViewModel _lineLinkTable;
-    private readonly KeyedTableData<LineInfo> _lineContext;
-    private readonly UidTableData<LineLinkInfo> _lineLinkContext;
+    
+    private readonly KeyedTableData<LineInfo> _lineData;
+    private readonly UidTableData<LineLinkInfo> _lineLinkData;
+    
     private readonly LineLinkDataService _lineLinkDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public LineLinkDetailViewModel(
         LineLinkTableViewModel lineLinkTable,
         ProjectSessionService projectSessionService,
         LineLinkDataService lineLinkDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _lineLinkTable = lineLinkTable;
         _lineLinkTable.PropertyChanged += OnLineLinkTablePropertyChanged;
-        _lineContext = projectSessionService.LineData;
-        _lineLinkContext = projectSessionService.LineLinkData;
+        
+        _lineData = projectSessionService.LineData;
+        _lineLinkData = projectSessionService.LineLinkData;
+        
         _lineLinkDataService = lineLinkDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
+    
+    // ================================================================================
+    // 观察字段
+    // ================================================================================
 
     public LineLinkTableRow? SelectedRow => _lineLinkTable.SelectedRow;
     public bool HasSelectedRow => _lineLinkTable.HasSelectedRow;
+    
+    public LinkStyle[] StyleOptions { get; } = Enum.GetValues<LinkStyle>();
+    
     public long Uid => SelectedRow?.Uid ?? 0;
-    public long ChapterUid => SelectedRow?.ChapterUid ?? 0;
-    public long SceneUid => SelectedRow?.SceneUid ?? 0;
-
-    public ObservableCollection<StringOption> FromLineOptions { get; } = new();
-    public ObservableCollection<StringOption> ToLineOptions { get; } = new();
-
+    
     [ObservableProperty]
-    public partial StringOption? SelectedFromLine { get; set; }
-
+    public partial long? ChapterUid { get; set; }
+    
     [ObservableProperty]
-    public partial StringOption? SelectedToLine { get; set; }
+    public partial long? SceneUid { get; set; }
+    
+    [ObservableProperty]
+    public partial long? FromLine { get; set; }
+    
+    [ObservableProperty]
+    public partial long? ToLine { get; set; }
 
     [ObservableProperty]
     public partial int Seq { get; set; } = 1;
@@ -58,113 +69,70 @@ public partial class LineLinkDetailViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial LinkStyle StyleOption { get; set; } = LinkStyle.Solid;
 
+    // ================================================================================
+    // 命令
+    // ================================================================================
+    
     [RelayCommand]
     private void Save()
     {
-        LineLinkTableRow? selected = SelectedRow;
-
-        if (selected is null)
-        {
-            return;
-        }
-
-        if (SelectedFromLine?.Id is not string fromId ||
-            SelectedToLine?.Id is not string toId)
-        {
-            _logService.Error("保存失败：必须选择起点和终点台词");
-            return;
-        }
-
-        LineInfo? fromLine = _lineContext[fromId];
-        LineInfo? toLine = _lineContext[toId];
-
-        if (fromLine is null || toLine is null)
-        {
-            _logService.Error("保存失败：台词不存在");
-            return;
-        }
-
-        if (fromLine.Uid == toLine.Uid)
-        {
-            _logService.Error("保存失败：起点和终点不能相同");
-            return;
-        }
-
-        if (Seq < 1)
-        {
-            _logService.Error("保存失败：Seq 必须大于等于 1");
-            return;
-        }
-
-        LineLinkInfo? lineLink = _lineLinkContext.Items
-            .FirstOrDefault(item => item.Uid == selected.Uid);
-
-        if (lineLink is null)
-        {
-            _logService.Error("保存失败：未找到台词连线");
-            return;
-        }
+        if (!HasSelectedRow) return;
+        LineLinkInfo lineLink = _lineLinkData[SelectedRow!.Uid];
 
         try
         {
-            lineLink.FromLine = fromLine.Uid;
-            lineLink.ToLine = toLine.Uid;
+            lineLink.ChapterUid = ChapterUid;
+            lineLink.SceneUid = SceneUid;
+            lineLink.FromLine = FromLine;
+            lineLink.ToLine = ToLine;
             lineLink.Seq = Seq;
             lineLink.Label = Label.Trim();
             lineLink.Note = Note.Trim();
+            lineLink.Style = StyleOption;
 
-            _lineLinkDataService.UpdateLineLink(lineLink);
-            selected.Update(lineLink);
-
-            _logService.Info("已保存");
+            // TODO：这里存在一个问题：若数据库更新报错，但场景数据已经更新了，会导致数据不一致。这里先不解决，等保存功能完善后再处理。
+            _lineLinkDataService.UpdateLineLink(lineLink); // TODO：加入保存功能后，移出
+            
+            SelectedRow.Update(lineLink);
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
+    
+    // ================================================================================
+    // 私有方法
+    // ================================================================================
 
     private void OnLineLinkTablePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(LineLinkTableViewModel.SelectedRow))
+        if (e.PropertyName is nameof(LineLinkTableViewModel.SelectedRow))
         {
-            return;
+            OnPropertyChanged(nameof(SelectedRow));
+            OnPropertyChanged(nameof(HasSelectedRow));
+            OnPropertyChanged(nameof(Uid));
+
+            LoadFromSelection();
         }
-
-        OnPropertyChanged(nameof(SelectedRow));
-        OnPropertyChanged(nameof(HasSelectedRow));
-        OnPropertyChanged(nameof(Uid));
-        OnPropertyChanged(nameof(ChapterUid));
-        OnPropertyChanged(nameof(SceneUid));
-
-        LoadFromSelection();
     }
 
     private void LoadFromSelection()
     {
         LineLinkTableRow? selected = SelectedRow;
-
-        FromLineOptions.Clear();
-        ToLineOptions.Clear();
-
         if (selected is null) return;
-
-        LineInfo[] lines = _lineContext.Items
-            .Where(line => line.SceneUid == selected.SceneUid)
-            .OrderBy(line => line.Id)
-            .ToArray();
-
-        foreach (LineInfo line in lines)
-        {
-            FromLineOptions.Add(new StringOption(line.Id, $"{line.Id} {line.DefaultText}"));
-            ToLineOptions.Add(new StringOption(line.Id, $"{line.Id} {line.DefaultText}"));
-        }
-
-        SelectedFromLine = FromLineOptions.FirstOrDefault(option => option.Id == _lineContext[selected.Uid].Id);
-        SelectedToLine = ToLineOptions.FirstOrDefault(option => option.Id == _lineContext[selected.Uid].Id);
+        
+        ChapterUid = selected.ChapterUid;
+        SceneUid = selected.SceneUid;
+        FromLine = selected.FromLine;
+        ToLine = selected.ToLine;
         Seq = selected.Seq;
         Label = selected.Label;
         Note = selected.Note;
+        StyleOption = selected.Style;
     }
 }

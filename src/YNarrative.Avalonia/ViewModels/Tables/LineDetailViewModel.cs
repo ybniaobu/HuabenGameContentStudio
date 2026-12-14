@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using YNarrative.Avalonia.Models;
@@ -19,13 +16,13 @@ public partial class LineDetailViewModel : ViewModelBase
     private readonly KeyedTableData<LineInfo> _lineData;
     
     private readonly LineDataService _lineDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
 
     public LineDetailViewModel(
         LineTableViewModel lineTable,
         ProjectSessionService projectSessionService,
         LineDataService lineDataService,
-        LogService logService)
+        ConsoleService consoleService)
     {
         _lineTable = lineTable;
         _lineTable.PropertyChanged += OnLineTablePropertyChanged;
@@ -35,7 +32,7 @@ public partial class LineDetailViewModel : ViewModelBase
         _lineData = projectSessionService.LineData;
         
         _lineDataService = lineDataService;
-        _logService = logService;
+        _consoleService = consoleService;
     }
     
     // ================================================================================
@@ -141,7 +138,7 @@ public partial class LineDetailViewModel : ViewModelBase
         }
         catch (Exception e)
         {
-            _logService.Error($"保存失败：{e.Message}");
+            _consoleService.Error($"保存失败：{e.Message}");
         }
     }
 

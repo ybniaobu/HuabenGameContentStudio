@@ -111,8 +111,12 @@
                     <Border IsVisible="{Binding TabSelection.IsNodeGraphTabSelected}">
                         <views:NodeGraphView DataContext="{Binding NodeGraph}" />
                     </Border>
+                    
+                    <Border IsVisible="{Binding TabSelection.IsBakeTabSelected}">
+                        <views:BakeView DataContext="{Binding Bake}" />
+                    </Border>
 
-                    <StackPanel IsVisible="{Binding TabSelection.IsPlaceholderTabSelected}"
+                    <StackPanel IsVisible="{Binding TabSelection.IsLocalizationTabSelected}"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Spacing="8">

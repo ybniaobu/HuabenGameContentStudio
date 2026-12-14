@@ -1,12 +1,17 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:YNarrative.Avalonia.ViewModels"
-             xmlns:models="using:YNarrative.Avalonia.Models"
+             xmlns:services="using:YNarrative.Avalonia.Services"
+             xmlns:converters="using:YNarrative.Avalonia.Converters"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="400"
              x:Class="YNarrative.Avalonia.Views.ConsoleView"
              x:DataType="vm:ConsoleViewModel">
+    
+    <UserControl.Resources>
+        <converters:LogLevelBrushConverter x:Key="LogLevelBrushConverter" />
+    </UserControl.Resources>
     
     <Grid RowDefinitions="Auto,*">
 
@@ -27,14 +32,6 @@
                                FontWeight="SemiBold"
                                Foreground="#222222" />
                 </Border>
-
-                <TextBlock Text="日志"
-                           Foreground="#777777"
-                           Margin="8,4" />
-
-                <TextBlock Text="诊断"
-                           Foreground="#777777" 
-                           Margin="8,4" />
 
             </StackPanel>
 
@@ -57,7 +54,7 @@
                               Margin="12,6">
 
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:ConsoleEntry">
+                        <DataTemplate x:DataType="services:LogEntry">
                             <Grid ColumnDefinitions="80,70,*"
                                   Margin="0,2"
                                   VerticalAlignment="Top">
@@ -71,12 +68,13 @@
                                            Foreground="#888888" />
 
                                 <TextBlock Grid.Column="1"
-                                           Text="{Binding Level}"
+                                           Text="{Binding LevelText}"
                                            FontFamily="Consolas"
                                            FontSize="12"
                                            LineHeight="16"
                                            VerticalAlignment="Top"
-                                           Foreground="#777777" />
+                                           Foreground="{Binding Level, 
+                                               Converter={StaticResource LogLevelBrushConverter}}" />
 
                                 <SelectableTextBlock Grid.Column="2"
                                                      Text="{Binding Message}"
@@ -84,7 +82,8 @@
                                                      FontSize="12"
                                                      LineHeight="16"
                                                      VerticalAlignment="Top"
-                                                     Foreground="#444444"
+                                                     Foreground="{Binding Level, 
+                                                         Converter={StaticResource LogLevelBrushConverter}}"
                                                      TextWrapping="Wrap" />
 
                             </Grid>

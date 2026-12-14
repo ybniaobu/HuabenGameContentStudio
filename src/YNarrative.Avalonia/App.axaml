@@ -1,6 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:converters="using:YNarrative.Avalonia.Views.Converters"
+             xmlns:converters="using:YNarrative.Avalonia.Converters"
              x:Class="YNarrative.Avalonia.App"
              xmlns:local="using:YNarrative.Avalonia"
              RequestedThemeVariant="Light">

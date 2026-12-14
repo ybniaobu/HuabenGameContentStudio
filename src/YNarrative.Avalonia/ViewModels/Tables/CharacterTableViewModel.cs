@@ -76,18 +76,18 @@ public partial class CharacterTableViewModel : ViewModelBase
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly CharacterDataService _characterDataService;
-    private readonly LogService _logService;
+    private readonly ConsoleService _consoleService;
     
     public CharacterTableViewModel(
         ProjectSessionService projectSessionService, 
         CharacterDataService characterDataService, 
-        LogService logService)
+        ConsoleService consoleService)
     {
         _characterData = projectSessionService.CharacterData;
         
         _projectSessionService = projectSessionService;
         _characterDataService = characterDataService;
-        _logService = logService;
+        _consoleService = consoleService;
 
         _projectSessionService.ProjectOpened += OnProjectOpened;
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -139,7 +139,7 @@ public partial class CharacterTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"添加角色失败: {e.Message}");
+            _consoleService.Error($"添加角色失败: {e.Message}");
             return;
         }
 
@@ -170,7 +170,7 @@ public partial class CharacterTableViewModel : ViewModelBase
         }
         catch (SqliteException e)
         {
-            _logService.Error($"删除角色失败: {e.Message}");
+            _consoleService.Error($"删除角色失败: {e.Message}");
             return;
         }
 

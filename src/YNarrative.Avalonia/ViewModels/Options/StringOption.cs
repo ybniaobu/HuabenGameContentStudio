@@ -1,4 +1,4 @@
-namespace YNarrative.Avalonia.Models;
+namespace YNarrative.Avalonia.ViewModels;
 
 /// <summary>
 /// 表示一个以业务键标识的字符串选项。
