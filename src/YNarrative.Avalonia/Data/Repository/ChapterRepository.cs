@@ -9,7 +9,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>chapters</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class ChapterRepository
+public static class ChapterRepository
 {
     /// <summary>
     /// 从 <c>chapters</c> 表读取全部章节，并按 <c>id</c> 排序，并加入对应的章节表内存数据当中。
@@ -19,7 +19,7 @@ public sealed class ChapterRepository
     /// <remarks>
     /// 调用前应保证 chapterData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, KeyedTableData<ChapterInfo> chapterData)
+    public static void Load(SqliteConnection connection, KeyedTableData<ChapterInfo> chapterData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -61,7 +61,7 @@ public sealed class ChapterRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的章节数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, ChapterInfo chapterInfo)
+    public static void Insert(SqliteConnection connection, ChapterInfo chapterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -105,7 +105,7 @@ public sealed class ChapterRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的章节记录。
     /// </exception>
-    public void Update(SqliteConnection connection, ChapterInfo chapterInfo)
+    public static void Update(SqliteConnection connection, ChapterInfo chapterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -137,7 +137,7 @@ public sealed class ChapterRepository
     /// <remarks>
     /// 如果记录不存在，该方法不会抛出异常。
     /// </remarks>
-    public void Delete(SqliteConnection connection, ChapterInfo chapterInfo)
+    public static void Delete(SqliteConnection connection, ChapterInfo chapterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

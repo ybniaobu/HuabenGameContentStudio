@@ -7,7 +7,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>characters</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class CharacterRepository
+public static class CharacterRepository
 {
     /// <summary>
     /// 从 <c>characters</c> 表读取全部角色，并按 <c>id</c> 排序，并加入对应的角色表内存数据当中。
@@ -17,7 +17,7 @@ public sealed class CharacterRepository
     /// <remarks>
     /// 调用前应保证 characterData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, KeyedTableData<CharacterInfo> characterData)
+    public static void Load(SqliteConnection connection, KeyedTableData<CharacterInfo> characterData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -59,7 +59,7 @@ public sealed class CharacterRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的角色数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, CharacterInfo characterInfo)
+    public static void Insert(SqliteConnection connection, CharacterInfo characterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -101,7 +101,7 @@ public sealed class CharacterRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的角色记录。
     /// </exception>
-    public void Update(SqliteConnection connection, CharacterInfo characterInfo)
+    public static void Update(SqliteConnection connection, CharacterInfo characterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -133,7 +133,7 @@ public sealed class CharacterRepository
     /// <remarks>
     /// 如果记录不存在，该方法不会抛出异常。
     /// </remarks>
-    public void Delete(SqliteConnection connection, CharacterInfo characterInfo)
+    public static void Delete(SqliteConnection connection, CharacterInfo characterInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

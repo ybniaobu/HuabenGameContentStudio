@@ -8,7 +8,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>scenes</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class SceneRepository
+public static class SceneRepository
 {
     /// <summary>
     /// 从 <c>scenes</c> 表读取全部场景，并按 <c>id</c> 排序，并加入对应的场景表内存数据当中。
@@ -18,7 +18,7 @@ public sealed class SceneRepository
     /// <remarks>
     /// 调用前应保证 sceneData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, KeyedTableData<SceneInfo> sceneData)
+    public static void Load(SqliteConnection connection, KeyedTableData<SceneInfo> sceneData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -70,7 +70,7 @@ public sealed class SceneRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的场景数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, SceneInfo sceneInfo)
+    public static void Insert(SqliteConnection connection, SceneInfo sceneInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -122,7 +122,7 @@ public sealed class SceneRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的场景记录。
     /// </exception>
-    public void Update(SqliteConnection connection, SceneInfo sceneInfo)
+    public static void Update(SqliteConnection connection, SceneInfo sceneInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -159,7 +159,7 @@ public sealed class SceneRepository
     /// <remarks>
     /// 如果记录不存在，该方法不会抛出异常。
     /// </remarks>
-    public void Delete(SqliteConnection connection, SceneInfo sceneInfo)
+    public static void Delete(SqliteConnection connection, SceneInfo sceneInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

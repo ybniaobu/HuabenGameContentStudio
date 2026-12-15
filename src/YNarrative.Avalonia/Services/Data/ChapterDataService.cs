@@ -9,20 +9,11 @@ namespace YNarrative.Avalonia.Services;
 /// 负责将章节表数据写入项目数据库。
 /// </summary>
 /// <remarks>
-/// 负责通过 <see cref="DatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="ChapterRepository"/> 写入章节表。
+/// 负责通过 <see cref="EditorDatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="ChapterRepository"/> 写入章节表。
 /// 该服务只处理章节表数据的持久化操作，不负责维护 <see cref="ProjectSessionService.ChapterData"/> 中的内存数据。
 /// </remarks>
 public sealed class ChapterDataService
 {
-    private readonly DatabaseFactory _dbFactory;
-    private readonly ChapterRepository _chapterRepository;
-    
-    public ChapterDataService(ProjectStorage projectStorage)
-    {
-        _dbFactory = projectStorage.DbFactory;
-        _chapterRepository = projectStorage.ChapterRepository;
-    }
-    
     /// <summary>
     /// 将新章节写入项目数据库。
     /// </summary>
@@ -32,8 +23,8 @@ public sealed class ChapterDataService
     /// </exception>
     public void AddChapter(ChapterInfo chapterInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _chapterRepository.Insert(connection, chapterInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        ChapterRepository.Insert(connection, chapterInfo);
     }
 
     /// <summary>
@@ -45,8 +36,8 @@ public sealed class ChapterDataService
     /// </exception>
     public void UpdateChapter(ChapterInfo chapterInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _chapterRepository.Update(connection, chapterInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        ChapterRepository.Update(connection, chapterInfo);
     }
     
     /// <summary>
@@ -55,7 +46,7 @@ public sealed class ChapterDataService
     /// <param name="chapterInfo">要删除的章节数据。</param>
     public void DeleteChapter(ChapterInfo chapterInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _chapterRepository.Delete(connection, chapterInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        ChapterRepository.Delete(connection, chapterInfo);
     }
 }

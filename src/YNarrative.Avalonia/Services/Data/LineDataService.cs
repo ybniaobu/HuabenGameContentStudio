@@ -9,20 +9,11 @@ namespace YNarrative.Avalonia.Services;
 /// 负责将台词数据写入项目数据库。
 /// </summary>
 /// <remarks>
-/// 负责通过 <see cref="DatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="LineRepository"/> 写入台词表。
+/// 负责通过 <see cref="EditorDatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="LineRepository"/> 写入台词表。
 /// 该服务只处理台词的持久化操作，不负责维护 <see cref="ProjectSessionService.LineData"/> 中的内存数据。
 /// </remarks>
 public sealed class LineDataService
 {
-    private readonly DatabaseFactory _dbFactory;
-    private readonly LineRepository _lineRepository;
-    
-    public LineDataService(ProjectStorage projectStorage)
-    {
-        _dbFactory = projectStorage.DbFactory;
-        _lineRepository = projectStorage.LineRepository;
-    }
-
     /// <summary>
     /// 将新台词写入项目数据库。
     /// </summary>
@@ -32,8 +23,8 @@ public sealed class LineDataService
     /// </exception>
     public void AddLine(LineInfo lineInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _lineRepository.Insert(connection, lineInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        LineRepository.Insert(connection, lineInfo);
     }
 
     /// <summary>
@@ -45,8 +36,8 @@ public sealed class LineDataService
     /// </exception>
     public void UpdateLine(LineInfo lineInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _lineRepository.Update(connection, lineInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        LineRepository.Update(connection, lineInfo);
     }
 
     /// <summary>
@@ -55,7 +46,7 @@ public sealed class LineDataService
     /// <param name="lineInfo">要删除的台词数据。</param>
     public void DeleteLine(LineInfo lineInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _lineRepository.Delete(connection, lineInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        LineRepository.Delete(connection, lineInfo);
     }
 }

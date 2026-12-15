@@ -9,20 +9,11 @@ namespace YNarrative.Avalonia.Services;
 /// 负责将场景连线数据写入项目数据库。
 /// </summary>
 /// <remarks>
-/// 负责通过 <see cref="DatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="SceneLinkRepository"/> 写入场景连线表。
+/// 负责通过 <see cref="EditorDatabaseFactory"/> 获取当前项目数据库连接，并调用 <see cref="SceneLinkRepository"/> 写入场景连线表。
 /// 该服务只处理场景连线的持久化操作，不负责维护 <see cref="ProjectSessionService.SceneLinkData"/> 中的内存数据。
 /// </remarks>
 public sealed class SceneLinkDataService
 {
-    private readonly DatabaseFactory _dbFactory;
-    private readonly SceneLinkRepository _sceneLinkRepository;
-    
-    public SceneLinkDataService(ProjectStorage projectStorage)
-    {
-        _dbFactory = projectStorage.DbFactory;
-        _sceneLinkRepository = projectStorage.SceneLinkRepository;
-    }
-
     /// <summary>
     /// 将新场景连线写入项目数据库。
     /// </summary>
@@ -32,8 +23,8 @@ public sealed class SceneLinkDataService
     /// </exception>
     public void AddSceneLink(SceneLinkInfo sceneLinkInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _sceneLinkRepository.Insert(connection, sceneLinkInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        SceneLinkRepository.Insert(connection, sceneLinkInfo);
     }
 
     /// <summary>
@@ -45,8 +36,8 @@ public sealed class SceneLinkDataService
     /// </exception>
     public void UpdateSceneLink(SceneLinkInfo sceneLinkInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _sceneLinkRepository.Update(connection, sceneLinkInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        SceneLinkRepository.Update(connection, sceneLinkInfo);
     }
 
     /// <summary>
@@ -55,7 +46,7 @@ public sealed class SceneLinkDataService
     /// <param name="sceneLinkInfo">要删除的场景连线。</param>
     public void DeleteSceneLink(SceneLinkInfo sceneLinkInfo)
     {
-        using SqliteConnection connection = _dbFactory.OpenConnection(SqliteOpenMode.ReadWrite);
-        _sceneLinkRepository.Delete(connection, sceneLinkInfo);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(SqliteOpenMode.ReadWrite);
+        SceneLinkRepository.Delete(connection, sceneLinkInfo);
     }
 }

@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using YNarrative.Avalonia.Data;
 using YNarrative.Avalonia.Services;
 using YNarrative.Avalonia.ViewModels;
 using YNarrative.Avalonia.ViewModels.Commands;
@@ -26,9 +25,6 @@ public partial class App : Application
         {
             MainWindow window = new();
             ServiceCollection serviceCollection = new();
-            
-            // 存储服务
-            serviceCollection.AddSingleton<ProjectStorage>();
             
             // 业务服务
             serviceCollection.AddSingleton<ProjectSessionService>();

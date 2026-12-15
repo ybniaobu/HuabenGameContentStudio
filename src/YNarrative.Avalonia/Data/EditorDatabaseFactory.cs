@@ -8,15 +8,15 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 项目数据库工厂类，用于创建和管理 SQLite 数据库连接
 /// </summary>
-public sealed class DatabaseFactory
+public static class EditorDatabaseFactory
 {
-    private string? _projectDatabasePath;
+    private static string? _projectDatabasePath;
     
     /// <summary>
     /// 设置项目数据库路径
     /// </summary>
     /// <param name="databasePath">数据库路径</param>
-    public void SetProjectDbPath(string? databasePath)
+    public static void SetProjectDbPath(string? databasePath)
     {
         _projectDatabasePath = databasePath;
     }
@@ -27,7 +27,7 @@ public sealed class DatabaseFactory
     /// <param name="mode">打开模式</param>
     /// <returns>SQLite 连接对象</returns>
     /// <exception cref="InvalidOperationException">没有打开过项目数据库路径</exception>
-    public SqliteConnection OpenConnection(SqliteOpenMode mode)
+    public static SqliteConnection OpenConnection(SqliteOpenMode mode)
     {
         if (string.IsNullOrWhiteSpace(_projectDatabasePath))
         {
@@ -44,7 +44,7 @@ public sealed class DatabaseFactory
     /// <param name="mode">打开模式</param>
     /// <returns>SQLite 连接对象</returns>
     /// <exception cref="ArgumentException">数据库路径不能为空</exception>
-    public SqliteConnection OpenConnection(string? databasePath, SqliteOpenMode mode)
+    public static SqliteConnection OpenConnection(string? databasePath, SqliteOpenMode mode)
     {
         if (string.IsNullOrWhiteSpace(databasePath))
         {
@@ -60,24 +60,16 @@ public sealed class DatabaseFactory
     /// <param name="databasePath">数据库路径</param>
     /// <param name="mode">打开模式</param>
     /// <returns>SQLite 连接对象</returns>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private SqliteConnection InternalOpenConnection(string databasePath, SqliteOpenMode mode)
+    private static SqliteConnection InternalOpenConnection(string databasePath, SqliteOpenMode mode)
     {
-        SqliteConnectionStringBuilder builder = new()
-        {
-            DataSource = databasePath,
-            Mode = mode
-        };
-
-        SqliteConnection connection = new(builder.ToString());
-        connection.Open();
+        SqliteConnection connection = SqliteDatabase.Open(databasePath, mode);
         ApplyPragmas(connection);
         return connection;
     }
     
     /// <summary>
     /// 应用 SQLite PRAGMA 设置以优化数据库性能和行为
-    /// <br/> 1. 启用外键约束
+    /// <br/> 1. 关闭外键约束，默认情况下 SQLite 不会启用外键约束检查
     /// <br/> 2. 设置同步模式为 NORMAL，以在性能和数据安全之间取得平衡
     /// <br/> 3. 设置锁冲突等待超时为 5 秒
     /// <br/> 4. 设置缓存大小为 32MB
@@ -85,12 +77,12 @@ public sealed class DatabaseFactory
     /// <br/> 6. 设置 WAL 自动检查点为 1000 次写入（默认值为 1000）
     /// </summary>
     /// <param name="connection">SQLite 连接对象</param>
-    private void ApplyPragmas(SqliteConnection connection)
+    private static void ApplyPragmas(SqliteConnection connection)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            PRAGMA foreign_keys = ON;
+            -- PRAGMA foreign_keys = OFF;
             PRAGMA synchronous = NORMAL;
             PRAGMA busy_timeout = 5000;
             PRAGMA cache_size = -32000;
@@ -104,7 +96,7 @@ public sealed class DatabaseFactory
     /// 创建新项目数据库模式对象
     /// </summary>
     /// <param name="connection">SQLite 连接对象</param>
-    public void CreateSchema(SqliteConnection connection)
+    public static void CreateSchema(SqliteConnection connection)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -238,7 +230,7 @@ public sealed class DatabaseFactory
     /// </summary>
     /// <param name="connection">SQLite 连接对象</param>
     /// <exception cref="InvalidOperationException">非项目数据库</exception>
-    public void ValidateDatabase(SqliteConnection connection)
+    public static void ValidateDatabase(SqliteConnection connection)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "PRAGMA application_id;";
@@ -256,7 +248,7 @@ public sealed class DatabaseFactory
     /// <remarks>
     /// 先截断 WAL，再执行 VACUUM 回收空间，最后执行 PRAGMA optimize 更新查询统计信息。
     /// </remarks>
-    public void OptimizeDatabase()
+    public static void OptimizeDatabase()
     {
         using SqliteConnection connection = OpenConnection(SqliteOpenMode.ReadWrite);
         using SqliteCommand command = connection.CreateCommand();
@@ -275,7 +267,7 @@ public sealed class DatabaseFactory
     /// 删除项目数据库文件及相关的 WAL、SHM、journal 文件
     /// </summary>
     /// <param name="databasePath">数据库文件路径</param>
-    public void DeleteDatabaseFiles(string databasePath)
+    public static void DeleteDatabaseFiles(string databasePath)
     {
         SqliteConnection.ClearAllPools(); // 清除连接池，确保没有连接占用数据库文件
         File.Delete(databasePath);

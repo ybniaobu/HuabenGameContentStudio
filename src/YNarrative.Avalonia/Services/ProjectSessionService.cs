@@ -25,33 +25,6 @@ public sealed class ProjectSessionService
     public TableData<EditorMetaInfo> EditorMetaData { get; } = new(1);
     
     // ================================================================================
-    // 数据库访问组件
-    // ================================================================================
-    
-    private readonly DatabaseFactory _dbFactory;
-    
-    private readonly ProjectRepository _projectRepository;
-    private readonly ChapterRepository _chapterRepository;
-    private readonly CharacterRepository _characterRepository;
-    private readonly SceneRepository _sceneRepository;
-    private readonly SceneLinkRepository _sceneLinkRepository;
-    private readonly LineRepository _lineRepository;
-    private readonly LineLinkRepository _lineLinkRepository;
-    
-    public ProjectSessionService(ProjectStorage projectStorage)
-    {
-        _dbFactory = projectStorage.DbFactory;
-        
-        _projectRepository = projectStorage.ProjectRepository;
-        _chapterRepository = projectStorage.ChapterRepository;
-        _characterRepository = projectStorage.CharacterRepository;
-        _sceneRepository = projectStorage.SceneRepository;
-        _sceneLinkRepository = projectStorage.SceneLinkRepository;
-        _lineRepository = projectStorage.LineRepository;
-        _lineLinkRepository = projectStorage.LineLinkRepository;
-    }
-    
-    // ================================================================================
     // 打开、关闭项目事件
     // ================================================================================
     
@@ -82,16 +55,18 @@ public sealed class ProjectSessionService
     /// <param name="databasePath">项目数据库文件路径</param>
     public void CreateProject(string databasePath)
     {
+        if (IsProjectOpened) CloseProject();
+        
         // 如果数据库文件已存在，则删除它及相关的 WAL、SHM、journal 文件
         if (File.Exists(databasePath))
         {
-            _dbFactory.DeleteDatabaseFiles(databasePath);
+            EditorDatabaseFactory.DeleteDatabaseFiles(databasePath);
         }
 
         // 创建数据库文件并初始化模式对象
-        using SqliteConnection connection = _dbFactory.OpenConnection(databasePath, SqliteOpenMode.ReadWriteCreate);
-        _dbFactory.SetProjectDbPath(databasePath);
-        _dbFactory.CreateSchema(connection);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(databasePath, SqliteOpenMode.ReadWriteCreate);
+        EditorDatabaseFactory.SetProjectDbPath(databasePath);
+        EditorDatabaseFactory.CreateSchema(connection);
         
         // 初始化项目数据
         ClearAllContexts();
@@ -108,10 +83,12 @@ public sealed class ProjectSessionService
     /// <exception cref="InvalidOperationException">不是有效的项目数据库，或缺少 project 记录。</exception>
     public void OpenProject(string databasePath)
     {
+        if (IsProjectOpened) CloseProject();
+        
         // 打开数据库连接并验证是否为项目数据库
-        using SqliteConnection connection = _dbFactory.OpenConnection(databasePath, SqliteOpenMode.ReadWrite);
-        _dbFactory.ValidateDatabase(connection);
-        _dbFactory.SetProjectDbPath(databasePath);
+        using SqliteConnection connection = EditorDatabaseFactory.OpenConnection(databasePath, SqliteOpenMode.ReadWrite);
+        EditorDatabaseFactory.ValidateDatabase(connection);
+        EditorDatabaseFactory.SetProjectDbPath(databasePath);
         
         // 设置项目数据
         ClearAllContexts();
@@ -127,10 +104,10 @@ public sealed class ProjectSessionService
     public void CloseProject()
     {
         // 关闭前优化数据库以减少碎片和提高查询性能
-        _dbFactory.OptimizeDatabase();
+        EditorDatabaseFactory.OptimizeDatabase();
         
         // 关闭数据库连接并重置项目数据库路径
-        _dbFactory.SetProjectDbPath(null);
+        EditorDatabaseFactory.SetProjectDbPath(null);
         
         // 通知事件发生
         NotifyCloseProject();
@@ -138,18 +115,18 @@ public sealed class ProjectSessionService
     
     private void InitializeAllContexts(SqliteConnection connection)
     {
-        _projectRepository.Initialize(connection, ProjectData);
+        ProjectRepository.Initialize(connection, ProjectData);
     }
     
     private void LoadAllContexts(SqliteConnection connection)
     {
-        _projectRepository.Load(connection, ProjectData);
-        _chapterRepository.Load(connection, ChapterData);
-        _characterRepository.Load(connection, CharacterData);
-        _sceneRepository.Load(connection, SceneData);
-        _sceneLinkRepository.Load(connection, SceneLinkData);
-        _lineRepository.Load(connection, LineData);
-        _lineLinkRepository.Load(connection, LineLinkData);
+        ProjectRepository.Load(connection, ProjectData);
+        ChapterRepository.Load(connection, ChapterData);
+        CharacterRepository.Load(connection, CharacterData);
+        SceneRepository.Load(connection, SceneData);
+        SceneLinkRepository.Load(connection, SceneLinkData);
+        LineRepository.Load(connection, LineData);
+        LineLinkRepository.Load(connection, LineLinkData);
     }
     
     private void ClearAllContexts()

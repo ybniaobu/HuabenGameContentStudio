@@ -23,31 +23,30 @@ public partial class DataTableViewModel : ViewModelBase
     
     public DataTableViewModel()
     {
-        ProjectStorage projectStorage = new();
-        ProjectSessionService projectSessionService = new(projectStorage);
+        ProjectSessionService projectSessionService = new();
         ConsoleService consoleService = new();
 
-        ChapterDataService chapterDataService = new(projectStorage);
+        ChapterDataService chapterDataService = new();
         ChapterTable = new ChapterTableViewModel(projectSessionService, chapterDataService, consoleService);
         ChapterDetail = new ChapterDetailViewModel(ChapterTable, projectSessionService, chapterDataService, consoleService);
 
-        CharacterDataService characterDataService = new(projectStorage);
+        CharacterDataService characterDataService = new();
         CharacterTable = new CharacterTableViewModel(projectSessionService, characterDataService, consoleService);
         CharacterDetail = new CharacterDetailViewModel(CharacterTable, projectSessionService, characterDataService, consoleService);
 
-        SceneDataService sceneDataService = new(projectStorage);
+        SceneDataService sceneDataService = new();
         SceneTable = new SceneTableViewModel(projectSessionService, sceneDataService, consoleService);
         SceneDetail = new SceneDetailViewModel(SceneTable, projectSessionService, sceneDataService, consoleService);
 
-        SceneLinkDataService sceneLinkDataService = new(projectStorage);
+        SceneLinkDataService sceneLinkDataService = new();
         SceneLinkTable = new SceneLinkTableViewModel(projectSessionService, sceneLinkDataService, consoleService);
         SceneLinkDetail = new SceneLinkDetailViewModel(SceneLinkTable, projectSessionService, sceneLinkDataService, consoleService);
 
-        LineDataService lineDataService = new(projectStorage);
+        LineDataService lineDataService = new();
         LineTable = new LineTableViewModel(projectSessionService, lineDataService, consoleService);
         LineDetail = new LineDetailViewModel(LineTable, projectSessionService, lineDataService, consoleService);
 
-        LineLinkDataService lineLinkDataService = new(projectStorage);
+        LineLinkDataService lineLinkDataService = new();
         LineLinkTable = new LineLinkTableViewModel(projectSessionService, lineLinkDataService, consoleService);
         LineLinkDetail = new LineLinkDetailViewModel(LineLinkTable, projectSessionService, lineLinkDataService, consoleService);
     }

@@ -8,7 +8,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>scene_links</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class SceneLinkRepository
+public static class SceneLinkRepository
 {
     /// <summary>
     /// 从 <c>scene_links</c> 表读取全部场景连线，并按 <c>from_scene</c>、<c>to_scene</c> 的 id 排序，并加入对应的场景连线表内存数据当中。
@@ -18,7 +18,7 @@ public sealed class SceneLinkRepository
     /// <remarks>
     /// 调用前应保证 sceneLinkData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, UidTableData<SceneLinkInfo> sceneLinkData)
+    public static void Load(SqliteConnection connection, UidTableData<SceneLinkInfo> sceneLinkData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -64,7 +64,7 @@ public sealed class SceneLinkRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的场景连线数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
+    public static void Insert(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -108,7 +108,7 @@ public sealed class SceneLinkRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的场景连线记录。
     /// </exception>
-    public void Update(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
+    public static void Update(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -138,7 +138,7 @@ public sealed class SceneLinkRepository
     /// </summary>
     /// <param name="connection">SQLite 数据库连接。</param>
     /// <param name="sceneLinkInfo">要删除的场景连线记录。</param>
-    public void Delete(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
+    public static void Delete(SqliteConnection connection, SceneLinkInfo sceneLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

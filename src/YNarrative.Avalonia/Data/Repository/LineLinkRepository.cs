@@ -8,7 +8,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>line_links</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class LineLinkRepository
+public static class LineLinkRepository
 {
     /// <summary>
     /// 从 <c>line_links</c> 表读取全部台词连线，并按 <c>from_line</c> 和 <c>seq</c> 排序，并加入对应的台词连线表内存数据当中。
@@ -18,7 +18,7 @@ public sealed class LineLinkRepository
     /// <remarks>
     /// 调用前应保证 lineLinkData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, UidTableData<LineLinkInfo> lineLinkData)
+    public static void Load(SqliteConnection connection, UidTableData<LineLinkInfo> lineLinkData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -65,7 +65,7 @@ public sealed class LineLinkRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的台词连线数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, LineLinkInfo lineLinkInfo)
+    public static void Insert(SqliteConnection connection, LineLinkInfo lineLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -111,7 +111,7 @@ public sealed class LineLinkRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的台词连线记录。
     /// </exception>
-    public void Update(SqliteConnection connection, LineLinkInfo lineLinkInfo)
+    public static void Update(SqliteConnection connection, LineLinkInfo lineLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -142,7 +142,7 @@ public sealed class LineLinkRepository
     /// </summary>
     /// <param name="connection">SQLite 数据库连接。</param>
     /// <param name="lineLinkInfo">要删除的台词连线记录。</param>
-    public void Delete(SqliteConnection connection, LineLinkInfo lineLinkInfo)
+    public static void Delete(SqliteConnection connection, LineLinkInfo lineLinkInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

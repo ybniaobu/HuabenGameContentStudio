@@ -8,7 +8,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>lines</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class LineRepository
+public static class LineRepository
 {
     /// <summary>
     /// 从 <c>lines</c> 表读取全部台词，并按 <c>id</c> 排序，并加入对应的台词表内存数据当中。
@@ -18,7 +18,7 @@ public sealed class LineRepository
     /// <remarks>
     /// 调用前应保证 lineData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, KeyedTableData<LineInfo> lineData)
+    public static void Load(SqliteConnection connection, KeyedTableData<LineInfo> lineData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -78,7 +78,7 @@ public sealed class LineRepository
     /// <exception cref="InvalidOperationException">
     /// 要插入的台词数据不满足约束条件，则抛出该异常。
     /// </exception>
-    public void Insert(SqliteConnection connection, LineInfo lineInfo)
+    public static void Insert(SqliteConnection connection, LineInfo lineInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -138,7 +138,7 @@ public sealed class LineRepository
     /// <exception cref="InvalidOperationException">
     /// 数据库中不存在对应 <c>uid</c> 的台词。
     /// </exception>
-    public void Update(SqliteConnection connection, LineInfo lineInfo)
+    public static void Update(SqliteConnection connection, LineInfo lineInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -179,7 +179,7 @@ public sealed class LineRepository
     /// <remarks>
     /// 如果记录不存在，该方法不会抛出异常。
     /// </remarks>
-    public void Delete(SqliteConnection connection, LineInfo lineInfo)
+    public static void Delete(SqliteConnection connection, LineInfo lineInfo)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =

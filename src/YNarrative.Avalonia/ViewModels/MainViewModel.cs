@@ -22,19 +22,18 @@ public partial class MainViewModel : ViewModelBase
     
     public MainViewModel()
     {
-        ProjectStorage projectStorage = new();
-        ProjectSessionService projectSessionService = new(projectStorage);
+        ProjectSessionService projectSessionService = new();
         ConsoleService consoleService = new();
         BakeValidationService bakeValidationService = new(projectSessionService);
         AvaloniaFilePicker filePicker = new();
         
-        ProjectDataService projectDataService = new(projectStorage);
-        ChapterDataService chapterDataService = new(projectStorage);
-        CharacterDataService characterDataService = new(projectStorage);
-        SceneDataService sceneDataService = new(projectStorage);
-        SceneLinkDataService sceneLinkDataService = new(projectStorage);
-        LineDataService lineDataService = new(projectStorage);
-        LineLinkDataService lineLinkDataService = new(projectStorage);
+        ProjectDataService projectDataService = new();
+        ChapterDataService chapterDataService = new();
+        CharacterDataService characterDataService = new();
+        SceneDataService sceneDataService = new();
+        SceneLinkDataService sceneLinkDataService = new();
+        LineDataService lineDataService = new();
+        LineLinkDataService lineLinkDataService = new();
 
         ProjectCommands = new(filePicker, projectSessionService, consoleService);
         TabSelection = new();

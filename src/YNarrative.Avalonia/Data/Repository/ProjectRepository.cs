@@ -12,7 +12,7 @@ namespace YNarrative.Avalonia.Data;
 /// <summary>
 /// 提供 <c>project</c> 表的 SQLite 数据库增删改查操作。
 /// </summary>
-public sealed class ProjectRepository
+public static class ProjectRepository
 {
     /// <summary>
     /// 初始化 <c>project</c> 表的单例记录，并加入对应的项目表内存数据当中。
@@ -22,7 +22,7 @@ public sealed class ProjectRepository
     /// <remarks>
     /// 调用前应保证 projectData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Initialize(SqliteConnection connection, TableData<ProjectInfo> projectData)
+    public static void Initialize(SqliteConnection connection, TableData<ProjectInfo> projectData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -73,7 +73,7 @@ public sealed class ProjectRepository
     /// <remarks>
     /// 调用前应保证 projectData 为空，该方法不会清空已有数据。
     /// </remarks>
-    public void Load(SqliteConnection connection, TableData<ProjectInfo> projectData)
+    public static void Load(SqliteConnection connection, TableData<ProjectInfo> projectData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
@@ -127,7 +127,7 @@ public sealed class ProjectRepository
     /// <exception cref="InvalidOperationException">
     /// 当项目数据库缺少 project 记录时抛出。
     /// </exception>
-    public void Update(SqliteConnection connection, TableData<ProjectInfo> projectData)
+    public static void Update(SqliteConnection connection, TableData<ProjectInfo> projectData)
     {
         using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
