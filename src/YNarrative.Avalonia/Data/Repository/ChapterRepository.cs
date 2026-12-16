@@ -31,6 +31,7 @@ public static class ChapterRepository
                 description,
                 note,
                 status,
+                created_at,
                 updated_at
             FROM chapters
             ORDER BY id;
@@ -48,7 +49,8 @@ public static class ChapterRepository
                 Description = reader.GetString(3),
                 Note = reader.GetString(4),
                 Status = StatusExtensions.Parse(reader.GetString(5)),
-                UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(6))
+                CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(6)),
+                UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(7))
             });
         }
     }
@@ -74,6 +76,7 @@ public static class ChapterRepository
                 description,
                 note,
                 status,
+                created_at,
                 updated_at
             )
             VALUES (
@@ -84,6 +87,7 @@ public static class ChapterRepository
                 $description,
                 $note,
                 $status,
+                $createdAt,
                 $updatedAt
             )
             """;
@@ -158,6 +162,7 @@ public static class ChapterRepository
         command.Parameters.AddWithValue("$description", chapterInfo.Description);
         command.Parameters.AddWithValue("$note", chapterInfo.Note);
         command.Parameters.AddWithValue("$status", chapterInfo.Status.ToStorageValue());
+        command.Parameters.AddWithValue("$createdAt", chapterInfo.CreatedAt.ToStorageValue());
         command.Parameters.AddWithValue("$updatedAt", chapterInfo.UpdatedAt.ToStorageValue());
     }
 }

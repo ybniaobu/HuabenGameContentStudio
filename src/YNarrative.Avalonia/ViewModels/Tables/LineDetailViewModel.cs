@@ -11,8 +11,9 @@ public partial class LineDetailViewModel : ViewModelBase
 {
     private readonly LineTableViewModel _lineTable;
     
-    private readonly KeyedTableData<SceneInfo> _sceneData;
+    private readonly KeyedTableData<ChapterInfo> _chapterData;
     private readonly KeyedTableData<CharacterInfo> _characterData;
+    private readonly KeyedTableData<SceneInfo> _sceneData;
     private readonly KeyedTableData<LineInfo> _lineData;
     
     private readonly LineDataService _lineDataService;
@@ -27,8 +28,9 @@ public partial class LineDetailViewModel : ViewModelBase
         _lineTable = lineTable;
         _lineTable.PropertyChanged += OnLineTablePropertyChanged;
         
-        _sceneData = projectSessionService.SceneData;
+        _chapterData = projectSessionService.ChapterData;
         _characterData = projectSessionService.CharacterData;
+        _sceneData = projectSessionService.SceneData;
         _lineData = projectSessionService.LineData;
         
         _lineDataService = lineDataService;
@@ -55,10 +57,19 @@ public partial class LineDetailViewModel : ViewModelBase
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? SceneUid { get; set; }
     
     [ObservableProperty]
+    public partial string SceneId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? CharacterUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string CharacterId { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial LineDisplayType DisplayTypeOption { get; set; } = LineDisplayType.Common;
@@ -93,6 +104,10 @@ public partial class LineDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial Status StatusOption { get; set; } = Status.Draft;
     
+    public string CreatedAt => SelectedRow?.CreatedAt ?? string.Empty;
+    
+    public string UpdatedAt => SelectedRow?.UpdatedAt ?? string.Empty;
+    
     // ================================================================================
     // 命令
     // ================================================================================
@@ -115,9 +130,18 @@ public partial class LineDetailViewModel : ViewModelBase
             string oldId = line.Id;
             
             line.Id = Id.Trim();
-            line.ChapterUid = ChapterUid;
-            line.SceneUid = SceneUid;
-            line.CharacterUid = CharacterUid;
+            string chapterId = ChapterId.Trim();
+            bool isChapterAssigned = !string.IsNullOrEmpty(chapterId);
+            line.ChapterUid = isChapterAssigned ? _chapterData[chapterId].Uid : null;
+            line.ChapterId = chapterId;
+            string sceneId = SceneId.Trim();
+            bool isSceneAssigned = !string.IsNullOrEmpty(sceneId);
+            line.SceneUid = isSceneAssigned ? _sceneData[sceneId].Uid : null;
+            line.SceneId = sceneId;
+            string characterId = CharacterId.Trim();
+            bool isCharacterAssigned = !string.IsNullOrEmpty(characterId);
+            line.CharacterUid = isCharacterAssigned ? _characterData[characterId].Uid : null;
+            line.CharacterId = characterId;
             line.DisplayType = DisplayTypeOption;
             line.FlowType = FlowTypeOption;
             line.DefaultText = DefaultText;
@@ -129,6 +153,9 @@ public partial class LineDetailViewModel : ViewModelBase
             line.PosX = PosX;
             line.PosY = PosY;
             line.Status = StatusOption;
+            line.UpdatedAt = DateTimeOffset.UtcNow;
+            
+            OnPropertyChanged(nameof(UpdatedAt));
 
             // TODO：这里存在一个问题：若数据库更新报错，但场景数据已经更新了，会导致数据不一致。这里先不解决，等保存功能完善后再处理。
             _lineDataService.UpdateLine(line); // TODO：加入保存功能后，移出
@@ -149,6 +176,8 @@ public partial class LineDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedRow));
             OnPropertyChanged(nameof(HasSelectedRow));
             OnPropertyChanged(nameof(Uid));
+            OnPropertyChanged(nameof(CreatedAt));
+            OnPropertyChanged(nameof(UpdatedAt));
 
             LoadFromSelection();
         }
@@ -161,8 +190,11 @@ public partial class LineDetailViewModel : ViewModelBase
         
         Id = selected.Id;
         ChapterUid = selected.ChapterUid;
+        ChapterId = selected.ChapterId;
         SceneUid = selected.SceneUid;
+        SceneId = selected.SceneId;
         CharacterUid = selected.CharacterUid;
+        CharacterId = selected.CharacterId;
         DisplayTypeOption = selected.DisplayType;
         FlowTypeOption = selected.FlowType;
         DefaultText = selected.DefaultText;

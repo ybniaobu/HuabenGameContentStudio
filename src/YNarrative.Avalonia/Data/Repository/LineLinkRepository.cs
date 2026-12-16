@@ -24,18 +24,21 @@ public static class LineLinkRepository
         command.CommandText =
             """
             SELECT
-                ll.uid,
-                ll.chapter_uid,
-                ll.scene_uid,
-                ll.from_line,
-                ll.to_line,
-                ll.seq,
-                ll.label,
-                ll.note,
-                ll.style
-            FROM line_links AS ll
-            JOIN lines AS l ON ll.from_line = l.uid
-            ORDER BY l.id, ll.seq;
+                uid,
+                chapter_uid,
+                chapter_id,
+                scene_uid,
+                scene_id,
+                from_line_uid,
+                from_line_id,
+                to_line_uid,
+                to_line_id,
+                seq,
+                label,
+                note,
+                style
+            FROM line_links
+            ORDER BY from_line_id, seq;
             """;
 
         using SqliteDataReader reader = command.ExecuteReader();
@@ -46,13 +49,17 @@ public static class LineLinkRepository
             {
                 Uid = reader.GetInt64(0),
                 ChapterUid = reader.GetInt64OrNull(1),
-                SceneUid = reader.GetInt64OrNull(2),
-                FromLine = reader.GetInt64(3),
-                ToLine = reader.GetInt64(4),
-                Seq = reader.GetInt32(5),
-                Label = reader.GetString(6),
-                Note = reader.GetString(7),
-                Style = LinkStyleExtensions.Parse(reader.GetString(8))
+                ChapterId = reader.GetString(2),
+                SceneUid = reader.GetInt64OrNull(3),
+                SceneId = reader.GetString(4),
+                FromLineUid = reader.GetInt64(5),
+                FromLineId = reader.GetString(6),
+                ToLineUid = reader.GetInt64(7),
+                ToLineId = reader.GetString(8),
+                Seq = reader.GetInt32(9),
+                Label = reader.GetString(10),
+                Note = reader.GetString(11),
+                Style = LinkStyleExtensions.Parse(reader.GetString(12))
             });
         }
     }
@@ -73,9 +80,13 @@ public static class LineLinkRepository
             INSERT INTO line_links (
                 uid,
                 chapter_uid,
+                chapter_id,
                 scene_uid,
-                from_line,
-                to_line,
+                scene_id,
+                from_line_uid,
+                from_line_id,
+                to_line_uid,
+                to_line_id,
                 seq,
                 label,
                 note,
@@ -84,9 +95,13 @@ public static class LineLinkRepository
             VALUES (
                 $uid,
                 $chapterUid,
+                $chapterId,
                 $sceneUid,
-                $fromLine,
-                $toLine,
+                $sceneId,
+                $fromLineUid,
+                $fromLineId,
+                $toLineUid,
+                $toLineId,
                 $seq,
                 $label,
                 $note,
@@ -118,9 +133,13 @@ public static class LineLinkRepository
             """
             UPDATE line_links
             SET chapter_uid = $chapterUid,
+                chapter_id = $chapterId,
                 scene_uid = $sceneUid,
-                from_line = $fromLine,
-                to_line = $toLine,
+                scene_id = $sceneId,
+                from_line_uid = $fromLineUid,
+                from_line_id = $fromLineId,
+                to_line_uid = $toLineUid,
+                to_line_id = $toLineId,
                 seq = $seq,
                 label = $label,
                 note = $note,
@@ -159,9 +178,13 @@ public static class LineLinkRepository
     {
         command.Parameters.AddWithValue("$uid", lineLinkInfo.Uid);
         command.Parameters.AddWithValue("$chapterUid", (object?) lineLinkInfo.ChapterUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$chapterId", lineLinkInfo.ChapterId);
         command.Parameters.AddWithValue("$sceneUid", (object?) lineLinkInfo.SceneUid ?? DBNull.Value);
-        command.Parameters.AddWithValue("$fromLine", (object?) lineLinkInfo.FromLine ?? DBNull.Value);
-        command.Parameters.AddWithValue("$toLine", (object?) lineLinkInfo.ToLine ?? DBNull.Value);
+        command.Parameters.AddWithValue("$sceneId", lineLinkInfo.SceneId);
+        command.Parameters.AddWithValue("$fromLineUid", (object?) lineLinkInfo.FromLineUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$fromLineId", lineLinkInfo.FromLineId);
+        command.Parameters.AddWithValue("$toLineUid", (object?) lineLinkInfo.ToLineUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$toLineId", lineLinkInfo.ToLineId);
         command.Parameters.AddWithValue("$seq", lineLinkInfo.Seq);
         command.Parameters.AddWithValue("$label", lineLinkInfo.Label);
         command.Parameters.AddWithValue("$note", lineLinkInfo.Note);

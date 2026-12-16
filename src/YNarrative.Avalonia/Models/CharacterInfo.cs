@@ -1,3 +1,5 @@
+using System;
+
 namespace YNarrative.Avalonia.Models;
 
 /// <summary>
@@ -11,8 +13,10 @@ public sealed class CharacterInfo : IKeyedEntity
     public long Uid { get; init; }
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
-    public string Color { get; set; } = string.Empty;
+    public string Portrait { get; set; } = string.Empty;
     public CharacterType Type { get; set; } = CharacterType.Npc;
+    public string Color { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 }

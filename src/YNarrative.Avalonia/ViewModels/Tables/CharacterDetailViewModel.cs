@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using YNarrative.Avalonia.Data;
 using YNarrative.Avalonia.Models;
+using YNarrative.Avalonia.Models.Utilities;
 using YNarrative.Avalonia.Services;
 
 namespace YNarrative.Avalonia.ViewModels.Tables;
@@ -55,16 +53,21 @@ public partial class CharacterDetailViewModel : ViewModelBase
     public partial string Name { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial string Color { get; set; } = string.Empty;
+    public partial string Portrait { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial CharacterType CharacterType { get; set; } = CharacterType.Npc;
+    
+    [ObservableProperty]
+    public partial string Color { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
+    
+    public string CreatedAt => SelectedRow?.CreatedAt ?? string.Empty;
     
     // ================================================================================
     // 命令
@@ -120,6 +123,7 @@ public partial class CharacterDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedRow));
             OnPropertyChanged(nameof(HasSelectedRow));
             OnPropertyChanged(nameof(Uid));
+            OnPropertyChanged(nameof(CreatedAt));
 
             LoadFromSelection();
         }

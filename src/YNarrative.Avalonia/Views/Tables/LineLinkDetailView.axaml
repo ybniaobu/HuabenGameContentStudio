@@ -23,7 +23,7 @@
                            Foreground="#555555" />
                 
                 <Grid ColumnDefinitions="100,*" 
-                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" 
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" 
                       RowSpacing="8">
                     
                     <TextBlock Grid.Row="0" 
@@ -38,43 +38,75 @@
                                Grid.Column="0" 
                                Text="所属章节 UID" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="1"
-                             Grid.Column="1"
-                             Text="{Binding ChapterUid, Mode=TwoWay}"
-                             HorizontalAlignment="Stretch" />
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Text="{Binding ChapterUid}" />
                     
                     <TextBlock Grid.Row="2" 
                                Grid.Column="0" 
-                               Text="所属场景 UID" 
+                               Text="所属章节 ID" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="2" 
-                             Grid.Column="1" 
-                             Text="{Binding SceneUid, Mode=TwoWay}" 
+                    <TextBox Grid.Row="2"
+                             Grid.Column="1"
+                             Text="{Binding ChapterId, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
                     
-                    <TextBlock Grid.Row="3"
-                               Grid.Column="0"
-                               Text="原场景 UID"
+                    <TextBlock Grid.Row="3" 
+                               Grid.Column="0" 
+                               Text="所属场景 UID" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="3"
-                             Grid.Column="1"
-                             Text="{Binding FromLine, Mode=TwoWay}"
-                             HorizontalAlignment="Stretch" />
-
-                    <TextBlock Grid.Row="4"
-                               Grid.Column="0"
-                               Text="目标场景 UID"
+                    <TextBlock Grid.Row="3" 
+                               Grid.Column="1" 
+                               Text="{Binding SceneUid}" />
+                    
+                    <TextBlock Grid.Row="4" 
+                               Grid.Column="0" 
+                               Text="所属场景 ID" 
                                Foreground="#777777" />
                     <TextBox Grid.Row="4"
                              Grid.Column="1"
-                             Text="{Binding ToLine, Mode=TwoWay}"
+                             Text="{Binding SceneId, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
                     
-                    <TextBlock Grid.Row="5" 
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Text="源场景 UID"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="1"
+                               Text="{Binding FromLineUid}" />
+                    
+                    <TextBlock Grid.Row="6" 
+                               Grid.Column="0" 
+                               Text="源场景 ID" 
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="6"
+                             Grid.Column="1"
+                             Text="{Binding FromLineId, Mode=TwoWay}" 
+                             HorizontalAlignment="Stretch" />
+
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="0"
+                               Text="目标场景 UID"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="1"
+                               Text="{Binding ToLineUid}" />
+                    
+                    <TextBlock Grid.Row="8" 
+                               Grid.Column="0" 
+                               Text="目标场景 ID" 
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="8"
+                             Grid.Column="1"
+                             Text="{Binding ToLineId, Mode=TwoWay}" 
+                             HorizontalAlignment="Stretch" />
+                    
+                    <TextBlock Grid.Row="9" 
                                Grid.Column="0" 
                                Text="顺序" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="5" 
+                    <TextBox Grid.Row="9" 
                              Grid.Column="1" 
                              Text="{Binding Seq, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />

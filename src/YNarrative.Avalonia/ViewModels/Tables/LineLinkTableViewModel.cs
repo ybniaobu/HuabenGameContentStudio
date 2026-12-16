@@ -25,13 +25,25 @@ public partial class LineLinkTableRow : ObservableObject
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? SceneUid { get; set; }
     
     [ObservableProperty]
-    public partial long? FromLine { get; set; }
+    public partial string SceneId { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial long? ToLine { get; set; }
+    public partial long? FromLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string FromLineId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? ToLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string ToLineId { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial int Seq { get; set; }
@@ -65,9 +77,13 @@ public partial class LineLinkTableRow : ObservableObject
     public void Update(LineLinkInfo lineLink)
     {
         ChapterUid = lineLink.ChapterUid;
+        ChapterId = lineLink.ChapterId;
         SceneUid = lineLink.SceneUid;
-        FromLine = lineLink.FromLine;
-        ToLine = lineLink.ToLine;
+        SceneId = lineLink.SceneId;
+        FromLineUid = lineLink.FromLineUid;
+        FromLineId = lineLink.FromLineId;
+        ToLineUid = lineLink.ToLineUid;
+        ToLineId = lineLink.ToLineId;
         Seq = lineLink.Seq;
         Label = lineLink.Label;
         Note = lineLink.Note;
@@ -154,9 +170,13 @@ public partial class LineLinkTableViewModel : ViewModelBase
         {
             Uid = UidGenerator.CreateUid(),
             ChapterUid = sceneUnassigned ? chapter?.Uid : scene?.ChapterUid,
+            ChapterId = sceneUnassigned ? chapter?.Id ?? string.Empty : scene?.ChapterId ?? string.Empty,
             SceneUid = scene?.Uid,
-            FromLine = null,
-            ToLine = null,
+            SceneId = scene?.Id ?? string.Empty,
+            FromLineUid = null,
+            FromLineId = string.Empty,
+            ToLineUid = null,
+            ToLineId = string.Empty,
             Seq = 1,
             Label = string.Empty,
             Note = string.Empty,

@@ -24,18 +24,19 @@ public static class SceneLinkRepository
         command.CommandText =
             """
             SELECT
-                sl.uid,
-                sl.chapter_uid,
-                sl.from_scene,
-                sl.to_scene,
-                sl.label,
-                sl.note,
-                sl.color,
-                sl.style
-            FROM scene_links AS sl
-            JOIN scenes AS fs ON sl.from_scene = fs.uid
-            JOIN scenes AS ts ON ts.uid = sl.to_scene
-            ORDER BY fs.id, ts.id;
+                uid,
+                chapter_uid,
+                chapter_id,
+                from_scene_uid,
+                from_scene_id,
+                to_scene_uid,
+                to_scene_id,
+                label,
+                note,
+                color,
+                style
+            FROM scene_links
+            ORDER BY from_scene_id, to_scene_id;
             """;
 
         using SqliteDataReader reader = command.ExecuteReader();
@@ -46,12 +47,15 @@ public static class SceneLinkRepository
             {
                 Uid = reader.GetInt64(0),
                 ChapterUid = reader.GetInt64OrNull(1),
-                FromScene = reader.GetInt64(2),
-                ToScene = reader.GetInt64(3),
-                Label = reader.GetString(4),
-                Note = reader.GetString(5),
-                Color = reader.GetString(6),
-                Style = LinkStyleExtensions.Parse(reader.GetString(7))
+                ChapterId = reader.GetString(2),
+                FromSceneUid = reader.GetInt64OrNull(3),
+                FromSceneId = reader.GetString(4),
+                ToSceneUid = reader.GetInt64OrNull(5),
+                ToSceneId = reader.GetString(6),
+                Label = reader.GetString(7),
+                Note = reader.GetString(8),
+                Color = reader.GetString(9),
+                Style = LinkStyleExtensions.Parse(reader.GetString(10))
             });
         }
     }
@@ -72,8 +76,11 @@ public static class SceneLinkRepository
             INSERT INTO scene_links (
                 uid,
                 chapter_uid,
-                from_scene,
-                to_scene,
+                chapter_id,
+                from_scene_uid,
+                from_scene_id,
+                to_scene_uid,
+                to_scene_id,
                 label,
                 note,
                 color,
@@ -82,8 +89,11 @@ public static class SceneLinkRepository
             VALUES (
                 $uid,
                 $chapterUid,
-                $fromScene,
-                $toScene,
+                $chapterId,
+                $fromSceneUid,
+                $fromSceneId,
+                $toSceneUid,
+                $toSceneId,
                 $label,
                 $note,
                 $color,
@@ -115,8 +125,11 @@ public static class SceneLinkRepository
             """
             UPDATE scene_links
             SET chapter_uid = $chapterUid,
-                from_scene = $fromScene,
-                to_scene = $toScene,
+                chapter_id = $chapterId,
+                from_scene_uid = $fromSceneUid,
+                from_scene_id = $fromSceneId,
+                to_scene_uid = $toSceneUid,
+                to_scene_id = $toSceneId,
                 label = $label,
                 note = $note,
                 color = $color,
@@ -160,8 +173,11 @@ public static class SceneLinkRepository
     {
         command.Parameters.AddWithValue("$uid", sceneLinkInfo.Uid);
         command.Parameters.AddWithValue("$chapterUid", (object?) sceneLinkInfo.ChapterUid ?? DBNull.Value);
-        command.Parameters.AddWithValue("$fromScene", (object?) sceneLinkInfo.FromScene ?? DBNull.Value);
-        command.Parameters.AddWithValue("$toScene", (object?) sceneLinkInfo.ToScene ?? DBNull.Value);
+        command.Parameters.AddWithValue("$chapterId", sceneLinkInfo.ChapterId);
+        command.Parameters.AddWithValue("$fromSceneUid", (object?) sceneLinkInfo.FromSceneUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$fromSceneId", sceneLinkInfo.FromSceneId);
+        command.Parameters.AddWithValue("$toSceneUid", (object?) sceneLinkInfo.ToSceneUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$toSceneId", sceneLinkInfo.ToSceneId);
         command.Parameters.AddWithValue("$label", sceneLinkInfo.Label);
         command.Parameters.AddWithValue("$note", sceneLinkInfo.Note);
         command.Parameters.AddWithValue("$color", sceneLinkInfo.Color);

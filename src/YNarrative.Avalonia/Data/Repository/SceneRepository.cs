@@ -2,6 +2,7 @@ using System;
 using Microsoft.Data.Sqlite;
 using YNarrative.Avalonia.Data.Utilities;
 using YNarrative.Avalonia.Models;
+using YNarrative.Avalonia.Models.Utilities;
 
 namespace YNarrative.Avalonia.Data;
 
@@ -27,7 +28,9 @@ public static class SceneRepository
                 uid,
                 id,
                 chapter_uid,
-                entry_line,
+                chapter_id,
+                entry_line_uid,
+                entry_line_id,
                 title,
                 type,
                 description,
@@ -35,7 +38,9 @@ public static class SceneRepository
                 color,
                 pos_x,
                 pos_y,
-                status
+                status,
+                created_at,
+                updated_at
             FROM scenes
             ORDER BY id;
             """;
@@ -49,15 +54,19 @@ public static class SceneRepository
                 Uid = reader.GetInt64(0),
                 Id = reader.GetString(1),
                 ChapterUid = reader.GetInt64OrNull(2),
-                EntryLine = reader.GetInt64OrNull(3),
-                Title = reader.GetString(4),
-                Type = SceneTypeExtensions.Parse(reader.GetString(5)),
-                Description = reader.GetString(6),
-                Note = reader.GetString(7),
-                Color = reader.GetString(8),
-                PosX = reader.GetFloat(9),
-                PosY = reader.GetFloat(10),
-                Status = StatusExtensions.Parse(reader.GetString(11))
+                ChapterId = reader.GetString(3),
+                EntryLineUid = reader.GetInt64OrNull(4),
+                EntryLineId = reader.GetString(5),
+                Title = reader.GetString(6),
+                Type = SceneTypeExtensions.Parse(reader.GetString(7)),
+                Description = reader.GetString(8),
+                Note = reader.GetString(9),
+                Color = reader.GetString(10),
+                PosX = reader.GetFloat(11),
+                PosY = reader.GetFloat(12),
+                Status = StatusExtensions.Parse(reader.GetString(13)),
+                CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(14)),
+                UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(15))
             });
         }
     }
@@ -79,7 +88,9 @@ public static class SceneRepository
                 uid,
                 id,
                 chapter_uid,
-                entry_line,
+                chapter_id,
+                entry_line_uid,
+                entry_line_id,
                 title,
                 type,
                 description,
@@ -87,13 +98,17 @@ public static class SceneRepository
                 color,
                 pos_x,
                 pos_y,
-                status
+                status,
+                created_at,
+                updated_at
             )
             VALUES (
                 $uid,
                 $id,
                 $chapterUid,
-                $entryLine,
+                $chapterId,
+                $entryLineUid,
+                $entryLineId,
                 $title,
                 $type,
                 $description,
@@ -101,7 +116,9 @@ public static class SceneRepository
                 $color,
                 $posX,
                 $posY,
-                $status
+                $status,
+                $createdAt,
+                $updatedAt
             )
             """;
 
@@ -130,7 +147,9 @@ public static class SceneRepository
             UPDATE scenes
             SET id = $id,
                 chapter_uid = $chapterUid,
-                entry_line = $entryLine,
+                chapter_id = $chapterId,
+                entry_line_uid = $entryLineUid,
+                entry_line_id = $entryLineId,
                 title = $title,
                 type = $type,
                 description = $description,
@@ -138,7 +157,9 @@ public static class SceneRepository
                 color = $color,
                 pos_x = $posX,
                 pos_y = $posY,
-                status = $status
+                status = $status,
+                created_at = $createdAt,
+                updated_at = $updatedAt
             WHERE uid = $uid;
             """;
 
@@ -177,7 +198,9 @@ public static class SceneRepository
         command.Parameters.AddWithValue("$uid", sceneInfo.Uid);
         command.Parameters.AddWithValue("$id", sceneInfo.Id);
         command.Parameters.AddWithValue("$chapterUid", (object?) sceneInfo.ChapterUid ?? DBNull.Value);
-        command.Parameters.AddWithValue("$entryLine", (object?) sceneInfo.EntryLine ?? DBNull.Value);
+        command.Parameters.AddWithValue("$chapterId", sceneInfo.ChapterId);
+        command.Parameters.AddWithValue("$entryLineUid", (object?) sceneInfo.EntryLineUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$entryLineId", sceneInfo.EntryLineId);
         command.Parameters.AddWithValue("$title", sceneInfo.Title);
         command.Parameters.AddWithValue("$type", sceneInfo.Type.ToStorageValue());
         command.Parameters.AddWithValue("$description", sceneInfo.Description);
@@ -186,5 +209,7 @@ public static class SceneRepository
         command.Parameters.AddWithValue("$posX", sceneInfo.PosX);
         command.Parameters.AddWithValue("$posY", sceneInfo.PosY);
         command.Parameters.AddWithValue("$status", sceneInfo.Status.ToStorageValue());
+        command.Parameters.AddWithValue("$createdAt", sceneInfo.CreatedAt.ToStorageValue());
+        command.Parameters.AddWithValue("$updatedAt", sceneInfo.UpdatedAt.ToStorageValue());
     }
 }

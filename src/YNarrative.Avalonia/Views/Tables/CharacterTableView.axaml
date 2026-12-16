@@ -3,7 +3,7 @@
              xmlns:tables="using:YNarrative.Avalonia.ViewModels.Tables"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="400"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
              x:Class="YNarrative.Avalonia.Views.Tables.CharacterTableView"
              x:DataType="tables:CharacterTableViewModel">
 
@@ -46,10 +46,11 @@
             <TableView ItemsSource="{Binding Rows}"
                        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                        SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
-                       HorizontalAlignment="Left"
+                       HorizontalAlignment="Center"
                        CornerRadius="0"
-                       BorderThickness="0,1,0,0"
+                       BorderThickness="1"
                        CanUserResizeColumns="True"
+                       Margin="2"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                        ScrollViewer.VerticalScrollBarVisibility="Auto">
 
@@ -67,6 +68,10 @@
                                      Width="100"
                                      Binding="{Binding Name}" />
                     
+                    <TableViewColumn Header="立绘"
+                                     Width="160"
+                                     Binding="{Binding Portrait}" />
+                    
                     <TableViewColumn Header="类型"
                                      Width="80"
                                      Binding="{Binding TypeText}" />
@@ -82,6 +87,10 @@
                     <TableViewColumn Header="备注"
                                      Width="200"
                                      Binding="{Binding Note}" />
+                    
+                    <TableViewColumn Header="创建于"
+                                     Width="160"
+                                     Binding="{Binding CreatedAt}" />
 
                 </TableView.Columns>
 

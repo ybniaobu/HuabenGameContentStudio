@@ -1,3 +1,5 @@
+using System;
+
 namespace YNarrative.Avalonia.Models;
 
 /// <summary>
@@ -11,8 +13,11 @@ public sealed class LineInfo : IKeyedEntity
     public long Uid { get; init; }
     public string Id { get; set; } = string.Empty;
     public long? ChapterUid { get; set; }
+    public string ChapterId { get; set; } = string.Empty;
     public long? SceneUid { get; set; }
+    public string SceneId { get; set; } = string.Empty;
     public long? CharacterUid { get; set; }
+    public string CharacterId { get; set; } = string.Empty;
     public LineDisplayType DisplayType { get; set; } = LineDisplayType.Common;
     public LineFlowType FlowType { get; set; } = LineFlowType.Next;
     public string DefaultText { get; set; } = string.Empty;
@@ -24,4 +29,6 @@ public sealed class LineInfo : IKeyedEntity
     public float PosX { get; set; }
     public float PosY { get; set; }
     public Status Status { get; set; } = Status.Draft;
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

@@ -24,7 +24,7 @@
                            Foreground="#555555" />
 
                 <Grid ColumnDefinitions="100,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
 
                     <TextBlock Grid.Row="0"
@@ -52,16 +52,40 @@
                              Grid.Column="1"
                              Text="{Binding Name, Mode=TwoWay}"
                              HorizontalAlignment="Stretch" />
-
+                    
                     <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Text="类型"
+                               Foreground="#777777" />
+                    <ComboBox Grid.Row="3"
+                              Grid.Column="1"
+                              ItemsSource="{Binding TypeOptions}"
+                              SelectedItem="{Binding CharacterType, Mode=TwoWay}" >
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:CharacterType">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Grid.Row="4"
                                Grid.Column="0"
                                Text="颜色"
                                Foreground="#777777" />
-                    <ColorPicker Grid.Row="3"
+                    <ColorPicker Grid.Row="4"
                                  Grid.Column="1"
                                  Color="{Binding Color,
                                  Converter={StaticResource OctalColorCodeConverter},
                                  Mode=TwoWay}" />
+                    
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Text="立绘"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="5"
+                             Grid.Column="1"
+                             Text="{Binding Portrait, Mode=TwoWay}"
+                             HorizontalAlignment="Stretch" />
 
                 </Grid>
 
@@ -74,27 +98,12 @@
                 <Grid ColumnDefinitions="100,*"
                       RowDefinitions="Auto,Auto,Auto"
                       RowSpacing="8">
-                    
-                    <TextBlock Grid.Row="0"
-                               Grid.Column="0"
-                               Text="类型"
-                               Foreground="#777777" />
-                    <ComboBox Grid.Row="0"
-                              Grid.Column="1"
-                              ItemsSource="{Binding TypeOptions}"
-                              SelectedItem="{Binding CharacterType, Mode=TwoWay}" >
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:CharacterType">
-                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
 
-                    <TextBlock Grid.Row="1"
+                    <TextBlock Grid.Row="0"
                                Grid.Column="0"
                                Text="描述"
                                Foreground="#777777" />
-                    <TextBox Grid.Row="1"
+                    <TextBox Grid.Row="0"
                              Grid.Column="1"
                              Text="{Binding Description, Mode=TwoWay}"
                              AcceptsReturn="True"
@@ -102,17 +111,26 @@
                              MinHeight="100"
                              HorizontalAlignment="Stretch" />
 
-                    <TextBlock Grid.Row="2"
+                    <TextBlock Grid.Row="1"
                                Grid.Column="0"
                                Text="备注"
                                Foreground="#777777" />
-                    <TextBox Grid.Row="2"
+                    <TextBox Grid.Row="1"
                              Grid.Column="1"
                              Text="{Binding Note, Mode=TwoWay}"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              MinHeight="100"
                              HorizontalAlignment="Stretch" />
+                    
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Text="创建于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Text="{Binding CreatedAt}"
+                               TextWrapping="Wrap" />
 
                 </Grid>
 

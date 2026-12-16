@@ -28,7 +28,7 @@ public partial class CharacterTableRow : ObservableObject
     public partial string Name { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial string Color { get; set; } = string.Empty;
+    public partial string Portrait { get; set; } = string.Empty;
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TypeText))]
@@ -37,10 +37,16 @@ public partial class CharacterTableRow : ObservableObject
     public string TypeText => Type.ToDisplayName();
     
     [ObservableProperty]
+    public partial string Color { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial string CreatedAt { get; set; } = string.Empty;
 
     /// <summary>
     /// 使用角色数据初始化表格行。
@@ -49,6 +55,7 @@ public partial class CharacterTableRow : ObservableObject
     public CharacterTableRow(CharacterInfo character)
     {
         Uid = character.Uid;
+        CreatedAt = character.CreatedAt.ToDisplayText();
         Update(character);
     }
 

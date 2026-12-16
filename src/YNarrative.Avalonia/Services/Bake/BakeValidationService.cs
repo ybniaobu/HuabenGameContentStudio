@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using YNarrative.Avalonia.Models;
@@ -16,7 +16,7 @@ public sealed class BakeValidationService
     {
         _projectSessionService = projectSessionService;
     }
-    
+
     public IReadOnlyList<BakeIssue> Validate(IReadOnlySet<BakeValidationRule> rules)
     {
         List<BakeIssue> issues = new();
@@ -30,16 +30,11 @@ public sealed class BakeValidationService
         KeyedTableData<ChapterInfo> chapters = _projectSessionService.ChapterData;
         KeyedTableData<CharacterInfo> characters = _projectSessionService.CharacterData;
         KeyedTableData<SceneInfo> scenes = _projectSessionService.SceneData;
-        UidTableData<SceneLinkInfo> sceneLinks = _projectSessionService.SceneLinkData;
         KeyedTableData<LineInfo> lines = _projectSessionService.LineData;
         UidTableData<LineLinkInfo> lineLinks = _projectSessionService.LineLinkData;
 
         Dictionary<long, ChapterInfo> chapterByUid = chapters.Items
             .GroupBy(chapter => chapter.Uid)
-            .ToDictionary(group => group.Key, group => group.First());
-
-        Dictionary<long, CharacterInfo> characterByUid = characters.Items
-            .GroupBy(character => character.Uid)
             .ToDictionary(group => group.Key, group => group.First());
 
         Dictionary<long, SceneInfo> sceneByUid = scenes.Items
@@ -50,82 +45,79 @@ public sealed class BakeValidationService
             .GroupBy(line => line.Uid)
             .ToDictionary(group => group.Key, group => group.First());
 
-        if (rules.Contains(BakeValidationRule.DuplicateUid))
+        if (rules.Contains(BakeValidationRule.ChapterTitleRequired))
         {
-            ValidateUniqueUids(chapters.Items, "chapters", issues);
-            ValidateUniqueUids(characters.Items, "characters", issues);
-            ValidateUniqueUids(scenes.Items, "scenes", issues);
-            ValidateUniqueUids(sceneLinks.Items, "scene_links", issues);
-            ValidateUniqueUids(lines.Items, "lines", issues);
-            ValidateUniqueUids(lineLinks.Items, "line_links", issues);
+            ValidateChapterTitles(chapters, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.DuplicateBusinessId))
+        if (rules.Contains(BakeValidationRule.CharacterNameRequired))
         {
-            ValidateUniqueBusinessIds(chapters.Items, "chapters", issues);
-            ValidateUniqueBusinessIds(characters.Items, "characters", issues);
-            ValidateUniqueBusinessIds(scenes.Items, "scenes", issues);
-            ValidateUniqueBusinessIds(lines.Items, "lines", issues);
+            ValidateCharacterNames(characters, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.ProjectSettings))
+        if (rules.Contains(BakeValidationRule.SceneChapterRequired))
         {
-            ValidateProject(issues);
+            ValidateSceneChapters(scenes, chapterByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.ChapterData))
-        {
-            ValidateChapters(chapters, issues);
-        }
-
-        if (rules.Contains(BakeValidationRule.CharacterData))
-        {
-            ValidateCharacters(characters, issues);
-        }
-
-        if (rules.Contains(BakeValidationRule.SceneData))
-        {
-            ValidateScenes(scenes, chapterByUid, issues);
-        }
-
-        if (rules.Contains(BakeValidationRule.SceneEntryLine))
+        if (rules.Contains(BakeValidationRule.SceneEntryLineRequired))
         {
             ValidateSceneEntryLines(scenes, lineByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.SceneLinks))
+        if (rules.Contains(BakeValidationRule.SceneEntryLineReferenceMatch))
         {
-            ValidateSceneLinks(sceneLinks, sceneByUid, issues);
+            ValidateSceneEntryLineReferences(scenes, lineByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.LineReferences))
+        if (rules.Contains(BakeValidationRule.LineChapterRequired))
         {
-            ValidateLineReferences(
-                lines,
-                chapterByUid,
-                characterByUid,
-                sceneByUid,
-                issues);
+            ValidateLineChapters(lines, chapterByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.LineFlow))
+        if (rules.Contains(BakeValidationRule.LineSceneRequired))
         {
-            ValidateLineFlow(lines, lineLinks, issues);
+            ValidateLineScenes(lines, sceneByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.OptionFields))
+        if (rules.Contains(BakeValidationRule.LineSceneReferenceMatch))
         {
-            ValidateOptionFields(lines, issues);
+            ValidateLineSceneReferences(lines, sceneByUid, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.LineLinks))
+        if (rules.Contains(BakeValidationRule.LineDisplayTypeCheck))
         {
-            ValidateLineLinks(lineLinks, lineByUid, issues);
+            ValidateLineDisplayTypes(lines, issues);
         }
 
-        if (rules.Contains(BakeValidationRule.Geometry))
+        if (rules.Contains(BakeValidationRule.LineFlowTypeCheck))
         {
-            ValidateGeometry(scenes, lines, issues);
+            ValidateLineFlowTypes(lines, lineLinks, lineByUid, issues);
+        }
+
+        if (rules.Contains(BakeValidationRule.LineStatusCheck))
+        {
+            ValidateLineStatuses(lines, issues);
+        }
+
+        if (rules.Contains(BakeValidationRule.LineRedundant))
+        {
+            ValidateRedundantLines(scenes, lines, lineLinks, issues);
+        }
+
+        if (rules.Contains(BakeValidationRule.LineEndCheck))
+        {
+            ValidateLineEnds(lines, lineLinks, issues);
+        }
+
+        if (rules.Contains(BakeValidationRule.LineLinkSelfLoopCheck))
+        {
+            ValidateLineLinkSelfLoops(lineLinks, issues);
+        }
+
+        if (rules.Contains(BakeValidationRule.LineLinkSequenceCheck))
+        {
+            ValidateLineLinkSequences(lineLinks, issues);
         }
 
         if (rules.Contains(BakeValidationRule.ColorFormat))
@@ -136,168 +128,121 @@ public sealed class BakeValidationService
         return issues;
     }
 
-    private void ValidateProject(List<BakeIssue> issues)
-    {
-        if (_projectSessionService.ProjectData.Count == 0)
-        {
-            issues.Add(Error("project", "缺少项目记录。"));
-            return;
-        }
-
-        ProjectInfo project = _projectSessionService.ProjectData[0];
-
-        if (!project.SupportedLocales.Contains(project.DefaultLocale))
-        {
-            issues.Add(Error(
-                "project",
-                "默认语言不在支持语言列表中。"));
-        }
-    }
-
-    private static void ValidateChapters(
-        KeyedTableData<ChapterInfo> chapters,
-        List<BakeIssue> issues)
+    private static void ValidateChapterTitles(KeyedTableData<ChapterInfo> chapters, List<BakeIssue> issues)
     {
         foreach (ChapterInfo chapter in chapters.Items)
         {
-            string entity = EntityName("chapter", chapter.Id, chapter.Uid);
-
-            if (string.IsNullOrWhiteSpace(chapter.Id))
-            {
-                issues.Add(Error(entity, "章节业务 ID 为空。"));
-            }
-
             if (string.IsNullOrWhiteSpace(chapter.Title))
             {
-                issues.Add(Warning(entity, "章节标题为空。"));
+                issues.Add(Error(
+                    EntityName("chapter", chapter.Id, chapter.Uid),
+                    "章节标题为空。"));
             }
         }
     }
 
-    private static void ValidateCharacters(
-        KeyedTableData<CharacterInfo> characters,
-        List<BakeIssue> issues)
+    private static void ValidateCharacterNames(KeyedTableData<CharacterInfo> characters, List<BakeIssue> issues)
     {
         foreach (CharacterInfo character in characters.Items)
         {
-            string entity = EntityName("character", character.Id, character.Uid);
-
-            if (string.IsNullOrWhiteSpace(character.Id))
-            {
-                issues.Add(Error(entity, "角色业务 ID 为空。"));
-            }
-
             if (string.IsNullOrWhiteSpace(character.Name))
             {
-                issues.Add(Warning(entity, "角色名称为空。"));
+                issues.Add(Error(
+                    EntityName("character", character.Id, character.Uid),
+                    "角色名称为空。"));
             }
         }
     }
 
-    private static void ValidateScenes(
-        KeyedTableData<SceneInfo> scenes,
-        Dictionary<long, ChapterInfo> chapterByUid,
-        List<BakeIssue> issues)
+    private static void ValidateSceneChapters(KeyedTableData<SceneInfo> scenes, 
+        Dictionary<long, ChapterInfo> chapterByUid, List<BakeIssue> issues)
     {
         foreach (SceneInfo scene in scenes.Items)
         {
             string entity = EntityName("scene", scene.Id, scene.Uid);
 
-            if (string.IsNullOrWhiteSpace(scene.Id))
+            if (scene.ChapterUid is not long chapterUid)
             {
-                issues.Add(Error(entity, "场景业务 ID 为空。"));
+                issues.Add(Warning(entity, "场景章节归属为空。"));
+                continue;
             }
 
-            if (string.IsNullOrWhiteSpace(scene.Title))
-            {
-                issues.Add(Warning(entity, "场景标题为空。"));
-            }
-
-            if (scene.ChapterUid is long chapterUid &&
-                !chapterByUid.ContainsKey(chapterUid))
+            if (!chapterByUid.ContainsKey(chapterUid))
             {
                 issues.Add(Error(entity, $"章节 {chapterUid} 不存在。"));
             }
         }
     }
 
-    private static void ValidateSceneEntryLines(
-        KeyedTableData<SceneInfo> scenes,
-        Dictionary<long, LineInfo> lineByUid,
-        List<BakeIssue> issues)
+    private static void ValidateSceneEntryLines(KeyedTableData<SceneInfo> scenes,
+        Dictionary<long, LineInfo> lineByUid, List<BakeIssue> issues)
     {
         foreach (SceneInfo scene in scenes.Items)
         {
-            if (scene.EntryLine is not long entryLineUid)
+            string entity = EntityName("scene", scene.Id, scene.Uid);
+
+            if (scene.EntryLineUid is not long entryLineUid)
+            {
+                issues.Add(Error(entity, "场景入口台词为空。"));
+                continue;
+            }
+
+            if (!lineByUid.ContainsKey(entryLineUid))
+            {
+                issues.Add(Error(entity, $"入口台词 {entryLineUid} 不存在。"));
+            }
+        }
+    }
+
+    private static void ValidateSceneEntryLineReferences(KeyedTableData<SceneInfo> scenes, 
+        Dictionary<long, LineInfo> lineByUid, List<BakeIssue> issues)
+    {
+        foreach (SceneInfo scene in scenes.Items)
+        {
+            if (scene.EntryLineUid is not long entryLineUid ||
+                !lineByUid.TryGetValue(entryLineUid, out LineInfo? entryLine))
             {
                 continue;
             }
 
             string entity = EntityName("scene", scene.Id, scene.Uid);
 
-            if (!lineByUid.TryGetValue(entryLineUid, out LineInfo? entryLine))
-            {
-                issues.Add(Error(entity, "入口台词不存在。"));
-            }
-            else if (entryLine.SceneUid != scene.Uid)
+            if (entryLine.SceneUid != scene.Uid)
             {
                 issues.Add(Error(entity, "入口台词不属于当前场景。"));
             }
+
+            if (entryLine.ChapterUid != scene.ChapterUid)
+            {
+                issues.Add(Error(entity, "入口台词的章节与场景章节不一致。"));
+            }
         }
     }
 
-    private static void ValidateSceneLinks(
-        TableData<SceneLinkInfo> sceneLinks,
-        Dictionary<long, SceneInfo> sceneByUid,
+    private static void ValidateLineChapters(
+        KeyedTableData<LineInfo> lines,
+        Dictionary<long, ChapterInfo> chapterByUid,
         List<BakeIssue> issues)
     {
-        foreach (SceneLinkInfo link in sceneLinks.Items)
+        foreach (LineInfo line in lines.Items)
         {
-            string entity = EntityName("scene_link", null, link.Uid);
+            string entity = EntityName("line", line.Id, line.Uid);
 
-            if (link.FromScene is not long fromUid ||
-                link.ToScene is not long toUid)
+            if (line.ChapterUid is not long chapterUid)
             {
-                issues.Add(Error(entity, "场景连线缺少起点或终点。"));
+                issues.Add(Warning(entity, "台词章节归属为空。"));
                 continue;
             }
 
-            if (fromUid == toUid)
+            if (!chapterByUid.ContainsKey(chapterUid))
             {
-                issues.Add(Error(entity, "场景连线起点和终点相同。"));
-            }
-
-            bool hasFrom = sceneByUid.TryGetValue(fromUid, out SceneInfo? fromScene);
-            bool hasTo = sceneByUid.TryGetValue(toUid, out SceneInfo? toScene);
-
-            if (!hasFrom)
-            {
-                issues.Add(Error(entity, $"起点场景 {fromUid} 不存在。"));
-            }
-
-            if (!hasTo)
-            {
-                issues.Add(Error(entity, $"终点场景 {toUid} 不存在。"));
-            }
-
-            if (hasFrom && hasTo && fromScene!.ChapterUid != toScene!.ChapterUid)
-            {
-                issues.Add(Error(entity, "起点和终点场景不属于同一章节。"));
-            }
-
-            if (link.ChapterUid is long chapterUid &&
-                hasFrom &&
-                fromScene!.ChapterUid != chapterUid)
-            {
-                issues.Add(Error(entity, "场景连线章节与起点场景不一致。"));
+                issues.Add(Error(entity, $"章节 {chapterUid} 不存在。"));
             }
         }
     }
 
-    private static void ValidateLineReferences(
+    private static void ValidateLineScenes(
         KeyedTableData<LineInfo> lines,
-        Dictionary<long, ChapterInfo> chapterByUid,
-        Dictionary<long, CharacterInfo> characterByUid,
         Dictionary<long, SceneInfo> sceneByUid,
         List<BakeIssue> issues)
     {
@@ -307,84 +252,40 @@ public sealed class BakeValidationService
 
             if (line.SceneUid is not long sceneUid)
             {
-                issues.Add(Error(entity, "台词没有所属场景。"));
-            }
-            else if (!sceneByUid.TryGetValue(sceneUid, out SceneInfo? scene))
-            {
-                issues.Add(Error(entity, $"所属场景 {sceneUid} 不存在。"));
-            }
-            else
-            {
-                if (line.ChapterUid is not long lineChapterUid)
-                {
-                    issues.Add(Error(entity, "台词没有所属章节。"));
-                }
-                else if (scene.ChapterUid != lineChapterUid)
-                {
-                    issues.Add(Error(entity, "台词章节与所属场景不一致。"));
-                }
+                issues.Add(Warning(entity, "台词场景归属为空。"));
+                continue;
             }
 
-            if (line.ChapterUid is long chapterUid &&
-                !chapterByUid.ContainsKey(chapterUid))
+            if (!sceneByUid.ContainsKey(sceneUid))
             {
-                issues.Add(Error(entity, $"章节 {chapterUid} 不存在。"));
-            }
-
-            if (line.CharacterUid is long characterUid &&
-                !characterByUid.ContainsKey(characterUid))
-            {
-                issues.Add(Error(entity, $"角色 {characterUid} 不存在。"));
+                issues.Add(Error(entity, $"场景 {sceneUid} 不存在。"));
             }
         }
     }
 
-    private static void ValidateLineFlow(
+    private static void ValidateLineSceneReferences(
         KeyedTableData<LineInfo> lines,
-        TableData<LineLinkInfo> lineLinks,
+        Dictionary<long, SceneInfo> sceneByUid,
         List<BakeIssue> issues)
     {
-        Dictionary<long, int> outgoingCounts = new();
-
-        foreach (LineLinkInfo link in lineLinks.Items)
-        {
-            if (link.FromLine is long fromLineUid)
-            {
-                outgoingCounts[fromLineUid] =
-                    outgoingCounts.GetValueOrDefault(fromLineUid) + 1;
-            }
-        }
-
         foreach (LineInfo line in lines.Items)
         {
-            int count = outgoingCounts.GetValueOrDefault(line.Uid);
-            string entity = EntityName("line", line.Id, line.Uid);
-
-            switch (line.FlowType)
+            if (line.SceneUid is not long sceneUid ||
+                !sceneByUid.TryGetValue(sceneUid, out SceneInfo? scene))
             {
-                case LineFlowType.Next when count != 1:
-                    issues.Add(Error(
-                        entity,
-                        $"next 需要恰好 1 条出边，当前 {count} 条。"));
-                    break;
+                continue;
+            }
 
-                case LineFlowType.Choice:
-                case LineFlowType.Random when count < 2:
-                    issues.Add(Error(
-                        entity,
-                        $"{line.FlowType.ToStorageValue()} 至少需要 2 条出边，当前 {count} 条。"));
-                    break;
-
-                case LineFlowType.End when count != 0:
-                    issues.Add(Error(
-                        entity,
-                        $"end 不能有出边，当前 {count} 条。"));
-                    break;
+            if (scene.ChapterUid != line.ChapterUid)
+            {
+                issues.Add(Error(
+                    EntityName("line", line.Id, line.Uid),
+                    "台词章节与所属场景章节不一致。"));
             }
         }
     }
 
-    private static void ValidateOptionFields(
+    private static void ValidateLineDisplayTypes(
         KeyedTableData<LineInfo> lines,
         List<BakeIssue> issues)
     {
@@ -396,6 +297,12 @@ public sealed class BakeValidationService
                 string.IsNullOrWhiteSpace(line.DefaultText))
             {
                 issues.Add(Error(entity, "选项台词文本为空。"));
+            }
+
+            if (line.DisplayType is LineDisplayType.Stage or LineDisplayType.Event &&
+                !string.IsNullOrWhiteSpace(line.DefaultText))
+            {
+                issues.Add(Warning(entity, "舞台/事件台词不应该填写文本。"));
             }
 
             if (line.DisplayType != LineDisplayType.Option)
@@ -413,95 +320,354 @@ public sealed class BakeValidationService
         }
     }
 
-    private static void ValidateLineLinks(
-        TableData<LineLinkInfo> lineLinks,
+    private static void ValidateLineFlowTypes(
+        KeyedTableData<LineInfo> lines,
+        UidTableData<LineLinkInfo> lineLinks,
         Dictionary<long, LineInfo> lineByUid,
         List<BakeIssue> issues)
     {
-        HashSet<(long FromLine, int Seq)> sequences = new();
+        Dictionary<long, List<LineLinkInfo>> outgoing = new();
 
         foreach (LineLinkInfo link in lineLinks.Items)
         {
-            string entity = EntityName("line_link", null, link.Uid);
-
-            if (link.FromLine is not long fromUid ||
-                link.ToLine is not long toUid)
+            if (link.FromLineUid is not long fromLineUid)
             {
-                issues.Add(Error(entity, "台词连线缺少起点或终点。"));
                 continue;
             }
 
-            if (fromUid == toUid)
+            if (!outgoing.TryGetValue(fromLineUid, out List<LineLinkInfo>? links))
             {
-                issues.Add(Error(entity, "台词连线起点和终点相同。"));
+                links = new List<LineLinkInfo>();
+                outgoing[fromLineUid] = links;
             }
 
-            if (link.Seq < 1)
-            {
-                issues.Add(Error(entity, "seq 必须大于等于 1。"));
-            }
+            links.Add(link);
+        }
 
-            if (!sequences.Add((fromUid, link.Seq)))
-            {
-                issues.Add(Error(entity, "同一 from_line 的 seq 重复。"));
-            }
+        foreach (LineInfo line in lines.Items)
+        {
+            string entity = EntityName("line", line.Id, line.Uid);
+            outgoing.TryGetValue(line.Uid, out List<LineLinkInfo>? links);
+            links ??= new List<LineLinkInfo>();
 
-            bool hasFrom = lineByUid.TryGetValue(fromUid, out LineInfo? fromLine);
-            bool hasTo = lineByUid.TryGetValue(toUid, out LineInfo? toLine);
-
-            if (!hasFrom)
+            switch (line.FlowType)
             {
-                issues.Add(Error(entity, $"起点台词 {fromUid} 不存在。"));
-            }
+                case LineFlowType.Next:
+                    if (links.Count != 1)
+                    {
+                        issues.Add(Error(
+                            entity,
+                            $"next 需要恰好 1 条出边，当前 {links.Count} 条。"));
+                    }
 
-            if (!hasTo)
-            {
-                issues.Add(Error(entity, $"终点台词 {toUid} 不存在。"));
-            }
+                    foreach (LineLinkInfo link in links)
+                    {
+                        ValidateFlowTarget(
+                            entity,
+                            line.FlowType,
+                            link,
+                            lineByUid,
+                            issues);
+                    }
 
-            if (hasFrom && hasTo && fromLine!.SceneUid != toLine!.SceneUid)
-            {
-                issues.Add(Error(entity, "起点和终点台词不属于同一场景。"));
-            }
+                    break;
 
-            if (link.SceneUid is long sceneUid &&
-                hasFrom &&
-                fromLine!.SceneUid != sceneUid)
-            {
-                issues.Add(Error(entity, "台词连线场景与起点台词不一致。"));
-            }
+                case LineFlowType.Choice:
+                case LineFlowType.Random:
+                    if (links.Count < 1)
+                    {
+                        issues.Add(Error(
+                            entity,
+                            $"{line.FlowType.ToStorageValue()} 至少需要 1 条出边，当前 0 条。"));
+                    }
 
-            if (link.ChapterUid is long chapterUid &&
-                hasFrom &&
-                fromLine!.ChapterUid != chapterUid)
-            {
-                issues.Add(Error(entity, "台词连线章节与起点台词不一致。"));
+                    foreach (LineLinkInfo link in links)
+                    {
+                        ValidateFlowTarget(
+                            entity,
+                            line.FlowType,
+                            link,
+                            lineByUid,
+                            issues);
+                    }
+
+                    break;
+
+                case LineFlowType.End:
+                    if (links.Count != 0)
+                    {
+                        issues.Add(Error(
+                            entity,
+                            $"end 不能有出边，当前 {links.Count} 条。"));
+                    }
+
+                    break;
             }
         }
     }
 
-    private static void ValidateGeometry(
-        KeyedTableData<SceneInfo> scenes,
+    private static void ValidateFlowTarget(
+        string entity,
+        LineFlowType flowType,
+        LineLinkInfo link,
+        Dictionary<long, LineInfo> lineByUid,
+        List<BakeIssue> issues)
+    {
+        if (link.ToLineUid is not long toLineUid)
+        {
+            issues.Add(Error(entity, "出边缺少目标台词。"));
+            return;
+        }
+
+        if (!lineByUid.TryGetValue(toLineUid, out LineInfo? target))
+        {
+            issues.Add(Error(entity, $"出边目标台词 {toLineUid} 不存在。"));
+            return;
+        }
+
+        if (flowType == LineFlowType.Next &&
+            target.DisplayType == LineDisplayType.Option)
+        {
+            issues.Add(Error(entity, "next 的目标台词不能是选项。"));
+        }
+
+        if (flowType is LineFlowType.Choice or LineFlowType.Random &&
+            target.DisplayType != LineDisplayType.Option)
+        {
+            issues.Add(Error(entity, "choice/random 的目标台词必须是选项。"));
+        }
+    }
+
+    private static void ValidateLineStatuses(
         KeyedTableData<LineInfo> lines,
         List<BakeIssue> issues)
     {
-        foreach (SceneInfo scene in scenes.Items)
+        foreach (LineInfo line in lines.Items)
         {
-            if (!float.IsFinite(scene.PosX) || !float.IsFinite(scene.PosY))
+            if (line.Status != Status.Done)
             {
                 issues.Add(Error(
-                    EntityName("scene", scene.Id, scene.Uid),
-                    "节点坐标不是有效数字。"));
+                    EntityName("line", line.Id, line.Uid),
+                    "台词状态不是完成。"));
+            }
+        }
+    }
+
+    private static void ValidateRedundantLines(
+        KeyedTableData<SceneInfo> scenes,
+        KeyedTableData<LineInfo> lines,
+        UidTableData<LineLinkInfo> lineLinks,
+        List<BakeIssue> issues)
+    {
+        Dictionary<long, List<long>> targetsByLine = new();
+
+        foreach (LineLinkInfo link in lineLinks.Items)
+        {
+            if (link.FromLineUid is not long fromLineUid ||
+                link.ToLineUid is not long toLineUid)
+            {
+                continue;
+            }
+
+            if (!targetsByLine.TryGetValue(fromLineUid, out List<long>? targets))
+            {
+                targets = new List<long>();
+                targetsByLine[fromLineUid] = targets;
+            }
+
+            targets.Add(toLineUid);
+        }
+
+        foreach (SceneInfo scene in scenes.Items)
+        {
+            List<LineInfo> sceneLines = lines.Items
+                .Where(line => line.SceneUid == scene.Uid)
+                .ToList();
+
+            if (sceneLines.Count == 0)
+            {
+                continue;
+            }
+
+            HashSet<long> reachable = new();
+
+            if (scene.EntryLineUid is long entryLineUid)
+            {
+                Queue<long> queue = new();
+                queue.Enqueue(entryLineUid);
+                reachable.Add(entryLineUid);
+
+                while (queue.Count > 0)
+                {
+                    long uid = queue.Dequeue();
+
+                    if (!targetsByLine.TryGetValue(uid, out List<long>? targets))
+                    {
+                        continue;
+                    }
+
+                    foreach (long target in targets)
+                    {
+                        if (reachable.Add(target))
+                        {
+                            queue.Enqueue(target);
+                        }
+                    }
+                }
+            }
+
+            foreach (LineInfo line in sceneLines)
+            {
+                if (!reachable.Contains(line.Uid))
+                {
+                    issues.Add(Warning(
+                        EntityName("line", line.Id, line.Uid),
+                        "台词不在场景入口台词的可达树中。"));
+                }
+            }
+        }
+    }
+
+    private static void ValidateLineEnds(
+        KeyedTableData<LineInfo> lines,
+        UidTableData<LineLinkInfo> lineLinks,
+        List<BakeIssue> issues)
+    {
+        Dictionary<long, List<long>> sourcesByTarget = new();
+
+        foreach (LineLinkInfo link in lineLinks.Items)
+        {
+            if (link.FromLineUid is not long fromLineUid ||
+                link.ToLineUid is not long toLineUid)
+            {
+                continue;
+            }
+
+            if (!sourcesByTarget.TryGetValue(toLineUid, out List<long>? sources))
+            {
+                sources = new List<long>();
+                sourcesByTarget[toLineUid] = sources;
+            }
+
+            sources.Add(fromLineUid);
+        }
+
+        Queue<long> queue = new();
+        HashSet<long> canReachEnd = new();
+
+        foreach (LineInfo line in lines.Items)
+        {
+            if (line.FlowType == LineFlowType.End && canReachEnd.Add(line.Uid))
+            {
+                queue.Enqueue(line.Uid);
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            long toLineUid = queue.Dequeue();
+
+            if (!sourcesByTarget.TryGetValue(toLineUid, out List<long>? sources))
+            {
+                continue;
+            }
+
+            foreach (long fromLineUid in sources)
+            {
+                if (canReachEnd.Add(fromLineUid))
+                {
+                    queue.Enqueue(fromLineUid);
+                }
             }
         }
 
         foreach (LineInfo line in lines.Items)
         {
-            if (!float.IsFinite(line.PosX) || !float.IsFinite(line.PosY))
+            if (line.SceneUid is null)
+            {
+                continue;
+            }
+
+            if (!canReachEnd.Contains(line.Uid))
             {
                 issues.Add(Error(
                     EntityName("line", line.Id, line.Uid),
-                    "节点坐标不是有效数字。"));
+                    "台词无法到达 end 台词。"));
+            }
+        }
+    }
+
+    private static void ValidateLineLinkSelfLoops(
+        UidTableData<LineLinkInfo> lineLinks,
+        List<BakeIssue> issues)
+    {
+        foreach (LineLinkInfo link in lineLinks.Items)
+        {
+            if (link.FromLineUid is long fromLineUid &&
+                link.ToLineUid is long toLineUid &&
+                fromLineUid == toLineUid)
+            {
+                issues.Add(Error(
+                    EntityName("line_link", null, link.Uid),
+                    "台词连线起点和终点相同。"));
+            }
+        }
+    }
+
+    private static void ValidateLineLinkSequences(
+        UidTableData<LineLinkInfo> lineLinks,
+        List<BakeIssue> issues)
+    {
+        Dictionary<long, List<LineLinkInfo>> linksByFrom = new();
+        HashSet<(long FromLineUid, int Seq)> seen = new();
+
+        foreach (LineLinkInfo link in lineLinks.Items)
+        {
+            if (link.Seq < 1)
+            {
+                issues.Add(Error(
+                    EntityName("line_link", null, link.Uid),
+                    "seq 必须大于等于 1。"));
+            }
+
+            if (link.FromLineUid is not long fromLineUid)
+            {
+                continue;
+            }
+
+            if (!linksByFrom.TryGetValue(fromLineUid, out List<LineLinkInfo>? links))
+            {
+                links = new List<LineLinkInfo>();
+                linksByFrom[fromLineUid] = links;
+            }
+
+            links.Add(link);
+
+            if (!seen.Add((fromLineUid, link.Seq)))
+            {
+                issues.Add(Error(
+                    EntityName("line_link", null, link.Uid),
+                    "同一 from_line 的 seq 重复。"));
+            }
+        }
+
+        foreach (KeyValuePair<long, List<LineLinkInfo>> group in linksByFrom)
+        {
+            List<int> sequences = group.Value
+                .Select(link => link.Seq)
+                .Distinct()
+                .OrderBy(seq => seq)
+                .ToList();
+
+            for (int i = 0; i < sequences.Count; i++)
+            {
+                if (sequences[i] != i + 1)
+                {
+                    issues.Add(Error(
+                        EntityName("line_links", null, group.Key),
+                        "台词连线 seq 必须从 1 开始连续递增。"));
+                    break;
+                }
             }
         }
     }
@@ -537,39 +703,6 @@ public sealed class BakeValidationService
         }
     }
 
-    private static void ValidateUniqueUids<T>(IEnumerable<T> items, string table, List<BakeIssue> issues) 
-        where T : IUidEntity
-    {
-        HashSet<long> uids = new();
-
-        foreach (T item in items)
-        {
-            if (!uids.Add(item.Uid))
-            {
-                issues.Add(Error($"{table}:{item.Uid}", "UID 重复。"));
-            }
-        }
-    }
-
-    private static void ValidateUniqueBusinessIds<T>(IEnumerable<T> items, string table, List<BakeIssue> issues) 
-        where T : IKeyedEntity
-    {
-        HashSet<string> ids = new(StringComparer.Ordinal);
-
-        foreach (T item in items)
-        {
-            if (string.IsNullOrWhiteSpace(item.Id))
-            {
-                continue;
-            }
-
-            if (!ids.Add(item.Id))
-            {
-                issues.Add(Error($"{table}:{item.Id}", "业务 ID 重复。"));
-            }
-        }
-    }
-
     private static void ValidateColor(
         string entity,
         string color,
@@ -580,13 +713,13 @@ public sealed class BakeValidationService
             return;
         }
 
-        bool validLength = color.Length is 4 or 7 or 9;
-        bool validHex = color[0] == '#' &&
-                        color.Skip(1).All(Uri.IsHexDigit);
+        bool valid = color.Length == 7 &&
+                     color[0] == '#' &&
+                     color.Skip(1).All(Uri.IsHexDigit);
 
-        if (!validLength || !validHex)
+        if (!valid)
         {
-            issues.Add(Warning(entity, $"颜色格式无效：{color}"));
+            issues.Add(Error(entity, $"颜色格式无效：{color}，应为 #RRGGBB。"));
         }
     }
 
@@ -599,11 +732,11 @@ public sealed class BakeValidationService
 
     private static BakeIssue Error(string entity, string message)
     {
-        return new BakeIssue(LogLevel.Error, entity, message);
+        return new BakeIssue(BakeIssueSeverity.Error, entity, message);
     }
 
     private static BakeIssue Warning(string entity, string message)
     {
-        return new BakeIssue(LogLevel.Warning, entity, message);
+        return new BakeIssue(BakeIssueSeverity.Warning, entity, message);
     }
 }

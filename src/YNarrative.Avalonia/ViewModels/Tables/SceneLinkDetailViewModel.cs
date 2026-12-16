@@ -14,6 +14,7 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
 {
     private readonly SceneLinkTableViewModel _sceneLinkTable;
     
+    private readonly KeyedTableData<ChapterInfo> _chapterData;
     private readonly KeyedTableData<SceneInfo> _sceneData;
     private readonly UidTableData<SceneLinkInfo> _sceneLinkData;
     
@@ -29,6 +30,7 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
         _sceneLinkTable = sceneLinkTable;
         _sceneLinkTable.PropertyChanged += OnSceneLinkTablePropertyChanged;
 
+        _chapterData = projectSessionService.ChapterData;
         _sceneData = projectSessionService.SceneData;
         _sceneLinkData = projectSessionService.SceneLinkData;
         
@@ -51,10 +53,19 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
-    public partial long? FromScene { get; set; }
+    public partial string ChapterId { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial long? ToScene { get; set; }
+    public partial long? FromSceneUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string FromSceneId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? ToSceneUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string ToSceneId { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Label { get; set; } = string.Empty;
@@ -81,9 +92,18 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
         
         try
         {
-            sceneLink.ChapterUid = ChapterUid;
-            sceneLink.FromScene = FromScene;
-            sceneLink.ToScene = ToScene;
+            string chapterId = ChapterId.Trim();
+            bool isChapterAssigned = !string.IsNullOrEmpty(chapterId);
+            sceneLink.ChapterUid = isChapterAssigned ? _chapterData[chapterId].Uid : null;
+            sceneLink.ChapterId = chapterId;
+            string fromSceneId = FromSceneId.Trim();
+            bool isFromSceneAssigned = !string.IsNullOrEmpty(fromSceneId);
+            sceneLink.FromSceneUid = isFromSceneAssigned ? _sceneData[fromSceneId].Uid : null;
+            sceneLink.FromSceneId = fromSceneId;
+            string toSceneId = ToSceneId.Trim();
+            bool isToSceneAssigned = !string.IsNullOrEmpty(toSceneId);
+            sceneLink.ToSceneUid = isToSceneAssigned ? _sceneData[toSceneId].Uid : null;
+            sceneLink.ToSceneId = toSceneId;
             sceneLink.Label = Label.Trim();
             sceneLink.Note = Note.Trim();
             sceneLink.Color = Color.Trim();
@@ -128,8 +148,11 @@ public partial class SceneLinkDetailViewModel : ViewModelBase
         if (selected is null) return;
         
         ChapterUid = selected.ChapterUid;
-        FromScene = selected.FromScene;
-        ToScene = selected.ToScene;
+        ChapterId = selected.ChapterId;
+        FromSceneUid = selected.FromSceneUid;
+        FromSceneId = selected.FromSceneId;
+        ToSceneUid = selected.ToSceneUid;
+        ToSceneId = selected.ToSceneId;
         Label = selected.Label;
         Note = selected.Note;
         Color = selected.Color;

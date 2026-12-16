@@ -28,10 +28,19 @@ public partial class LineTableRow : ObservableObject
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? SceneUid { get; set; }
     
     [ObservableProperty]
+    public partial string SceneId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? CharacterUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string CharacterId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayTypeText))]
@@ -78,6 +87,12 @@ public partial class LineTableRow : ObservableObject
     public partial Status Status { get; set; }
 
     public string StatusText => Status.ToDisplayName();
+    
+    [ObservableProperty]
+    public partial string CreatedAt { get; set; }
+    
+    [ObservableProperty]
+    public partial string UpdatedAt { get; set; }
 
     /// <summary>
     /// 使用台词数据初始化表格行。
@@ -86,6 +101,7 @@ public partial class LineTableRow : ObservableObject
     public LineTableRow(LineInfo line)
     {
         Uid = line.Uid;
+        CreatedAt = line.CreatedAt.ToDisplayText();
         Update(line);
     }
 
@@ -97,8 +113,11 @@ public partial class LineTableRow : ObservableObject
     {
         Id = line.Id;
         ChapterUid = line.ChapterUid;
+        ChapterId = line.ChapterId;
         SceneUid = line.SceneUid;
+        SceneId = line.SceneId;
         CharacterUid = line.CharacterUid;
+        CharacterId = line.CharacterId;
         DisplayType = line.DisplayType;
         FlowType = line.FlowType;
         DefaultText = line.DefaultText;
@@ -110,6 +129,7 @@ public partial class LineTableRow : ObservableObject
         PosX = line.PosX;
         PosY = line.PosY;
         Status = line.Status;
+        UpdatedAt = line.UpdatedAt.ToDisplayText();
     }
 }
 
@@ -198,10 +218,13 @@ public partial class LineTableViewModel : ViewModelBase
             Uid = UidGenerator.CreateUid(),
             Id = NextLineId(chapter?.Id, scene?.Id), // 【书签】加入场景未选择但章节已选择的情况
             ChapterUid = sceneUnassigned ? chapter?.Uid : scene?.ChapterUid,
+            ChapterId = (sceneUnassigned ? chapter?.Id : scene?.ChapterId) ?? string.Empty,
             SceneUid = scene?.Uid,
+            SceneId = scene?.Id ?? string.Empty,
+            CharacterUid = null,
+            CharacterId = string.Empty,
             DisplayType = LineDisplayType.Common,
             FlowType = LineFlowType.Next,
-            CharacterUid = null,
             DefaultText = string.Empty,
             Once = false,
             VisibleIf = string.Empty,
@@ -210,7 +233,9 @@ public partial class LineTableViewModel : ViewModelBase
             Color = string.Empty,
             PosX = 0,
             PosY = 0,
-            Status = Status.Draft
+            Status = Status.Draft,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
         };
         
         try

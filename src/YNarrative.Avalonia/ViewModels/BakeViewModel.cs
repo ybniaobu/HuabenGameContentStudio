@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -46,19 +46,21 @@ public partial class BakeViewModel : ViewModelBase
 
         _projectSessionService.ProjectClosed += OnProjectClosed;
         
-        Rules.Add(new(BakeValidationRule.DuplicateUid, "UID 重复"));
-        Rules.Add(new(BakeValidationRule.DuplicateBusinessId, "业务 ID 重复"));
-        Rules.Add(new(BakeValidationRule.ProjectSettings, "项目设置"));
-        Rules.Add(new(BakeValidationRule.ChapterData, "章节数据"));
-        Rules.Add(new(BakeValidationRule.CharacterData, "角色数据"));
-        Rules.Add(new(BakeValidationRule.SceneData, "场景数据"));
-        Rules.Add(new(BakeValidationRule.SceneEntryLine, "入口台词"));
-        Rules.Add(new(BakeValidationRule.SceneLinks, "场景连线"));
-        Rules.Add(new(BakeValidationRule.LineReferences, "台词引用"));
-        Rules.Add(new(BakeValidationRule.LineFlow, "台词出边"));
-        Rules.Add(new(BakeValidationRule.OptionFields, "选项字段"));
-        Rules.Add(new(BakeValidationRule.LineLinks, "台词连线"));
-        Rules.Add(new(BakeValidationRule.Geometry, "节点坐标"));
+        Rules.Add(new(BakeValidationRule.ChapterTitleRequired, "章节标题"));
+        Rules.Add(new(BakeValidationRule.CharacterNameRequired, "角色名称"));
+        Rules.Add(new(BakeValidationRule.SceneChapterRequired, "场景章节引用"));
+        Rules.Add(new(BakeValidationRule.SceneEntryLineRequired, "场景入口台词"));
+        Rules.Add(new(BakeValidationRule.SceneEntryLineReferenceMatch, "入口台词归属"));
+        Rules.Add(new(BakeValidationRule.LineChapterRequired, "台词章节引用"));
+        Rules.Add(new(BakeValidationRule.LineSceneRequired, "台词场景引用"));
+        Rules.Add(new(BakeValidationRule.LineSceneReferenceMatch, "台词场景归属"));
+        Rules.Add(new(BakeValidationRule.LineDisplayTypeCheck, "台词显示类型"));
+        Rules.Add(new(BakeValidationRule.LineFlowTypeCheck, "台词流向"));
+        Rules.Add(new(BakeValidationRule.LineStatusCheck, "台词状态"));
+        Rules.Add(new(BakeValidationRule.LineRedundant, "冗余台词"));
+        Rules.Add(new(BakeValidationRule.LineEndCheck, "台词终点可达"));
+        Rules.Add(new(BakeValidationRule.LineLinkSelfLoopCheck, "台词连线自循环"));
+        Rules.Add(new(BakeValidationRule.LineLinkSequenceCheck, "台词连线顺序"));
         Rules.Add(new(BakeValidationRule.ColorFormat, "颜色格式"));
     }
     
@@ -101,11 +103,11 @@ public partial class BakeViewModel : ViewModelBase
 
             switch (issue.Severity)
             {
-                case LogLevel.Error:
+                case BakeIssueSeverity.Error:
                     _consoleService.Error(message);
                     break;
 
-                case LogLevel.Warning:
+                case BakeIssueSeverity.Warning:
                     _consoleService.Warning(message);
                     break;
 
@@ -115,8 +117,8 @@ public partial class BakeViewModel : ViewModelBase
             }
         }
 
-        int errors = issues.Count(issue => issue.Severity == LogLevel.Error);
-        int warnings = issues.Count(issue => issue.Severity == LogLevel.Warning);
+        int errors = issues.Count(issue => issue.Severity == BakeIssueSeverity.Error);
+        int warnings = issues.Count(issue => issue.Severity == BakeIssueSeverity.Warning);
 
         StatusText = $"校验完成：{errors} 个错误，{warnings} 个警告";
     }

@@ -432,8 +432,8 @@ public partial class NodeGraphViewModel : ViewModelBase
                     continue;
                 }
 
-                if (nodesByUid.TryGetValue(link.FromLine ?? 0, out GraphNodeViewModel? from) &&
-                    nodesByUid.TryGetValue(link.ToLine ?? 0, out GraphNodeViewModel? to))
+                if (nodesByUid.TryGetValue(link.FromLineUid ?? 0, out GraphNodeViewModel? from) &&
+                    nodesByUid.TryGetValue(link.ToLineUid ?? 0, out GraphNodeViewModel? to))
                 {
                     Edges.Add(new GraphEdgeViewModel(
                         from,
@@ -520,11 +520,11 @@ public partial class NodeGraphViewModel : ViewModelBase
 
         EdgeUid = link.Uid;
         EdgeFromLineId = _lineContext.Items
-            .FirstOrDefault(line => line.Uid == link.FromLine)?.Id
-            ?? link.FromLine.ToString();
+            .FirstOrDefault(line => line.Uid == link.FromLineUid)?.Id
+            ?? link.FromLineUid.ToString();
         EdgeToLineId = _lineContext.Items
-            .FirstOrDefault(line => line.Uid == link.ToLine)?.Id
-            ?? link.ToLine.ToString();
+            .FirstOrDefault(line => line.Uid == link.ToLineUid)?.Id
+            ?? link.ToLineUid.ToString();
         EdgeSeq = link.Seq;
         EdgeLabel = link.Label;
         EdgeNote = link.Note;

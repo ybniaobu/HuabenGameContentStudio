@@ -103,19 +103,25 @@ public static class EditorDatabaseFactory
             """
             PRAGMA journal_mode = WAL;
             PRAGMA application_id = 0x59474E45; -- "YGNE"，用来识别这是叙事编辑器工作库
+            PRAGMA user_version = 0x00010000; -- schema 版本号，格式为 0xAABBCCDD，AA=主版本，BB=次版本，CC=修订号，DD=构建号
 
             CREATE TABLE IF NOT EXISTS project (
-                id              INTEGER PRIMARY KEY CHECK (id = 1),
-                name            TEXT NOT NULL,
-                author          TEXT NOT NULL,
-                version         TEXT NOT NULL DEFAULT '0.0.0',
-                default_locale  TEXT NOT NULL,
-                locale          TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(locale)),
-                output_format   TEXT NOT NULL CHECK (output_format IN ('json', 'sqlite', 'binary')),
-                runtime_layout  TEXT NOT NULL CHECK (runtime_layout IN ('adjacency', 'csr')),
-                binary_layout   TEXT NOT NULL CHECK (binary_layout IN ('edge_set', 'csr')),
-                description     TEXT NOT NULL,
-                create_time     TEXT NOT NULL
+                id             INTEGER PRIMARY KEY CHECK (id = 1),
+                name           TEXT NOT NULL,
+                author         TEXT NOT NULL,
+                version        TEXT NOT NULL DEFAULT '0.0.0',
+                default_locale TEXT NOT NULL,
+                output_format  TEXT NOT NULL CHECK (output_format IN ('json', 'sqlite', 'binary')),
+                runtime_layout TEXT NOT NULL CHECK (runtime_layout IN ('adjacency', 'csr')),
+                binary_layout  TEXT NOT NULL CHECK (binary_layout IN ('edge_set', 'csr')),
+                description    TEXT NOT NULL,
+                created_at      TEXT NOT NULL,
+                updated_at      TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS locale (
+                id            TEXT NOT NULL PRIMARY KEY,
+                enabled       INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1))
             );
 
             CREATE TABLE IF NOT EXISTS chapters (
@@ -126,6 +132,7 @@ public static class EditorDatabaseFactory
                 description   TEXT NOT NULL,
                 note          TEXT NOT NULL,
                 status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'pending', 'done')),
+                created_at     TEXT NOT NULL,
                 updated_at    TEXT NOT NULL
             );
 
@@ -134,92 +141,119 @@ public static class EditorDatabaseFactory
                 id           TEXT NOT NULL UNIQUE,
                 name         TEXT NOT NULL,
                 name_locale  TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(name_locale)),
-                color        TEXT NOT NULL,
-                description  TEXT NOT NULL,
+                portrait     TEXT NOT NULL,
                 type         TEXT NOT NULL DEFAULT 'npc'
                              CHECK (type IN ('player', 'main', 'supporting', 'npc', 'extra', 'narrator', 'system')),
-                note         TEXT NOT NULL
+                color        TEXT NOT NULL,
+                description  TEXT NOT NULL,
+                note         TEXT NOT NULL,
+                created_at    TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS scenes (
-                uid           INTEGER PRIMARY KEY CHECK (uid > 0),
-                id            TEXT NOT NULL UNIQUE,
-                chapter_uid   INTEGER REFERENCES chapters(uid) ON DELETE SET NULL,
-                entry_line    INTEGER REFERENCES lines(uid) ON DELETE SET NULL,
-                title         TEXT NOT NULL,
-                type          TEXT NOT NULL DEFAULT 'main'
-                              CHECK (type IN ('main', 'side', 'bond', 'event', 'ambient', 'passerby', 'shop', 'tutorial', 'cutscene')),
-                description   TEXT NOT NULL,
-                note          TEXT NOT NULL,
-                color         TEXT NOT NULL,
-                pos_x         REAL NOT NULL DEFAULT 0,
-                pos_y         REAL NOT NULL DEFAULT 0,
-                status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'pending', 'done'))
+                uid            INTEGER PRIMARY KEY CHECK (uid > 0),
+                id             TEXT NOT NULL UNIQUE,
+                chapter_uid    INTEGER,
+                chapter_id     TEXT NOT NULL,
+                entry_line_uid INTEGER,
+                entry_line_id  TEXT NOT NULL,
+                title          TEXT NOT NULL,
+                type           TEXT NOT NULL DEFAULT 'main'
+                               CHECK (type IN ('main', 'side', 'bond', 'event', 'ambient', 'passerby', 'shop', 'tutorial', 'cutscene')),
+                description    TEXT NOT NULL,
+                note           TEXT NOT NULL,
+                color          TEXT NOT NULL,
+                pos_x          REAL NOT NULL DEFAULT 0,
+                pos_y          REAL NOT NULL DEFAULT 0,
+                status         TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'pending', 'done')),
+                created_at      TEXT NOT NULL,
+                updated_at     TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS scene_links (
-                uid          INTEGER PRIMARY KEY CHECK (uid > 0),
-                chapter_uid  INTEGER REFERENCES chapters(uid) ON DELETE SET NULL,
-                from_scene   INTEGER REFERENCES scenes(uid) ON DELETE SET NULL,
-                to_scene     INTEGER REFERENCES scenes(uid) ON DELETE SET NULL,
-                label        TEXT NOT NULL,
-                note         TEXT NOT NULL,
-                color        TEXT NOT NULL,
-                style        TEXT NOT NULL DEFAULT 'solid'
-                             CHECK (style IN ('solid', 'dashed', 'dotted')),
-                CHECK (from_scene <> to_scene)
+                uid            INTEGER PRIMARY KEY CHECK (uid > 0),
+                chapter_uid    INTEGER,
+                chapter_id     TEXT NOT NULL,
+                from_scene_uid INTEGER,
+                from_scene_id  TEXT NOT NULL,
+                to_scene_uid   INTEGER,
+                to_scene_id    TEXT NOT NULL,
+                label          TEXT NOT NULL,
+                note           TEXT NOT NULL,
+                color          TEXT NOT NULL,
+                style          TEXT NOT NULL DEFAULT 'solid'
+                               CHECK (style IN ('solid', 'dashed', 'dotted'))
             );
 
             CREATE TABLE IF NOT EXISTS lines (
-                uid             INTEGER PRIMARY KEY CHECK (uid > 0),
-                id              TEXT NOT NULL UNIQUE,
-                chapter_uid     INTEGER REFERENCES chapters(uid) ON DELETE SET NULL,
-                scene_uid       INTEGER REFERENCES scenes(uid) ON DELETE SET NULL,
-                character_uid   INTEGER REFERENCES characters(uid) ON DELETE SET NULL,
-                display_type    TEXT NOT NULL DEFAULT 'common'
-                                CHECK (display_type IN ('common', 'option', 'stage', 'event', 'comment')),
-                flow_type       TEXT NOT NULL DEFAULT 'next'
-                                CHECK (flow_type IN ('next', 'choice', 'random', 'end')),
-                default_text    TEXT NOT NULL,
-                once            INTEGER NOT NULL DEFAULT 0 CHECK (once IN (0, 1)),
-                visible_if      TEXT NOT NULL,
-                enabled_if      TEXT NOT NULL,
-                note            TEXT NOT NULL,
-                color           TEXT NOT NULL,
-                pos_x           REAL NOT NULL DEFAULT 0,
-                pos_y           REAL NOT NULL DEFAULT 0,
-                status          TEXT NOT NULL DEFAULT 'draft'
-                                CHECK (status IN ('draft', 'review', 'pending', 'done'))
+                uid            INTEGER PRIMARY KEY CHECK (uid > 0),
+                id             TEXT NOT NULL UNIQUE,
+                chapter_uid    INTEGER,
+                chapter_id     TEXT NOT NULL,
+                scene_uid      INTEGER,
+                scene_id       TEXT NOT NULL,
+                character_uid  INTEGER,
+                character_id   TEXT NOT NULL,
+                display_type   TEXT NOT NULL DEFAULT 'common'
+                               CHECK (display_type IN ('common', 'option', 'stage', 'event', 'comment')),
+                flow_type      TEXT NOT NULL DEFAULT 'next'
+                               CHECK (flow_type IN ('next', 'choice', 'random', 'end')),
+                default_text   TEXT NOT NULL,
+                once           INTEGER NOT NULL DEFAULT 0 CHECK (once IN (0, 1)),
+                visible_if     TEXT NOT NULL,
+                enabled_if     TEXT NOT NULL,
+                note           TEXT NOT NULL,
+                color          TEXT NOT NULL,
+                pos_x          REAL NOT NULL DEFAULT 0,
+                pos_y          REAL NOT NULL DEFAULT 0,
+                status         TEXT NOT NULL DEFAULT 'draft'
+                               CHECK (status IN ('draft', 'review', 'pending', 'done')),
+                created_at      TEXT NOT NULL,
+                updated_at     TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS line_links (
-                uid          INTEGER PRIMARY KEY CHECK (uid > 0),
-                chapter_uid  INTEGER REFERENCES chapters(uid) ON DELETE SET NULL,
-                scene_uid    INTEGER REFERENCES scenes(uid) ON DELETE SET NULL,
-                from_line    INTEGER REFERENCES lines(uid) ON DELETE SET NULL,
-                to_line      INTEGER REFERENCES lines(uid) ON DELETE SET NULL,
-                seq          INTEGER NOT NULL CHECK (seq >= 1),
-                label        TEXT NOT NULL,
-                note         TEXT NOT NULL,
-                style        TEXT NOT NULL DEFAULT 'solid'
-                             CHECK (style IN ('solid', 'dashed', 'dotted')),
-                UNIQUE (from_line, seq)
+                uid           INTEGER PRIMARY KEY CHECK (uid > 0),
+                chapter_uid   INTEGER,
+                chapter_id    TEXT NOT NULL,
+                scene_uid     INTEGER,
+                scene_id      TEXT NOT NULL,
+                from_line_uid INTEGER,
+                from_line_id  TEXT NOT NULL,
+                to_line_uid   INTEGER,
+                to_line_id    TEXT NOT NULL,
+                seq           INTEGER NOT NULL CHECK (seq >= 1),
+                label         TEXT NOT NULL,
+                note          TEXT NOT NULL,
+                style         TEXT NOT NULL DEFAULT 'solid'
+                              CHECK (style IN ('solid', 'dashed', 'dotted')),
+                UNIQUE (from_line_uid, seq)
             );
 
-            CREATE INDEX IF NOT EXISTS idx_scenes_chapter       ON scenes(chapter_uid);
-            CREATE INDEX IF NOT EXISTS idx_scenes_entry         ON scenes(entry_line);
-            CREATE INDEX IF NOT EXISTS idx_scene_links_chapter  ON scene_links(chapter_uid);
-            CREATE INDEX IF NOT EXISTS idx_scene_links_from     ON scene_links(from_scene);
-            CREATE INDEX IF NOT EXISTS idx_scene_links_to       ON scene_links(to_scene);
+            CREATE TABLE IF NOT EXISTS line_locale (
+                line_uid   INTEGER NOT NULL,
+                line_id    TEXT NOT NULL,
+                locale_id  TEXT NOT NULL,
+                content    TEXT NOT NULL DEFAULT '',
+                PRIMARY KEY (line_uid, locale_id)
+            );
 
-            CREATE INDEX IF NOT EXISTS idx_lines_chapter        ON lines(chapter_uid);
-            CREATE INDEX IF NOT EXISTS idx_lines_scene          ON lines(scene_uid);
-            CREATE INDEX IF NOT EXISTS idx_lines_character      ON lines(character_uid);
+            CREATE INDEX IF NOT EXISTS idx_scenes_chapter_uid       ON scenes(chapter_uid);
+            CREATE INDEX IF NOT EXISTS idx_scenes_entry_uid         ON scenes(entry_line_uid);
+
+            CREATE INDEX IF NOT EXISTS idx_scene_links_chapter_uid  ON scene_links(chapter_uid);
+            CREATE INDEX IF NOT EXISTS idx_scene_links_from_uid     ON scene_links(from_scene_uid);
+            CREATE INDEX IF NOT EXISTS idx_scene_links_to_uid       ON scene_links(to_scene_uid);
+
+            CREATE INDEX IF NOT EXISTS idx_lines_chapter_uid        ON lines(chapter_uid);
+            CREATE INDEX IF NOT EXISTS idx_lines_scene_uid          ON lines(scene_uid);
+            CREATE INDEX IF NOT EXISTS idx_lines_character_uid      ON lines(character_uid);
             -- CREATE INDEX IF NOT EXISTS idx_lines_visible        ON lines(visible_if);
             -- CREATE INDEX IF NOT EXISTS idx_lines_enabled        ON lines(enabled_if);
-            CREATE INDEX IF NOT EXISTS idx_line_links_chapter   ON line_links(chapter_uid);
-            CREATE INDEX IF NOT EXISTS idx_line_links_scene     ON line_links(scene_uid);
-            CREATE INDEX IF NOT EXISTS idx_line_links_to        ON line_links(to_line);
+            
+            CREATE INDEX IF NOT EXISTS idx_line_links_chapter_uid   ON line_links(chapter_uid);
+            CREATE INDEX IF NOT EXISTS idx_line_links_scene_uid     ON line_links(scene_uid);
+            CREATE INDEX IF NOT EXISTS idx_line_links_to_uid        ON line_links(to_line_uid);
             """;
 
         command.ExecuteNonQuery();
@@ -240,6 +274,8 @@ public static class EditorDatabaseFactory
         {
             throw new InvalidOperationException("非项目数据库。");
         }
+        
+        // TODO: 等做迁移逻辑时，再进一步验证 schema 版本号
     }
     
     /// <summary>

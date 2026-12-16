@@ -337,8 +337,8 @@ public partial class SceneGraphViewModel : ViewModelBase
                     continue;
                 }
 
-                if (nodesByUid.TryGetValue(link.FromScene ?? 0, out GraphNodeViewModel? from) &&
-                    nodesByUid.TryGetValue(link.ToScene ?? 0, out GraphNodeViewModel? to))
+                if (nodesByUid.TryGetValue(link.FromSceneUid ?? 0, out GraphNodeViewModel? from) &&
+                    nodesByUid.TryGetValue(link.ToSceneUid ?? 0, out GraphNodeViewModel? to))
                 {
                     Edges.Add(new GraphEdgeViewModel(
                         from,
@@ -406,11 +406,11 @@ public partial class SceneGraphViewModel : ViewModelBase
 
         EdgeUid = link.Uid;
         EdgeFromSceneId = _sceneContext.Items
-            .FirstOrDefault(scene => scene.Uid == link.FromScene)?.Id
-            ?? link.FromScene.ToString();
+            .FirstOrDefault(scene => scene.Uid == link.FromSceneUid)?.Id
+            ?? link.FromSceneUid.ToString();
         EdgeToSceneId = _sceneContext.Items
-            .FirstOrDefault(scene => scene.Uid == link.ToScene)?.Id
-            ?? link.ToScene.ToString();
+            .FirstOrDefault(scene => scene.Uid == link.ToSceneUid)?.Id
+            ?? link.ToSceneUid.ToString();
         EdgeLabel = link.Label;
         EdgeDescription = link.Note;
         EdgeColor = link.Color;

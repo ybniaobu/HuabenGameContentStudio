@@ -19,6 +19,7 @@ public partial class SceneDetailViewModel : ViewModelBase
     
     private readonly KeyedTableData<ChapterInfo> _chapterData;
     private readonly KeyedTableData<SceneInfo> _sceneData;
+    private readonly KeyedTableData<LineInfo> _lineData;
     
     private readonly SceneDataService _sceneDataService;
     private readonly ConsoleService _consoleService;
@@ -34,6 +35,7 @@ public partial class SceneDetailViewModel : ViewModelBase
 
         _chapterData = projectSessionService.ChapterData;
         _sceneData = projectSessionService.SceneData;
+        _lineData = projectSessionService.LineData;
         
         _sceneDataService = sceneDataService;
         _consoleService = consoleService;
@@ -63,7 +65,13 @@ public partial class SceneDetailViewModel : ViewModelBase
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
-    public partial long? EntryLine { get; set; }
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? EntryLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string EntryLineId { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Title { get; set; } = string.Empty;
@@ -89,6 +97,10 @@ public partial class SceneDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial Status StatusOption { get; set; } = Status.Draft;
     
+    public string CreatedAt => SelectedRow?.CreatedAt ?? string.Empty;
+    
+    public string UpdatedAt => SelectedRow?.UpdatedAt ?? string.Empty;
+    
     // ================================================================================
     // 命令
     // ================================================================================
@@ -111,8 +123,14 @@ public partial class SceneDetailViewModel : ViewModelBase
             string oldId = scene.Id;
 
             scene.Id = Id.Trim();
-            scene.ChapterUid = ChapterUid;
-            scene.EntryLine = EntryLine;
+            string chapterId = ChapterId.Trim();
+            bool isChapterAssigned = !string.IsNullOrEmpty(chapterId);
+            scene.ChapterUid = isChapterAssigned ? _chapterData[chapterId].Uid : null;
+            scene.ChapterId = chapterId;
+            string entryLineId = EntryLineId.Trim();
+            bool isEntryLineAssigned = !string.IsNullOrEmpty(entryLineId);
+            scene.EntryLineUid = isEntryLineAssigned ? _lineData[entryLineId].Uid : null;
+            scene.EntryLineId = entryLineId;
             scene.Title = Title.Trim();
             scene.Type = SceneTypeOption;
             scene.Description = Description.Trim();
@@ -121,6 +139,9 @@ public partial class SceneDetailViewModel : ViewModelBase
             scene.PosX = PosX;
             scene.PosY = PosY;
             scene.Status = StatusOption;
+            scene.UpdatedAt = DateTimeOffset.UtcNow;
+            
+            OnPropertyChanged(nameof(UpdatedAt));
 
             // TODO：这里存在一个问题：若数据库更新报错，但场景数据已经更新了，会导致数据不一致。这里先不解决，等保存功能完善后再处理。
             _sceneDataService.UpdateScene(scene); // TODO：加入保存功能后，移出
@@ -148,6 +169,8 @@ public partial class SceneDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedRow));
             OnPropertyChanged(nameof(HasSelectedRow));
             OnPropertyChanged(nameof(Uid));
+            OnPropertyChanged(nameof(CreatedAt));
+            OnPropertyChanged(nameof(UpdatedAt));
 
             LoadFromSelection();
         }
@@ -159,11 +182,13 @@ public partial class SceneDetailViewModel : ViewModelBase
         
         if (value.Id == OptionIds.Unassigned)
         {
+            ChapterId = string.Empty;
             ChapterUid = null;
         }
         else
         {
             ChapterInfo chapter = _chapterData[value.Id];
+            ChapterId = chapter.Id;
             ChapterUid = chapter.Uid;
         }
     }
@@ -178,7 +203,9 @@ public partial class SceneDetailViewModel : ViewModelBase
         
         Id = selected.Id;
         ChapterUid = selected.ChapterUid;
-        EntryLine = selected.EntryLine;
+        ChapterId = selected.ChapterId;
+        EntryLineUid = selected.EntryLineUid;
+        EntryLineId = selected.EntryLineId;
         Title = selected.Title;
         SceneTypeOption = selected.Type;
         Description = selected.Description;

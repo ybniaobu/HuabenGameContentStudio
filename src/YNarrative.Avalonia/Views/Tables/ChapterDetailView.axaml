@@ -62,7 +62,7 @@
                            Foreground="#555555" />
 
                 <Grid ColumnDefinitions="100,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
 
                     <TextBlock Grid.Row="0"
@@ -103,12 +103,21 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-
+                    
                     <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Text="创建于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               Text="{Binding CreatedAt}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="4"
                                Grid.Column="0"
                                Text="更新于"
                                Foreground="#777777" />
-                    <TextBlock Grid.Row="3"
+                    <TextBlock Grid.Row="4"
                                Grid.Column="1"
                                Text="{Binding UpdatedAt}"
                                TextWrapping="Wrap" />

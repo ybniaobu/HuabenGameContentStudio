@@ -24,7 +24,7 @@
                            Foreground="#555555" />
                 
                 <Grid ColumnDefinitions="100,*" 
-                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" 
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" 
                       RowSpacing="8">
                     
                     <TextBlock Grid.Row="0" 
@@ -48,34 +48,58 @@
                                Grid.Column="0" 
                                Text="所属章节 UID" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="2" 
-                             Grid.Column="1" 
-                             Text="{Binding ChapterUid, Mode=TwoWay}"
-                             HorizontalAlignment="Stretch" />
+                    <TextBlock Grid.Row="2" 
+                               Grid.Column="1" 
+                               Text="{Binding ChapterUid}" />
                     
-                    <TextBlock Grid.Row="3" 
-                               Grid.Column="0" 
-                               Text="所属场景 UID" 
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Text="所属章节 ID"
                                Foreground="#777777" />
-                    <TextBox Grid.Row="3" 
-                             Grid.Column="1" 
-                             Text="{Binding SceneUid, Mode=TwoWay}"
+                    <TextBox Grid.Row="3"
+                             Grid.Column="1"
+                             Text="{Binding ChapterId, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
                     
                     <TextBlock Grid.Row="4" 
                                Grid.Column="0" 
-                               Text="角色 UID" 
+                               Text="所属场景 UID" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="4" 
-                             Grid.Column="1" 
-                             Text="{Binding CharacterUid, Mode=TwoWay}"
+                    <TextBlock Grid.Row="4" 
+                               Grid.Column="1" 
+                               Text="{Binding SceneUid}" />
+                    
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Text="所属场景 ID"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="5"
+                             Grid.Column="1"
+                             Text="{Binding SceneId, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
                     
-                    <TextBlock Grid.Row="5" 
+                    <TextBlock Grid.Row="6" 
+                               Grid.Column="0" 
+                               Text="角色 UID" 
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="6" 
+                               Grid.Column="1" 
+                               Text="{Binding CharacterUid}" />
+                    
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="0"
+                               Text="角色 ID"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="7"
+                             Grid.Column="1"
+                             Text="{Binding CharacterId, Mode=TwoWay}" 
+                             HorizontalAlignment="Stretch" />
+                    
+                    <TextBlock Grid.Row="8" 
                                Grid.Column="0" 
                                Text="表现类型" 
                                Foreground="#777777" />
-                    <ComboBox Grid.Row="5" 
+                    <ComboBox Grid.Row="8" 
                               Grid.Column="1" 
                               ItemsSource="{Binding DisplayTypeOptions}" 
                               SelectedItem="{Binding DisplayTypeOption, Mode=TwoWay}" >
@@ -86,11 +110,11 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     
-                    <TextBlock Grid.Row="6" 
+                    <TextBlock Grid.Row="9" 
                                Grid.Column="0" 
                                Text="流向类型" 
                                Foreground="#777777" />
-                    <ComboBox Grid.Row="6" 
+                    <ComboBox Grid.Row="9" 
                               Grid.Column="1" 
                               ItemsSource="{Binding FlowTypeOptions}" 
                               SelectedItem="{Binding FlowTypeOption, Mode=TwoWay}" >
@@ -101,11 +125,11 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     
-                    <TextBlock Grid.Row="7" 
+                    <TextBlock Grid.Row="10" 
                                Grid.Column="0" 
                                Text="台词文本" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="7" 
+                    <TextBox Grid.Row="10" 
                              Grid.Column="1" 
                              Text="{Binding DefaultText, Mode=TwoWay}" 
                              AcceptsReturn="True" 
@@ -113,28 +137,28 @@
                              MinHeight="100" 
                              HorizontalAlignment="Stretch" />
                     
-                    <TextBlock Grid.Row="8" 
+                    <TextBlock Grid.Row="11" 
                                Grid.Column="0" 
                                Text="是否一次性" 
                                Foreground="#777777" />
-                    <CheckBox Grid.Row="8" 
+                    <CheckBox Grid.Row="11" 
                               Grid.Column="1" 
                               IsChecked="{Binding Once, Mode=TwoWay}" />
                     
-                    <TextBlock Grid.Row="9" 
+                    <TextBlock Grid.Row="12" 
                                Grid.Column="0" 
                                Text="可见条件" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="9" 
+                    <TextBox Grid.Row="12" 
                              Grid.Column="1" 
                              Text="{Binding VisibleIf, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
                     
-                    <TextBlock Grid.Row="10" 
+                    <TextBlock Grid.Row="13" 
                                Grid.Column="0" 
                                Text="可用条件" 
                                Foreground="#777777" />
-                    <TextBox Grid.Row="10" 
+                    <TextBox Grid.Row="13" 
                              Grid.Column="1" 
                              Text="{Binding EnabledIf, Mode=TwoWay}" 
                              HorizontalAlignment="Stretch" />
@@ -148,7 +172,7 @@
                            Foreground="#555555" />
                 
                 <Grid ColumnDefinitions="100,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
                     
                     <TextBlock Grid.Row="0" 
@@ -204,6 +228,24 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
+                    
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="0"
+                               Text="创建于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="1"
+                               Text="{Binding CreatedAt}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Text="更新于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="1"
+                               Text="{Binding UpdatedAt}"
+                               TextWrapping="Wrap" />
                     
                 </Grid>
 

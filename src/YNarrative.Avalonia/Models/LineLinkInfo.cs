@@ -1,3 +1,5 @@
+using System;
+
 namespace YNarrative.Avalonia.Models;
 
 /// <summary>
@@ -10,9 +12,13 @@ public sealed class LineLinkInfo : IUidEntity
 {
     public long Uid { get; init; }
     public long? ChapterUid { get; set; }
+    public string ChapterId { get; set; } = string.Empty;
     public long? SceneUid { get; set; }
-    public long? FromLine { get; set; }
-    public long? ToLine { get; set; }
+    public string SceneId { get; set; } = string.Empty;
+    public long? FromLineUid { get; set; }
+    public string FromLineId { get; set; } = string.Empty;
+    public long? ToLineUid { get; set; }
+    public string ToLineId { get; set; } = string.Empty;
     public int Seq { get; set; } = 1;
     public string Label { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;

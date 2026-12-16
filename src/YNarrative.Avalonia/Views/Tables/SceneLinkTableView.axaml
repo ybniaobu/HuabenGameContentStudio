@@ -3,7 +3,7 @@
              xmlns:tables="using:YNarrative.Avalonia.ViewModels.Tables"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="400"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
              x:Class="YNarrative.Avalonia.Views.Tables.SceneLinkTableView"
              x:DataType="tables:SceneLinkTableViewModel">
 
@@ -52,9 +52,10 @@
                        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                        SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
                        MinWidth="960"
-                       HorizontalAlignment="Left"
+                       HorizontalAlignment="Center"
                        CornerRadius="0"
-                       BorderThickness="0,1,0,0"
+                       BorderThickness="1"
+                       Margin="2"
                        CanUserResizeColumns="True"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                        ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -68,14 +69,26 @@
                     <TableViewColumn Header="所属章节 UID"
                                      Width="160"
                                      Binding="{Binding ChapterUid}" />
+                    
+                    <TableViewColumn Header="所属章节 ID"
+                                     Width="100"
+                                     Binding="{Binding ChapterId}" />
 
                     <TableViewColumn Header="源场景 UID"
                                      Width="160"
-                                     Binding="{Binding FromScene}" />
+                                     Binding="{Binding FromSceneUid}" />
+                    
+                    <TableViewColumn Header="源场景 ID"
+                                     Width="100"
+                                     Binding="{Binding FromSceneId}" />
 
                     <TableViewColumn Header="目标场景 UID"
                                      Width="160"
-                                     Binding="{Binding ToScene}" />
+                                     Binding="{Binding ToSceneUid}" />
+                    
+                    <TableViewColumn Header="目标场景 ID"
+                                     Width="100"
+                                     Binding="{Binding ToSceneId}" />
 
                     <TableViewColumn Header="标签"
                                      Width="100"

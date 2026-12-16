@@ -3,7 +3,7 @@
              xmlns:tables="using:YNarrative.Avalonia.ViewModels.Tables"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
              x:Class="YNarrative.Avalonia.Views.Tables.LineTableView"
              x:DataType="tables:LineTableViewModel">
 
@@ -64,9 +64,10 @@
             <TableView ItemsSource="{Binding Rows}"
                        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                        SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
-                       HorizontalAlignment="Left"
+                       HorizontalAlignment="Center"
                        CornerRadius="0"
-                       BorderThickness="0,1,0,0"
+                       BorderThickness="1"
+                       Margin="2"
                        CanUserResizeColumns="True"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                        ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -84,14 +85,26 @@
                     <TableViewColumn Header="所属章节 UID"
                                      Width="160"
                                      Binding="{Binding ChapterUid}" />
+                    
+                    <TableViewColumn Header="所属章节 ID"
+                                     Width="100"
+                                     Binding="{Binding ChapterId}" />
 
                     <TableViewColumn Header="所属场景 UID"
                                      Width="160"
                                      Binding="{Binding SceneUid}" />
+                    
+                    <TableViewColumn Header="所属场景 ID"
+                                     Width="100"
+                                     Binding="{Binding SceneId}" />
 
                     <TableViewColumn Header="角色 UID"
                                      Width="160"
                                      Binding="{Binding CharacterUid}" />
+                    
+                    <TableViewColumn Header="角色 ID"
+                                     Width="100"
+                                     Binding="{Binding CharacterId}" />
 
                     <TableViewColumn Header="表现类型"
                                      Width="80"
@@ -124,6 +137,14 @@
                     <TableViewColumn Header="状态"
                                      Width="80"
                                      Binding="{Binding StatusText}" />
+                    
+                    <TableViewColumn Header="创建于"
+                                     Width="160"
+                                     Binding="{Binding CreatedAt}" />
+
+                    <TableViewColumn Header="更新于"
+                                     Width="160"
+                                     Binding="{Binding UpdatedAt}" />
 
                 </TableView.Columns>
 

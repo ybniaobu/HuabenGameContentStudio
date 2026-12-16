@@ -16,6 +16,8 @@ public partial class LineLinkDetailViewModel : ViewModelBase
 {
     private readonly LineLinkTableViewModel _lineLinkTable;
     
+    private readonly KeyedTableData<ChapterInfo> _chapterData;
+    private readonly KeyedTableData<SceneInfo> _sceneData;
     private readonly KeyedTableData<LineInfo> _lineData;
     private readonly UidTableData<LineLinkInfo> _lineLinkData;
     
@@ -31,6 +33,8 @@ public partial class LineLinkDetailViewModel : ViewModelBase
         _lineLinkTable = lineLinkTable;
         _lineLinkTable.PropertyChanged += OnLineLinkTablePropertyChanged;
         
+        _chapterData = projectSessionService.ChapterData;
+        _sceneData = projectSessionService.SceneData;
         _lineData = projectSessionService.LineData;
         _lineLinkData = projectSessionService.LineLinkData;
         
@@ -53,13 +57,25 @@ public partial class LineLinkDetailViewModel : ViewModelBase
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial long? SceneUid { get; set; }
     
     [ObservableProperty]
-    public partial long? FromLine { get; set; }
+    public partial string SceneId { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial long? ToLine { get; set; }
+    public partial long? FromLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string FromLineId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? ToLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string ToLineId { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial int Seq { get; set; } = 1;
@@ -85,10 +101,22 @@ public partial class LineLinkDetailViewModel : ViewModelBase
 
         try
         {
-            lineLink.ChapterUid = ChapterUid;
-            lineLink.SceneUid = SceneUid;
-            lineLink.FromLine = FromLine;
-            lineLink.ToLine = ToLine;
+            string chapterId = ChapterId.Trim();
+            bool isChapterAssigned = !string.IsNullOrEmpty(chapterId);
+            lineLink.ChapterUid = isChapterAssigned ? _chapterData[chapterId].Uid : null;
+            lineLink.ChapterId = chapterId;
+            string sceneId = SceneId.Trim();
+            bool isSceneAssigned = !string.IsNullOrEmpty(sceneId);
+            lineLink.SceneUid = isSceneAssigned ? _sceneData[sceneId].Uid : null;
+            lineLink.SceneId = sceneId;
+            string fromLineId = FromLineId.Trim();
+            bool isFromLineAssigned = !string.IsNullOrEmpty(fromLineId);
+            lineLink.FromLineUid = isFromLineAssigned ? _lineData[fromLineId].Uid : null;
+            lineLink.FromLineId = fromLineId;
+            string toLineId = ToLineId.Trim();
+            bool isToLineAssigned = !string.IsNullOrEmpty(toLineId);
+            lineLink.ToLineUid = isToLineAssigned ? _lineData[toLineId].Uid : null;
+            lineLink.ToLineId = toLineId;
             lineLink.Seq = Seq;
             lineLink.Label = Label.Trim();
             lineLink.Note = Note.Trim();
@@ -127,9 +155,13 @@ public partial class LineLinkDetailViewModel : ViewModelBase
         if (selected is null) return;
         
         ChapterUid = selected.ChapterUid;
+        ChapterId = selected.ChapterId;
         SceneUid = selected.SceneUid;
-        FromLine = selected.FromLine;
-        ToLine = selected.ToLine;
+        SceneId = selected.SceneId;
+        FromLineUid = selected.FromLineUid;
+        FromLineId = selected.FromLineId;
+        ToLineUid = selected.ToLineUid;
+        ToLineId = selected.ToLineId;
         Seq = selected.Seq;
         Label = selected.Label;
         Note = selected.Note;

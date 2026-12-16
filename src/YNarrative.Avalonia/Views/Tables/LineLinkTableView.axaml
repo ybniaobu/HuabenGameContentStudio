@@ -3,7 +3,7 @@
              xmlns:tables="using:YNarrative.Avalonia.ViewModels.Tables"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="420"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
              x:Class="YNarrative.Avalonia.Views.Tables.LineLinkTableView"
              x:DataType="tables:LineLinkTableViewModel">
     
@@ -65,9 +65,10 @@
                        SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                        SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
                        MinWidth="960" 
-                       HorizontalAlignment="Left"
-                       CornerRadius="0" 
-                       BorderThickness="0,1,0,0" 
+                       HorizontalAlignment="Center"
+                       CornerRadius="1" 
+                       BorderThickness="1" 
+                       Margin="2"
                        CanUserResizeColumns="True"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                        ScrollViewer.VerticalScrollBarVisibility="Auto">
@@ -82,17 +83,33 @@
                                      Width="160"
                                      Binding="{Binding ChapterUid}" />
                     
+                    <TableViewColumn Header="所属章节 ID"
+                                     Width="100"
+                                     Binding="{Binding ChapterId}" />
+                    
                     <TableViewColumn Header="所属场景 UID"
                                      Width="160"
                                      Binding="{Binding SceneUid}" />
                     
+                    <TableViewColumn Header="所属场景 ID"
+                                     Width="100"
+                                     Binding="{Binding SceneId}" />
+                    
                     <TableViewColumn Header="源台词 UID" 
                                      Width="160" 
-                                     Binding="{Binding FromLine}" />
+                                     Binding="{Binding FromLineUid}" />
+                    
+                    <TableViewColumn Header="源台词 ID"
+                                     Width="100"
+                                     Binding="{Binding FromLineId}" />
                     
                     <TableViewColumn Header="目标台词 UID" 
                                      Width="160" 
-                                     Binding="{Binding ToLine}" />
+                                     Binding="{Binding ToLineUid}" />
+                    
+                    <TableViewColumn Header="目标台词 ID"
+                                     Width="100"
+                                     Binding="{Binding ToLineId}" />
                     
                     <TableViewColumn Header="顺序" 
                                      Width="80" 

@@ -16,5 +16,6 @@ public sealed class ChapterInfo : IKeyedEntity
     public string Description { get; set; } = String.Empty;
     public string Note { get; set; } = String.Empty;
     public Status Status { get; set; } = Status.Draft;
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

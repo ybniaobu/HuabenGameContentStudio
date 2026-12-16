@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:YNarrative.Avalonia.Models"
              xmlns:vm="using:YNarrative.Avalonia.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -38,7 +39,7 @@
                                        TextWrapping="Wrap" />
 
                             <Grid ColumnDefinitions="80,*"
-                                  RowDefinitions="Auto,Auto,Auto,Auto"
+                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
                                   RowSpacing="10">
 
                                 <TextBlock Grid.Row="0"
@@ -63,7 +64,7 @@
                                            Foreground="#777777" />
                                 <TextBlock Grid.Row="2"
                                            Grid.Column="1"
-                                           Text="{Binding DefaultLocale.DisplayName}" />
+                                           Text="{Binding DefaultLocale, Converter={StaticResource EnumDisplayConverter}}" />
 
                                 <TextBlock Grid.Row="3"
                                            Grid.Column="0"
@@ -71,7 +72,15 @@
                                            Foreground="#777777" />
                                 <TextBlock Grid.Row="3"
                                            Grid.Column="1"
-                                           Text="{Binding CreateTime}" />
+                                           Text="{Binding CreatedAt}" />
+                                
+                                <TextBlock Grid.Row="4"
+                                           Grid.Column="0"
+                                           Text="更新时间"
+                                           Foreground="#777777" />
+                                <TextBlock Grid.Row="4"
+                                           Grid.Column="1"
+                                           Text="{Binding UpdatedAt}" />
 
                             </Grid>
 
@@ -107,7 +116,7 @@
                             <Border Padding="20">
 
                                 <Grid ColumnDefinitions="120,*"
-                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                                       RowSpacing="12">
 
                                     <TextBlock Grid.Row="0"
@@ -144,9 +153,14 @@
                                     <ComboBox Grid.Row="3"
                                               Grid.Column="1"
                                               ItemsSource="{Binding LocaleOptions}"
-                                              DisplayMemberBinding="{Binding DisplayName}"
                                               SelectedItem="{Binding DefaultLocale, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch" />
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Locale">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
 
                                     <TextBlock Grid.Row="4"
                                                Grid.Column="0"
@@ -155,9 +169,14 @@
                                     <ComboBox Grid.Row="4"
                                               Grid.Column="1"
                                               ItemsSource="{Binding OutputFormatOptions}"
-                                              DisplayMemberBinding="{Binding DisplayName}"
                                               SelectedItem="{Binding OutputFormat, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch" />
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:OutputFormat">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
 
                                     <TextBlock Grid.Row="5"
                                                Grid.Column="0"
@@ -166,9 +185,14 @@
                                     <ComboBox Grid.Row="5"
                                               Grid.Column="1"
                                               ItemsSource="{Binding RuntimeLayoutOptions}"
-                                              DisplayMemberBinding="{Binding DisplayName}"
                                               SelectedItem="{Binding RuntimeLayout, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch" />
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:RuntimeLayout">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
 
                                     <TextBlock Grid.Row="6"
                                                Grid.Column="0"
@@ -177,10 +201,15 @@
                                     <ComboBox Grid.Row="6"
                                               Grid.Column="1"
                                               ItemsSource="{Binding BinaryLayoutOptions}"
-                                              DisplayMemberBinding="{Binding DisplayName}"
                                               SelectedItem="{Binding BinaryLayout, Mode=TwoWay}"
                                               IsEnabled="{Binding IsBinaryEnabled}"
-                                              HorizontalAlignment="Stretch" />
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:BinaryLayout">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                     
                                     <TextBlock Grid.Row="7"
                                                Grid.Column="0"
@@ -194,32 +223,6 @@
                                              MinHeight="100" 
                                              HorizontalAlignment="Stretch" />
                                     
-                                    <TextBlock Grid.Row="8"
-                                               Grid.Column="0"
-                                               Text="支持语言"
-                                               Foreground="#777777" />
-
-                                    <ItemsControl Grid.Row="8"
-                                                  Grid.Column="1"
-                                                  ItemsSource="{Binding SupportedLocaleOptions}">
-
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:LocaleSelectionViewModel">
-                                                <CheckBox Content="{Binding DisplayName}"
-                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                          IsEnabled="{Binding !IsDefault}"
-                                                          Margin="0,0,16,4" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-
-                                    </ItemsControl>
-
                                 </Grid>
                             </Border>
 

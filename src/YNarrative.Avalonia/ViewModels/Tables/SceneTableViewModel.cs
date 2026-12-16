@@ -28,7 +28,13 @@ public partial class SceneTableRow : ObservableObject
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
-    public partial long? EntryLine { get; set; }
+    public partial string ChapterId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? EntryLineUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string EntryLineId { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Title { get; set; } = string.Empty;
@@ -63,6 +69,12 @@ public partial class SceneTableRow : ObservableObject
     public partial Status Status { get; set; } = Status.Draft;
     
     public string StatusText => Status.ToDisplayName();
+    
+    [ObservableProperty]
+    public partial string CreatedAt { get; set; }
+    
+    [ObservableProperty]
+    public partial string UpdatedAt { get; set; }
 
     /// <summary>
     /// 使用场景数据初始化表格行。
@@ -71,6 +83,7 @@ public partial class SceneTableRow : ObservableObject
     public SceneTableRow(SceneInfo scene)
     {
         Uid = scene.Uid;
+        CreatedAt = scene.CreatedAt.ToDisplayText();
         Update(scene);
     }
 
@@ -80,9 +93,11 @@ public partial class SceneTableRow : ObservableObject
     /// <param name="scene">最新的场景数据。</param>
     public void Update(SceneInfo scene)
     {
-        ChapterUid = scene.ChapterUid;
         Id = scene.Id;
-        EntryLine = scene.EntryLine;
+        ChapterUid = scene.ChapterUid;
+        ChapterId = scene.ChapterId;
+        EntryLineUid = scene.EntryLineUid;
+        EntryLineId = scene.EntryLineId;
         Title = scene.Title;
         Type = scene.Type;
         Description = scene.Description;
@@ -91,6 +106,7 @@ public partial class SceneTableRow : ObservableObject
         PosX = scene.PosX;
         PosY = scene.PosY;
         Status = scene.Status;
+        UpdatedAt = scene.UpdatedAt.ToDisplayText();
     }
 }
 
@@ -101,6 +117,7 @@ public partial class SceneTableViewModel : ViewModelBase
 {
     private readonly KeyedTableData<ChapterInfo> _chapterData;
     private readonly KeyedTableData<SceneInfo> _sceneData;
+    private readonly KeyedTableData<LineInfo> _lineData;
     
     private readonly ProjectSessionService _projectSessionService;
     private readonly SceneDataService _sceneDataService;
@@ -113,6 +130,7 @@ public partial class SceneTableViewModel : ViewModelBase
     {
         _chapterData = projectSessionService.ChapterData;
         _sceneData = projectSessionService.SceneData;
+        _lineData = projectSessionService.LineData;
         
         _projectSessionService = projectSessionService;
         _sceneDataService = sceneDataService;
@@ -164,10 +182,12 @@ public partial class SceneTableViewModel : ViewModelBase
 
         SceneInfo scene = new()
         {
+            Id = NextSceneId(chapter?.Id),
             Uid = UidGenerator.CreateUid(),
             ChapterUid = chapter?.Uid,
-            Id = NextSceneId(chapter?.Id),
-            EntryLine = null,
+            ChapterId = chapter?.Id ?? string.Empty,
+            EntryLineUid = null,
+            EntryLineId = string.Empty,
             Title = "新场景",
             Type = SceneType.Main,
             Description = string.Empty,
@@ -175,7 +195,9 @@ public partial class SceneTableViewModel : ViewModelBase
             Color = string.Empty,
             PosX = 0,
             PosY = 0,
-            Status = Status.Draft
+            Status = Status.Draft,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow
         };
         
         try

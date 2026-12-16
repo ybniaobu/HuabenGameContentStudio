@@ -2,6 +2,7 @@ using System;
 using Microsoft.Data.Sqlite;
 using YNarrative.Avalonia.Data.Utilities;
 using YNarrative.Avalonia.Models;
+using YNarrative.Avalonia.Models.Utilities;
 
 namespace YNarrative.Avalonia.Data;
 
@@ -27,8 +28,11 @@ public static class LineRepository
                 uid,
                 id,
                 chapter_uid,
+                chapter_id,
                 scene_uid,
+                scene_id,
                 character_uid,
+                character_id,
                 display_type,
                 flow_type,
                 default_text,
@@ -39,7 +43,9 @@ public static class LineRepository
                 color,
                 pos_x,
                 pos_y,
-                status
+                status,
+                created_at,
+                updated_at
             FROM lines
             ORDER BY id;
             """;
@@ -53,19 +59,24 @@ public static class LineRepository
                 Uid = reader.GetInt64(0),
                 Id = reader.GetString(1),
                 ChapterUid = reader.GetInt64OrNull(2),
-                SceneUid = reader.GetInt64OrNull(3),
-                CharacterUid = reader.GetInt64OrNull(4),
-                DisplayType = LineDisplayTypeExtensions.Parse(reader.GetString(5)),
-                FlowType = LineFlowTypeExtensions.Parse(reader.GetString(6)),
-                DefaultText = reader.GetString(7),
-                Once = reader.GetInt64(8) != 0,
-                VisibleIf = reader.GetString(9),
-                EnabledIf = reader.GetString(10),
-                Note = reader.GetString(11),
-                Color = reader.GetString(12),
-                PosX = reader.GetFloat(13),
-                PosY = reader.GetFloat(14),
-                Status = StatusExtensions.Parse(reader.GetString(15))
+                ChapterId = reader.GetString(3),
+                SceneUid = reader.GetInt64OrNull(4),
+                SceneId = reader.GetString(5),
+                CharacterUid = reader.GetInt64OrNull(6),
+                CharacterId = reader.GetString(7),
+                DisplayType = LineDisplayTypeExtensions.Parse(reader.GetString(8)),
+                FlowType = LineFlowTypeExtensions.Parse(reader.GetString(9)),
+                DefaultText = reader.GetString(10),
+                Once = reader.GetInt64(11) != 0,
+                VisibleIf = reader.GetString(12),
+                EnabledIf = reader.GetString(13),
+                Note = reader.GetString(14),
+                Color = reader.GetString(15),
+                PosX = reader.GetFloat(16),
+                PosY = reader.GetFloat(17),
+                Status = StatusExtensions.Parse(reader.GetString(18)),
+                CreatedAt = reader.GetDateTime(19),
+                UpdatedAt = reader.GetDateTime(20)
             });
         }
     }
@@ -87,8 +98,11 @@ public static class LineRepository
                 uid,
                 id,
                 chapter_uid,
+                chapter_id,
                 scene_uid,
+                scene_id,
                 character_uid,
+                character_id,
                 display_type,
                 flow_type,
                 default_text,
@@ -99,14 +113,19 @@ public static class LineRepository
                 color,
                 pos_x,
                 pos_y,
-                status
+                status,
+                created_at,
+                updated_at
             )
             VALUES (
                 $uid,
                 $id,
                 $chapterUid,
+                $chapterId,
                 $sceneUid,
+                $sceneId,
                 $characterUid,
+                $characterId,
                 $displayType,
                 $flowType,
                 $defaultText,
@@ -117,7 +136,9 @@ public static class LineRepository
                 $color,
                 $posX,
                 $posY,
-                $status
+                $status,
+                $createdAt,
+                $updatedAt
             )
             """;
 
@@ -146,8 +167,11 @@ public static class LineRepository
             UPDATE lines
             SET id = $id,
                 chapter_uid = $chapterUid,
+                chapter_id = $chapterId,
                 scene_uid = $sceneUid,
+                scene_id = $sceneId,
                 character_uid = $characterUid,
+                character_id = $characterId,
                 display_type = $displayType,
                 flow_type = $flowType,
                 default_text = $defaultText,
@@ -158,7 +182,9 @@ public static class LineRepository
                 color = $color,
                 pos_x = $posX,
                 pos_y = $posY,
-                status = $status
+                status = $status,
+                created_at = $createdAt,
+                updated_at = $updatedAt
             WHERE uid = $uid;
             """;
 
@@ -197,8 +223,11 @@ public static class LineRepository
         command.Parameters.AddWithValue("$uid", lineInfo.Uid);
         command.Parameters.AddWithValue("$id", lineInfo.Id);
         command.Parameters.AddWithValue("$chapterUid", (object?) lineInfo.ChapterUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$chapterId", lineInfo.ChapterId);
         command.Parameters.AddWithValue("$sceneUid", (object?) lineInfo.SceneUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$sceneId", lineInfo.SceneId);
         command.Parameters.AddWithValue("$characterUid", (object?) lineInfo.CharacterUid ?? DBNull.Value);
+        command.Parameters.AddWithValue("$characterId", lineInfo.CharacterId);
         command.Parameters.AddWithValue("$displayType", lineInfo.DisplayType.ToStorageValue());
         command.Parameters.AddWithValue("$flowType", lineInfo.FlowType.ToStorageValue());
         command.Parameters.AddWithValue("$defaultText", lineInfo.DefaultText);
@@ -210,5 +239,7 @@ public static class LineRepository
         command.Parameters.AddWithValue("$posX", lineInfo.PosX);
         command.Parameters.AddWithValue("$posY", lineInfo.PosY);
         command.Parameters.AddWithValue("$status", lineInfo.Status.ToStorageValue());
+        command.Parameters.AddWithValue("$createdAt", lineInfo.CreatedAt.ToStorageValue());
+        command.Parameters.AddWithValue("$updatedAt", lineInfo.UpdatedAt.ToStorageValue());
     }
 }

@@ -60,6 +60,8 @@ public partial class ChapterDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial Status ChapterStatus { get; set; } = Status.Draft;
     
+    public string CreatedAt => SelectedRow?.CreatedAt ?? string.Empty;
+    
     public string UpdatedAt => SelectedRow?.UpdatedAt ?? string.Empty;
     
     // ================================================================================
@@ -90,12 +92,13 @@ public partial class ChapterDetailViewModel : ViewModelBase
             chapter.Status = ChapterStatus;
             chapter.UpdatedAt = DateTimeOffset.UtcNow;
             
+            OnPropertyChanged(nameof(UpdatedAt));
+            
             // TODO：这里存在一个问题：若数据库更新报错，但章节数据已经更新了，会导致数据不一致。这里先不解决，等保存功能完善后再处理。
             _chapterDataService.UpdateChapter(chapter); // TODO：加入保存功能后，移出
             
             _chapterData.UpdateKey(chapter, oldId);
             SelectedRow.Update(chapter);
-            OnPropertyChanged(nameof(UpdatedAt));
         }
         catch (Exception e)
         {
@@ -117,6 +120,7 @@ public partial class ChapterDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedRow));
             OnPropertyChanged(nameof(HasSelectedRow));
             OnPropertyChanged(nameof(Uid));
+            OnPropertyChanged(nameof(CreatedAt));
             OnPropertyChanged(nameof(UpdatedAt));
             
             LoadFromSelection();

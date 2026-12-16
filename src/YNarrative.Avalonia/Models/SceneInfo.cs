@@ -1,3 +1,5 @@
+using System;
+
 namespace YNarrative.Avalonia.Models;
 
 /// <summary>
@@ -11,7 +13,9 @@ public sealed class SceneInfo : IKeyedEntity
     public long Uid { get; init; }
     public string Id { get; set; } = string.Empty;
     public long? ChapterUid { get; set; }
-    public long? EntryLine { get; set; }
+    public string ChapterId { get; set; } = string.Empty;
+    public long? EntryLineUid { get; set; }
+    public string EntryLineId { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public SceneType Type { get; set; } = SceneType.Main;
     public string Description { get; set; } = string.Empty;
@@ -20,4 +24,6 @@ public sealed class SceneInfo : IKeyedEntity
     public float PosX { get; set; }
     public float PosY { get; set; }
     public Status Status { get; set; } = Status.Draft;
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

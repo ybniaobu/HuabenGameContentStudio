@@ -37,10 +37,13 @@ public partial class ChapterTableRow : ObservableObject
     [NotifyPropertyChangedFor(nameof(StatusText))]
     public partial Status Status { get; set; }
     
+    public string StatusText => Status.ToDisplayName();
+    
+    [ObservableProperty]
+    public partial string CreatedAt { get; set; }
+    
     [ObservableProperty]
     public partial string UpdatedAt { get; set; }
-    
-    public string StatusText => Status.ToDisplayName();
     
     /// <summary>
     /// 使用章节数据初始化表格行。
@@ -49,6 +52,7 @@ public partial class ChapterTableRow : ObservableObject
     public ChapterTableRow(ChapterInfo chapter)
     {
         Uid = chapter.Uid;
+        CreatedAt = chapter.CreatedAt.ToDisplayText();
         Update(chapter);
     }
     
@@ -130,6 +134,7 @@ public partial class ChapterTableViewModel : ViewModelBase
             Description = string.Empty,
             Note = string.Empty,
             Status = Status.Draft,
+            CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow
         };
 

@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Data.Sqlite;
 using YNarrative.Avalonia.Models;
+using YNarrative.Avalonia.Models.Utilities;
 
 namespace YNarrative.Avalonia.Data;
 
@@ -26,10 +27,12 @@ public static class CharacterRepository
                 uid,
                 id,
                 name,
-                color,
+                portrait,
                 type,
+                color,
                 description,
-                note
+                note,
+                created_at
             FROM characters
             ORDER BY id;
             """;
@@ -43,10 +46,12 @@ public static class CharacterRepository
                 Uid = reader.GetInt64(0),
                 Id = reader.GetString(1),
                 Name = reader.GetString(2),
-                Color = reader.GetString(3),
+                Portrait = reader.GetString(3),
                 Type = CharacterTypeExtensions.Parse(reader.GetString(4)),
-                Description = reader.GetString(5),
-                Note = reader.GetString(6)
+                Color = reader.GetString(5),
+                Description = reader.GetString(6),
+                Note = reader.GetString(7),
+                CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(8))
             });
         }
     }
@@ -68,19 +73,23 @@ public static class CharacterRepository
                 uid,
                 id,
                 name,
-                color,
+                portrait,
                 type,
+                color,
                 description,
-                note
+                note,
+                created_at
             )
             VALUES (
                 $uid,
                 $id,
                 $name,
-                $color,
+                $portrait,
                 $type,
+                $color,
                 $description,
-                $note
+                $note,
+                $createdAt
             )
             """;
 
@@ -109,8 +118,9 @@ public static class CharacterRepository
             UPDATE characters
             SET id = $id,
                 name = $name,
-                color = $color,
+                portrait = $portrait,
                 type = $type,
+                color = $color,
                 description = $description,
                 note = $note
             WHERE uid = $uid;
@@ -151,9 +161,11 @@ public static class CharacterRepository
         command.Parameters.AddWithValue("$uid", characterInfo.Uid);
         command.Parameters.AddWithValue("$id", characterInfo.Id);
         command.Parameters.AddWithValue("$name", characterInfo.Name);
-        command.Parameters.AddWithValue("$color", characterInfo.Color);
+        command.Parameters.AddWithValue("$portrait", characterInfo.Portrait);
         command.Parameters.AddWithValue("$type", characterInfo.Type.ToStorageValue());
+        command.Parameters.AddWithValue("$color", characterInfo.Color);
         command.Parameters.AddWithValue("$description", characterInfo.Description);
         command.Parameters.AddWithValue("$note", characterInfo.Note);
+        command.Parameters.AddWithValue("$createdAt", characterInfo.CreatedAt.ToStorageValue());
     }
 }

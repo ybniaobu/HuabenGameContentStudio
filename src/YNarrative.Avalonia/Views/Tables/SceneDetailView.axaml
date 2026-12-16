@@ -24,7 +24,7 @@
                            Foreground="#555555" />
 
                 <Grid ColumnDefinitions="100,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
 
                     <TextBlock Grid.Row="0"
@@ -46,21 +46,38 @@
                     
                     <TextBlock Grid.Row="2"
                                Grid.Column="0"
+                               Text="所属章节 UID"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="1"
+                               Text="{Binding ChapterUid}" />
+                    
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
                                Text="所属章节"
                                Foreground="#777777" />
-                    <ComboBox Grid.Row="2"
+                    <ComboBox Grid.Row="3"
                               Grid.Column="1"
                               ItemsSource="{Binding ChapterOptions}"
                               DisplayMemberBinding="{Binding DisplayName}"
                               SelectedItem="{Binding SelectedChapterOption, Mode=TwoWay}" />
 
-                    <TextBlock Grid.Row="3"
+                    <TextBlock Grid.Row="4"
                                Grid.Column="0"
                                Text="入口台词 UID"
                                Foreground="#777777" />
-                    <TextBox Grid.Row="3"
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="1"
+                               Text="{Binding EntryLineUid}" />
+                    
+                    <TextBlock Grid.Row="5"
+                               Grid.Column="0"
+                               Text="入口台词 ID"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="5"
                              Grid.Column="1"
-                             Text="{Binding EntryLine, Mode=TwoWay}" />
+                             Text="{Binding EntryLineId, Mode=TwoWay}" 
+                             HorizontalAlignment="Stretch" />
 
                 </Grid>
 
@@ -71,7 +88,7 @@
                            Foreground="#555555" />
 
                 <Grid ColumnDefinitions="100,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                       RowSpacing="8">
 
                     <TextBlock Grid.Row="0"
@@ -162,6 +179,24 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
+                    
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="0"
+                               Text="创建于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="7"
+                               Grid.Column="1"
+                               Text="{Binding CreatedAt}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="8"
+                               Grid.Column="0"
+                               Text="更新于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="8"
+                               Grid.Column="1"
+                               Text="{Binding UpdatedAt}"
+                               TextWrapping="Wrap" />
 
                 </Grid>
 

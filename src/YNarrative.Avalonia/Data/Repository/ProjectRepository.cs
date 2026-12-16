@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Globalization;
 using Microsoft.Data.Sqlite;
 using YNarrative.Avalonia.Models;
 using YNarrative.Avalonia.Models.Utilities;
@@ -33,12 +29,12 @@ public static class ProjectRepository
                 author,
                 version,
                 default_locale,
-                locale,
                 output_format,
                 runtime_layout,
                 binary_layout,
                 description,
-                create_time
+                created_at,
+                updated_at
             )
             VALUES (
                 1,
@@ -46,19 +42,18 @@ public static class ProjectRepository
                 $author,
                 $version,
                 $defaultLocale,
-                $locale,
                 $outputFormat,
                 $runtimeLayout,
                 $binaryLayout,
                 $description,
-                $createTime
+                $createdAt,
+                $updatedAt
             );
             """;
 
         ProjectInfo projectInfo = new ProjectInfo();
         projectData.Add(projectInfo);
         AddCommonParameters(command, projectInfo);
-        command.Parameters.AddWithValue("$createTime", projectInfo.CreateTime.ToStorageValue());
         command.ExecuteNonQuery();
     }
     
@@ -83,12 +78,12 @@ public static class ProjectRepository
                 author,
                 version,
                 default_locale,
-                locale,
                 output_format,
                 runtime_layout,
                 binary_layout,
                 description,
-                create_time
+                created_at,
+                updated_at
             FROM project
             WHERE id = 1;
             """;
@@ -106,17 +101,12 @@ public static class ProjectRepository
         projectInfo.Author = reader.GetString(1);
         projectInfo.Version = reader.GetString(2);
         projectInfo.DefaultLocale = LocaleExtensions.Parse(reader.GetString(3));
-        
-        List<string> locale = JsonSerializer.Deserialize<List<string>>(reader.GetString(4)) ?? [];
-        projectInfo.SupportedLocales = locale
-            .Select(LocaleExtensions.Parse)
-            .ToList();
-        
-        projectInfo.OutputFormat = OutputFormatExtensions.Parse(reader.GetString(5));
-        projectInfo.RuntimeLayout = RuntimeLayoutExtensions.Parse(reader.GetString(6));
-        projectInfo.BinaryLayout = BinaryLayoutExtensions.Parse(reader.GetString(7));
-        projectInfo.Description = reader.GetString(8);
-        projectInfo.CreateTime = DateTimeOffsetExtensions.Parse(reader.GetString(9));
+        projectInfo.OutputFormat = OutputFormatExtensions.Parse(reader.GetString(4));
+        projectInfo.RuntimeLayout = RuntimeLayoutExtensions.Parse(reader.GetString(5));
+        projectInfo.BinaryLayout = BinaryLayoutExtensions.Parse(reader.GetString(6));
+        projectInfo.Description = reader.GetString(7);
+        projectInfo.CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(8));
+        projectInfo.UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(9));
     }
     
     /// <summary>
@@ -137,11 +127,12 @@ public static class ProjectRepository
                 author = $author,
                 version = $version,
                 default_locale = $defaultLocale,
-                locale = $locale,
                 output_format = $outputFormat,
                 runtime_layout = $runtimeLayout,
                 binary_layout = $binaryLayout,
-                description = $description
+                description = $description,
+                created_at = $createdAt,
+                updated_at = $updatedAt
             WHERE id = 1;
             """;
 
@@ -170,12 +161,7 @@ public static class ProjectRepository
         command.Parameters.AddWithValue("$runtimeLayout", projectInfo.RuntimeLayout.ToStorageValue());
         command.Parameters.AddWithValue("$binaryLayout", projectInfo.BinaryLayout.ToStorageValue());
         command.Parameters.AddWithValue("$description", projectInfo.Description);
-        
-        string localeJson = JsonSerializer.Serialize(
-            projectInfo.SupportedLocales
-                .Select(locale => locale.ToStorageValue())
-                .ToList());
-        
-        command.Parameters.AddWithValue("$locale", localeJson);
+        command.Parameters.AddWithValue("$createdAt", projectInfo.CreatedAt.ToStorageValue());
+        command.Parameters.AddWithValue("$updatedAt", projectInfo.UpdatedAt.ToStorageValue());
     }
 }

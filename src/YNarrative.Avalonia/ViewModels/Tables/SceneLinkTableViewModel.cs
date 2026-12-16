@@ -25,10 +25,19 @@ public partial class SceneLinkTableRow : ObservableObject
     public partial long? ChapterUid { get; set; }
     
     [ObservableProperty]
-    public partial long? FromScene { get; set; }
+    public partial string ChapterId { get; set; } = string.Empty;
     
     [ObservableProperty]
-    public partial long? ToScene { get; set; }
+    public partial long? FromSceneUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string FromSceneId { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial long? ToSceneUid { get; set; }
+    
+    [ObservableProperty]
+    public partial string ToSceneId { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial string Label { get; set; } = string.Empty;
@@ -62,8 +71,11 @@ public partial class SceneLinkTableRow : ObservableObject
     public void Update(SceneLinkInfo sceneLink)
     {
         ChapterUid = sceneLink.ChapterUid;
-        FromScene = sceneLink.FromScene;
-        ToScene = sceneLink.ToScene;
+        ChapterId = sceneLink.ChapterId;
+        FromSceneUid = sceneLink.FromSceneUid;
+        FromSceneId = sceneLink.FromSceneId;
+        ToSceneUid = sceneLink.ToSceneUid;
+        ToSceneId = sceneLink.ToSceneId;
         Label = sceneLink.Label;
         Note = sceneLink.Note;
         Color = sceneLink.Color;
@@ -142,8 +154,11 @@ public partial class SceneLinkTableViewModel : ViewModelBase
         {
             Uid = UidGenerator.CreateUid(),
             ChapterUid = chapter?.Uid,
-            FromScene = null,
-            ToScene = null,
+            ChapterId = chapter?.Id ?? string.Empty,
+            FromSceneUid = null,
+            FromSceneId = string.Empty,
+            ToSceneUid = null,
+            ToSceneId = string.Empty,
             Label = string.Empty,
             Note = string.Empty,
             Color = string.Empty,

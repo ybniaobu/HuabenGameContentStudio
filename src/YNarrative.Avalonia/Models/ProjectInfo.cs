@@ -19,7 +19,6 @@ public sealed class ProjectInfo : IEntity
     public RuntimeLayout RuntimeLayout { get; set; } = RuntimeLayout.Adjacency;
     public BinaryLayout BinaryLayout { get; set; } = BinaryLayout.EdgeSet;
     public string Description { get; set; } = "暂无描述";
-    public DateTimeOffset CreateTime { get; set; } = DateTimeOffset.UtcNow;
-    
-    public List<Locale> SupportedLocales { get; set; } = [Locale.ZhCn];
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
