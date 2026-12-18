@@ -44,37 +44,29 @@ public enum BakeValidationRule
     /// 1. 表现类型为“选项”时，台词的文本内容不能为空。
     /// <br/> 2. 表现类型为“演出”、“事件”时，台词的文本内容不为空则警告。
     /// </summary>
-    LineDisplayTypeCheck,
+    LineDisplayTypeConsistency,
     /// <summary>
     /// 1. 流向类型为“下一句”时，仅有一条出边，且目标台词的表现类型必须不是“选项”。
     /// <br/> 2. 流向类型为“选项”或“随机”时，至少有一条出边，且目标台词的表现类型必须是“选项”。
     /// <br/> 3. 流向类型为“结束”时，没有出边。
     /// </summary>
-    LineFlowTypeCheck,
+    LineFlowTypeConsistency,
     /// <summary>
     /// 台词状态不允许为草稿、校对或等待，必须为完成
     /// </summary>
-    LineStatusCheck,
+    LineStatus,
     /// <summary>
-    /// 同一场景中，存在不在台词树中的台词，则警告
+    /// 1. 同一场景的台词必须能从入口台词到达，若存在不在台词树中的台词，则警告
+    /// 2. 所有没有出边的最终节点必须是 end，且入口台词必须能到达流向类型为“结束”的台词，否则错误。
     /// </summary>
-    LineRedundant,
-    /// <summary>
-    /// 同一场景的台词最终必须能到达流向类型是“结束”的台词。
-    /// </summary>
-    LineEndCheck,
+    LineGraphReachability,
     
     /// <summary>
     /// 自循环
     /// </summary>
-    LineLinkSelfLoopCheck,
+    LineLinkSelfLoop,
     /// <summary>
     /// 顺序必须唯一且连续，且大于等于 1
     /// </summary>
-    LineLinkSequenceCheck,
-    
-    /// <summary>
-    /// 颜色格式不正确
-    /// </summary>
-    ColorFormat
+    LineLinkSequence
 }

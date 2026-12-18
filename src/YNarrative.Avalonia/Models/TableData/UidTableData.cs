@@ -46,4 +46,14 @@ public class UidTableData<T> : TableData<T> where T : class, IUidEntity, new()
         base.Clear();
         _byUid.Clear();
     }
+    
+    public bool ContainsUid(long uid)
+    {
+        return _byUid.ContainsKey(uid);
+    }
+    
+    public bool TryGetByUid(long uid, out T? item)
+    {
+        return _byUid.TryGetValue(uid, out item);
+    }
 }

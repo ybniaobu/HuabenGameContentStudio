@@ -22,17 +22,6 @@ public sealed class KeyedTableData<T> : UidTableData<T> where T : class, IKeyedE
         _byId = new Dictionary<string, T>(capacity);
     }
     
-    /// <summary>
-    /// 更新指定业务键，并在内部字典中进行相应的更新。uid 是稳定主键，不应该变化。
-    /// </summary>
-    /// <param name="item">要更新的实体</param>
-    /// <param name="oldId">旧的业务 id</param>
-    public void UpdateKey(T item, string oldId)
-    {
-        _byId.Remove(oldId);
-        _byId[item.Id] = item;
-    }
-    
     public override void Add(T item)
     {
         if (_byId.TryAdd(item.Id, item))
@@ -55,5 +44,26 @@ public sealed class KeyedTableData<T> : UidTableData<T> where T : class, IKeyedE
     {
         base.Clear();
         _byId.Clear();
+    }
+    
+    /// <summary>
+    /// 更新指定业务键，并在内部字典中进行相应的更新。uid 是稳定主键，不应该变化。
+    /// </summary>
+    /// <param name="item">要更新的实体</param>
+    /// <param name="oldId">旧的业务 id</param>
+    public void UpdateKey(T item, string oldId)
+    {
+        _byId.Remove(oldId);
+        _byId[item.Id] = item;
+    }
+    
+    public bool ContainsId(string id)
+    {
+        return _byId.ContainsKey(id);
+    }
+    
+    public bool TryGetById(string id, out T? item)
+    {
+        return _byId.TryGetValue(id, out item);
     }
 }
