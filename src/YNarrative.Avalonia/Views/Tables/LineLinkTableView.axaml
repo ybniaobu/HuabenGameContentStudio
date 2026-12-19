@@ -123,6 +123,10 @@
                                      Width="200" 
                                      Binding="{Binding Note}" />
                     
+                    <TableViewColumn Header="颜色"
+                                     Width="80"
+                                     Binding="{Binding Color}" />
+                    
                     <TableViewColumn Header="连线样式"
                                      Width="80"
                                      Binding="{Binding StyleText}" />

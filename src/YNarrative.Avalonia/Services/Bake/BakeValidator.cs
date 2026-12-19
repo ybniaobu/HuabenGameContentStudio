@@ -8,24 +8,18 @@ namespace YNarrative.Avalonia.Services;
 /// <summary>
 /// 负责对项目数据进行烘焙前的验证。
 /// </summary>
-public sealed class BakeValidationService
+public static class BakeValidator
 {
-    private readonly ProjectSessionService _projectSessionService;
-
-    public BakeValidationService(ProjectSessionService projectSessionService)
-    {
-        _projectSessionService = projectSessionService;
-    }
-
-    public IReadOnlyList<BakeIssue> Validate(IReadOnlySet<BakeValidationRule> rules)
+    public static IReadOnlyList<BakeIssue> Validate(ProjectSessionService projectSessionService, 
+        IReadOnlySet<BakeValidationRule> rules)
     {
         List<BakeIssue> issues = new();
 
-        KeyedTableData<ChapterInfo> chapterData = _projectSessionService.ChapterData;
-        KeyedTableData<CharacterInfo> characterData = _projectSessionService.CharacterData;
-        KeyedTableData<SceneInfo> sceneData = _projectSessionService.SceneData;
-        KeyedTableData<LineInfo> lineData = _projectSessionService.LineData;
-        UidTableData<LineLinkInfo> lineLinkData = _projectSessionService.LineLinkData;
+        KeyedTableData<ChapterInfo> chapterData = projectSessionService.ChapterData;
+        KeyedTableData<CharacterInfo> characterData = projectSessionService.CharacterData;
+        KeyedTableData<SceneInfo> sceneData = projectSessionService.SceneData;
+        KeyedTableData<LineInfo> lineData = projectSessionService.LineData;
+        UidTableData<LineLinkInfo> lineLinkData = projectSessionService.LineLinkData;
 
         if (rules.Contains(BakeValidationRule.ChapterTitleRequired))
         {
@@ -269,14 +263,14 @@ public sealed class BakeValidationService
         {
             LineInfo line = lineData[i];
             string entityInfo = EntityInfo("line", line.Id, line.Uid);
+            bool hasText = !string.IsNullOrWhiteSpace(line.DefaultText);
 
-            if (line.DisplayType == LineDisplayType.Option && string.IsNullOrWhiteSpace(line.DefaultText))
+            if (line.DisplayType == LineDisplayType.Option && !hasText)
             {
                 issues.Add(BakeIssue.Error(entityInfo, "选项台词文本为空。"));
             }
 
-            if (line.DisplayType is LineDisplayType.Stage or LineDisplayType.Event &&
-                !string.IsNullOrWhiteSpace(line.DefaultText))
+            if (line.DisplayType is LineDisplayType.Stage or LineDisplayType.Event && hasText)
             {
                 issues.Add(BakeIssue.Warning(entityInfo, "舞台/事件台词的文本无效。"));
             }
@@ -292,6 +286,11 @@ public sealed class BakeValidationService
                 {
                     issues.Add(BakeIssue.Warning(entityInfo, "enabled_if 只适用于选项台词。"));
                 }
+            }
+            
+            if (line.DisplayType is LineDisplayType.Comment && line.FlowType != LineFlowType.Comment)
+            {
+                issues.Add(BakeIssue.Warning(entityInfo, "注释台词的流向类型应为 comment。"));
             }
         }
     }
@@ -334,7 +333,7 @@ public sealed class BakeValidationService
                     if (links.Count != 1)
                     {
                         issues.Add(BakeIssue.Error(entityInfo, 
-                            $"台词流向类型 next 需要恰好 1 条出边，当前 {links.Count} 条。"));
+                            $"台词流向类型 {line.FlowType.ToDisplayName()} 需要恰好 1 条出边，当前 {links.Count} 条。"));
                     }
 
                     foreach (LineLinkInfo link in links)
@@ -349,7 +348,7 @@ public sealed class BakeValidationService
                     if (links.Count < 1)
                     {
                         issues.Add(BakeIssue.Error(entityInfo, 
-                            $"台词流向类型 {line.FlowType.ToStorageValue()} 至少需要 1 条出边，当前 0 条。"));
+                            $"台词流向类型 {line.FlowType.ToDisplayName()} 至少需要 1 条出边，当前 0 条。"));
                     }
 
                     foreach (LineLinkInfo link in links)
@@ -363,7 +362,15 @@ public sealed class BakeValidationService
                     if (links.Count != 0)
                     {
                         issues.Add(BakeIssue.Error(entityInfo,
-                            $"台词流向类型 end 不能有出边，当前 {links.Count} 条。"));
+                            $"台词流向类型 {line.FlowType.ToDisplayName()} 不能有出边，当前 {links.Count} 条。"));
+                    }
+                    
+                    break;
+                
+                case LineFlowType.Comment:
+                    if (line.DisplayType != LineDisplayType.Comment)
+                    {
+                        issues.Add(BakeIssue.Warning(entityInfo, "流向类型为 comment 的台词应为注释台词。"));
                     }
 
                     break;
@@ -426,6 +433,14 @@ public sealed class BakeValidationService
             {
                 continue;
             }
+            
+            if (lineData[fromLineUid.Value].DisplayType == LineDisplayType.Comment || 
+                lineData[fromLineUid.Value].FlowType == LineFlowType.Comment ||
+                lineData[toLineUid.Value].DisplayType == LineDisplayType.Comment ||
+                lineData[toLineUid.Value].FlowType == LineFlowType.Comment)
+            {
+                continue; // 如果台词是注释类型，则无需检查可达性，从邻接字典中排除注释台词的连线
+            }
 
             if (!adjDict.TryGetValue(fromLineUid.Value, out List<long>? targets))
             {
@@ -458,7 +473,7 @@ public sealed class BakeValidationService
             // 使用 BFS 找出从入口台词可达的所有台词
             HashSet<long> reachable = new();
             Stack<long> stack = new();
-            bool hasReachableFinal = false;
+            bool hasReachableEnd = false;
             stack.Push(entryLineUid.Value);
             reachable.Add(entryLineUid.Value);
 
@@ -480,7 +495,7 @@ public sealed class BakeValidationService
                     }
                     else
                     {
-                        hasReachableFinal = true;
+                        hasReachableEnd = true;
                     }
                     continue;
                 }
@@ -504,7 +519,7 @@ public sealed class BakeValidationService
                 }
             }
             
-            if (!hasReachableFinal)
+            if (!hasReachableEnd)
             {
                 string entityInfo = EntityInfo("scene", scene.Id, scene.Uid);
                 issues.Add(BakeIssue.Error(entityInfo, "入口台词无法到达流向类型为“结束”的台词。"));
@@ -554,7 +569,7 @@ public sealed class BakeValidationService
     private static string EntityInfo(string type, string? id, long uid)
     {
         return string.IsNullOrWhiteSpace(id)
-            ? $"{type} : {uid}"
-            : $"{type} : {id}";
+            ? $"{type}-{uid}"
+            : $"{type}-{id}";
     }
 }

@@ -87,6 +87,9 @@ public partial class LineLinkDetailViewModel : ViewModelBase
     public partial string Note { get; set; } = string.Empty;
     
     [ObservableProperty]
+    public partial string Color { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     public partial LinkStyle StyleOption { get; set; } = LinkStyle.Solid;
 
     // ================================================================================
@@ -120,6 +123,7 @@ public partial class LineLinkDetailViewModel : ViewModelBase
             lineLink.Seq = Seq;
             lineLink.Label = Label.Trim();
             lineLink.Note = Note.Trim();
+            lineLink.Color = Color.Trim();
             lineLink.Style = StyleOption;
 
             // TODO：这里存在一个问题：若数据库更新报错，但场景数据已经更新了，会导致数据不一致。这里先不解决，等保存功能完善后再处理。
@@ -165,6 +169,7 @@ public partial class LineLinkDetailViewModel : ViewModelBase
         Seq = selected.Seq;
         Label = selected.Label;
         Note = selected.Note;
+        Color = selected.Color;
         StyleOption = selected.Style;
     }
 }

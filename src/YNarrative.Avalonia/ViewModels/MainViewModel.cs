@@ -24,7 +24,6 @@ public partial class MainViewModel : ViewModelBase
     {
         ProjectSessionService projectSessionService = new();
         ConsoleService consoleService = new();
-        BakeValidationService bakeValidationService = new(projectSessionService);
         AvaloniaFilePicker filePicker = new();
         
         ProjectDataService projectDataService = new();
@@ -45,7 +44,7 @@ public partial class MainViewModel : ViewModelBase
         DataTable = new();
         SceneGraph = new(projectSessionService, sceneDataService, sceneLinkDataService, consoleService);
         NodeGraph = new(projectSessionService, lineDataService, lineLinkDataService, consoleService);
-        Bake = new(filePicker, projectSessionService, bakeValidationService, consoleService);
+        Bake = new(filePicker, projectSessionService, consoleService);
     }
 
     [ActivatorUtilitiesConstructor]

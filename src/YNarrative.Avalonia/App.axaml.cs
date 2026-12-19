@@ -29,7 +29,6 @@ public partial class App : Application
             // 业务服务
             serviceCollection.AddSingleton<ProjectSessionService>();
             serviceCollection.AddSingleton<ConsoleService>();
-            serviceCollection.AddSingleton<BakeValidationService>();
             serviceCollection.AddSingleton<IFilePicker>(_ => new AvaloniaFilePicker(window));
             
             serviceCollection.AddSingleton<ProjectDataService>();

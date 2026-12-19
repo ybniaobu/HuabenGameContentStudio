@@ -49,6 +49,9 @@ public partial class ProjectViewModel : ViewModelBase
     public partial Locale DefaultLocale { get; set; } = Locale.ZhCn;
     
     [ObservableProperty]
+    public partial Locale FallbackLocale { get; set; } = Locale.EnUs;
+    
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBinaryEnabled))]
     public partial OutputFormat OutputFormat { get; set; } = OutputFormat.Json;
 
@@ -62,6 +65,9 @@ public partial class ProjectViewModel : ViewModelBase
     
     [ObservableProperty]
     public partial string Description { get; set; } = string.Empty;
+    
+    [ObservableProperty]
+    public partial string Note { get; set; } = string.Empty;
     
     public string CreatedAt => _projectData[0].CreatedAt.ToDisplayText();
     
@@ -86,10 +92,12 @@ public partial class ProjectViewModel : ViewModelBase
             projectInfo.Author = Author.Trim();
             projectInfo.Version = Version.Trim();
             projectInfo.DefaultLocale = DefaultLocale;
+            projectInfo.FallbackLocale = FallbackLocale;
             projectInfo.OutputFormat = OutputFormat;
             projectInfo.RuntimeLayout = RuntimeLayout;
             projectInfo.BinaryLayout = BinaryLayout;
             projectInfo.Description = Description.Trim();
+            projectInfo.Note = Note.Trim();
             projectInfo.UpdatedAt = DateTimeOffset.UtcNow;
             
             OnPropertyChanged(nameof(UpdatedAt)); // TODO: 每次保存更新
@@ -115,10 +123,12 @@ public partial class ProjectViewModel : ViewModelBase
         Author = projectInfo.Author;
         Version = projectInfo.Version;
         DefaultLocale = projectInfo.DefaultLocale;
+        FallbackLocale = projectInfo.FallbackLocale;
         OutputFormat = projectInfo.OutputFormat;
         RuntimeLayout = projectInfo.RuntimeLayout;
         BinaryLayout = projectInfo.BinaryLayout;
         Description = projectInfo.Description;
+        Note = projectInfo.Note;
         
         OnPropertyChanged(nameof(CreatedAt));
         OnPropertyChanged(nameof(UpdatedAt));

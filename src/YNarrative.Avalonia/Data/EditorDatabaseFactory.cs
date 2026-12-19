@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 
 namespace YNarrative.Avalonia.Data;
@@ -106,15 +105,17 @@ public static class EditorDatabaseFactory
             PRAGMA user_version = 0x00010000; -- schema 版本号，格式为 0xAABBCCDD，AA=主版本，BB=次版本，CC=修订号，DD=构建号
 
             CREATE TABLE IF NOT EXISTS project (
-                id             INTEGER PRIMARY KEY CHECK (id = 1),
-                name           TEXT NOT NULL,
-                author         TEXT NOT NULL,
-                version        TEXT NOT NULL DEFAULT '0.0.0',
-                default_locale TEXT NOT NULL,
-                output_format  TEXT NOT NULL CHECK (output_format IN ('json', 'sqlite', 'binary')),
-                runtime_layout TEXT NOT NULL CHECK (runtime_layout IN ('adjacency', 'csr')),
-                binary_layout  TEXT NOT NULL CHECK (binary_layout IN ('edge_set', 'csr')),
-                description    TEXT NOT NULL,
+                id              INTEGER PRIMARY KEY CHECK (id = 1),
+                name            TEXT NOT NULL,
+                author          TEXT NOT NULL,
+                version         TEXT NOT NULL DEFAULT '0.0.0',
+                default_locale  TEXT NOT NULL,
+                fallback_locale TEXT NOT NULL,
+                output_format   TEXT NOT NULL CHECK (output_format IN ('json', 'sqlite', 'binary')),
+                runtime_layout  TEXT NOT NULL CHECK (runtime_layout IN ('adjacency', 'csr')),
+                binary_layout   TEXT NOT NULL CHECK (binary_layout IN ('edge_set', 'csr')),
+                description     TEXT NOT NULL,
+                note            TEXT NOT NULL,
                 created_at      TEXT NOT NULL,
                 updated_at      TEXT NOT NULL
             );
@@ -132,7 +133,7 @@ public static class EditorDatabaseFactory
                 description   TEXT NOT NULL,
                 note          TEXT NOT NULL,
                 status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'pending', 'done')),
-                created_at     TEXT NOT NULL,
+                created_at    TEXT NOT NULL,
                 updated_at    TEXT NOT NULL
             );
 
@@ -147,7 +148,7 @@ public static class EditorDatabaseFactory
                 color        TEXT NOT NULL,
                 description  TEXT NOT NULL,
                 note         TEXT NOT NULL,
-                created_at    TEXT NOT NULL
+                created_at   TEXT NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS scenes (
@@ -166,7 +167,7 @@ public static class EditorDatabaseFactory
                 pos_x          REAL NOT NULL DEFAULT 0,
                 pos_y          REAL NOT NULL DEFAULT 0,
                 status         TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'pending', 'done')),
-                created_at      TEXT NOT NULL,
+                created_at     TEXT NOT NULL,
                 updated_at     TEXT NOT NULL
             );
 
@@ -197,7 +198,7 @@ public static class EditorDatabaseFactory
                 display_type   TEXT NOT NULL DEFAULT 'common'
                                CHECK (display_type IN ('common', 'option', 'stage', 'event', 'comment')),
                 flow_type      TEXT NOT NULL DEFAULT 'next'
-                               CHECK (flow_type IN ('next', 'choice', 'random', 'end')),
+                               CHECK (flow_type IN ('next', 'choice', 'random', 'end', 'comment')),
                 default_text   TEXT NOT NULL,
                 once           INTEGER NOT NULL DEFAULT 0 CHECK (once IN (0, 1)),
                 visible_if     TEXT NOT NULL,
@@ -208,7 +209,7 @@ public static class EditorDatabaseFactory
                 pos_y          REAL NOT NULL DEFAULT 0,
                 status         TEXT NOT NULL DEFAULT 'draft'
                                CHECK (status IN ('draft', 'review', 'pending', 'done')),
-                created_at      TEXT NOT NULL,
+                created_at     TEXT NOT NULL,
                 updated_at     TEXT NOT NULL
             );
 
@@ -225,6 +226,7 @@ public static class EditorDatabaseFactory
                 seq           INTEGER NOT NULL CHECK (seq >= 1),
                 label         TEXT NOT NULL,
                 note          TEXT NOT NULL,
+                color         TEXT NOT NULL,
                 style         TEXT NOT NULL DEFAULT 'solid'
                               CHECK (style IN ('solid', 'dashed', 'dotted')),
                 UNIQUE (from_line_uid, seq)
@@ -234,7 +236,7 @@ public static class EditorDatabaseFactory
                 line_uid   INTEGER NOT NULL,
                 line_id    TEXT NOT NULL,
                 locale_id  TEXT NOT NULL,
-                content    TEXT NOT NULL DEFAULT '',
+                text       TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (line_uid, locale_id)
             );
 

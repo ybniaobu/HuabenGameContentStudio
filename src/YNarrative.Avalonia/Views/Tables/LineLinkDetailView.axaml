@@ -120,7 +120,7 @@
                            Foreground="#555555" />
                 
                 <Grid ColumnDefinitions="100,*" 
-                      RowDefinitions="Auto,Auto,Auto" 
+                      RowDefinitions="Auto,Auto,Auto,Auto" 
                       RowSpacing="8">
                     
                     <TextBlock Grid.Row="0" 
@@ -146,9 +146,19 @@
                     
                     <TextBlock Grid.Row="2"
                                Grid.Column="0"
+                               Text="颜色"
+                               Foreground="#777777" />
+                    <ColorPicker Grid.Row="2"
+                                 Grid.Column="1"
+                                 Color="{Binding Color,
+                                    Converter={StaticResource OctalColorCodeConverter},
+                                    Mode=TwoWay}" />
+                    
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
                                Text="连线样式"
                                Foreground="#777777" />
-                    <ComboBox Grid.Row="2"
+                    <ComboBox Grid.Row="3"
                               Grid.Column="1"
                               ItemsSource="{Binding StyleOptions}"
                               SelectedItem="{Binding StyleOption, Mode=TwoWay}" >

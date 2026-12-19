@@ -39,46 +39,38 @@
                                        TextWrapping="Wrap" />
 
                             <Grid ColumnDefinitions="80,*"
-                                  RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                                  RowDefinitions="Auto,Auto,Auto,Auto"
                                   RowSpacing="10">
-
+                                
                                 <TextBlock Grid.Row="0"
-                                           Grid.Column="0"
-                                           Text="版本"
-                                           Foreground="#777777" />
-                                <TextBlock Grid.Row="0"
-                                           Grid.Column="1"
-                                           Text="{Binding Version}" />
-
-                                <TextBlock Grid.Row="1"
                                            Grid.Column="0"
                                            Text="作者"
                                            Foreground="#777777" />
-                                <TextBlock Grid.Row="1"
+                                <TextBlock Grid.Row="0"
                                            Grid.Column="1"
                                            Text="{Binding Author}" />
 
-                                <TextBlock Grid.Row="2"
+                                <TextBlock Grid.Row="1"
                                            Grid.Column="0"
-                                           Text="默认语言"
+                                           Text="版本"
                                            Foreground="#777777" />
-                                <TextBlock Grid.Row="2"
+                                <TextBlock Grid.Row="1"
                                            Grid.Column="1"
-                                           Text="{Binding DefaultLocale, Converter={StaticResource EnumDisplayConverter}}" />
-
-                                <TextBlock Grid.Row="3"
+                                           Text="{Binding Version}" />
+                                
+                                <TextBlock Grid.Row="2"
                                            Grid.Column="0"
                                            Text="创建时间"
                                            Foreground="#777777" />
-                                <TextBlock Grid.Row="3"
+                                <TextBlock Grid.Row="2"
                                            Grid.Column="1"
                                            Text="{Binding CreatedAt}" />
                                 
-                                <TextBlock Grid.Row="4"
+                                <TextBlock Grid.Row="3"
                                            Grid.Column="0"
                                            Text="更新时间"
                                            Foreground="#777777" />
-                                <TextBlock Grid.Row="4"
+                                <TextBlock Grid.Row="3"
                                            Grid.Column="1"
                                            Text="{Binding UpdatedAt}" />
 
@@ -116,7 +108,7 @@
                             <Border Padding="20">
 
                                 <Grid ColumnDefinitions="120,*"
-                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                                       RowSpacing="12">
 
                                     <TextBlock Grid.Row="0"
@@ -148,7 +140,7 @@
 
                                     <TextBlock Grid.Row="3"
                                                Grid.Column="0"
-                                               Text="默认语言"
+                                               Text="工作语言"
                                                Foreground="#777777" />
                                     <ComboBox Grid.Row="3"
                                               Grid.Column="1"
@@ -161,12 +153,28 @@
                                             </DataTemplate>
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
-
+                                    
                                     <TextBlock Grid.Row="4"
+                                               Grid.Column="0"
+                                               Text="回退语言"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="4"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding LocaleOptions}"
+                                              SelectedItem="{Binding FallbackLocale, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Locale">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="5"
                                                Grid.Column="0"
                                                Text="输出格式"
                                                Foreground="#777777" />
-                                    <ComboBox Grid.Row="4"
+                                    <ComboBox Grid.Row="5"
                                               Grid.Column="1"
                                               ItemsSource="{Binding OutputFormatOptions}"
                                               SelectedItem="{Binding OutputFormat, Mode=TwoWay}"
@@ -178,11 +186,11 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
 
-                                    <TextBlock Grid.Row="5"
+                                    <TextBlock Grid.Row="6"
                                                Grid.Column="0"
                                                Text="运行时布局"
                                                Foreground="#777777" />
-                                    <ComboBox Grid.Row="5"
+                                    <ComboBox Grid.Row="6"
                                               Grid.Column="1"
                                               ItemsSource="{Binding RuntimeLayoutOptions}"
                                               SelectedItem="{Binding RuntimeLayout, Mode=TwoWay}"
@@ -194,11 +202,11 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
 
-                                    <TextBlock Grid.Row="6"
+                                    <TextBlock Grid.Row="7"
                                                Grid.Column="0"
                                                Text="Binary 布局"
                                                Foreground="#777777" />
-                                    <ComboBox Grid.Row="6"
+                                    <ComboBox Grid.Row="7"
                                               Grid.Column="1"
                                               ItemsSource="{Binding BinaryLayoutOptions}"
                                               SelectedItem="{Binding BinaryLayout, Mode=TwoWay}"
@@ -211,13 +219,25 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
                                     
-                                    <TextBlock Grid.Row="7"
+                                    <TextBlock Grid.Row="8"
                                                Grid.Column="0"
                                                Text="项目简介"
                                                Foreground="#777777" />
-                                    <TextBox Grid.Row="7"
+                                    <TextBox Grid.Row="8"
                                              Grid.Column="1"
                                              Text="{Binding Description}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="100" 
+                                             HorizontalAlignment="Stretch" />
+                                    
+                                    <TextBlock Grid.Row="9"
+                                               Grid.Column="0"
+                                               Text="项目备注"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="9"
+                                             Grid.Column="1"
+                                             Text="{Binding Note}"
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
                                              MinHeight="100" 

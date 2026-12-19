@@ -29,10 +29,12 @@ public static class ProjectRepository
                 author,
                 version,
                 default_locale,
+                fallback_locale,
                 output_format,
                 runtime_layout,
                 binary_layout,
                 description,
+                note,
                 created_at,
                 updated_at
             )
@@ -42,10 +44,12 @@ public static class ProjectRepository
                 $author,
                 $version,
                 $defaultLocale,
+                $fallbackLocale,
                 $outputFormat,
                 $runtimeLayout,
                 $binaryLayout,
                 $description,
+                $note,
                 $createdAt,
                 $updatedAt
             );
@@ -78,10 +82,12 @@ public static class ProjectRepository
                 author,
                 version,
                 default_locale,
+                fallback_locale,
                 output_format,
                 runtime_layout,
                 binary_layout,
                 description,
+                note,
                 created_at,
                 updated_at
             FROM project
@@ -101,12 +107,14 @@ public static class ProjectRepository
         projectInfo.Author = reader.GetString(1);
         projectInfo.Version = reader.GetString(2);
         projectInfo.DefaultLocale = LocaleExtensions.Parse(reader.GetString(3));
-        projectInfo.OutputFormat = OutputFormatExtensions.Parse(reader.GetString(4));
-        projectInfo.RuntimeLayout = RuntimeLayoutExtensions.Parse(reader.GetString(5));
-        projectInfo.BinaryLayout = BinaryLayoutExtensions.Parse(reader.GetString(6));
-        projectInfo.Description = reader.GetString(7);
-        projectInfo.CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(8));
-        projectInfo.UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(9));
+        projectInfo.FallbackLocale = LocaleExtensions.Parse(reader.GetString(4));
+        projectInfo.OutputFormat = OutputFormatExtensions.Parse(reader.GetString(5));
+        projectInfo.RuntimeLayout = RuntimeLayoutExtensions.Parse(reader.GetString(6));
+        projectInfo.BinaryLayout = BinaryLayoutExtensions.Parse(reader.GetString(7));
+        projectInfo.Description = reader.GetString(8);
+        projectInfo.Note = reader.GetString(9);
+        projectInfo.CreatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(10));
+        projectInfo.UpdatedAt = DateTimeOffsetExtensions.Parse(reader.GetString(11));
     }
     
     /// <summary>
@@ -127,10 +135,12 @@ public static class ProjectRepository
                 author = $author,
                 version = $version,
                 default_locale = $defaultLocale,
+                fallback_locale = $fallbackLocale,
                 output_format = $outputFormat,
                 runtime_layout = $runtimeLayout,
                 binary_layout = $binaryLayout,
                 description = $description,
+                note = $note,
                 created_at = $createdAt,
                 updated_at = $updatedAt
             WHERE id = 1;
@@ -157,10 +167,12 @@ public static class ProjectRepository
         command.Parameters.AddWithValue("$author", projectInfo.Author);
         command.Parameters.AddWithValue("$version", projectInfo.Version);
         command.Parameters.AddWithValue("$defaultLocale", projectInfo.DefaultLocale.ToStorageValue());
+        command.Parameters.AddWithValue("$fallbackLocale", projectInfo.FallbackLocale.ToStorageValue());
         command.Parameters.AddWithValue("$outputFormat", projectInfo.OutputFormat.ToStorageValue());
         command.Parameters.AddWithValue("$runtimeLayout", projectInfo.RuntimeLayout.ToStorageValue());
         command.Parameters.AddWithValue("$binaryLayout", projectInfo.BinaryLayout.ToStorageValue());
         command.Parameters.AddWithValue("$description", projectInfo.Description);
+        command.Parameters.AddWithValue("$note", projectInfo.Note);
         command.Parameters.AddWithValue("$createdAt", projectInfo.CreatedAt.ToStorageValue());
         command.Parameters.AddWithValue("$updatedAt", projectInfo.UpdatedAt.ToStorageValue());
     }

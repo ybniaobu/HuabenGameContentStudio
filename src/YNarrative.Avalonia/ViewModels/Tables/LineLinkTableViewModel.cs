@@ -55,6 +55,9 @@ public partial class LineLinkTableRow : ObservableObject
     public partial string Note { get; set; } = string.Empty;
     
     [ObservableProperty]
+    public partial string Color { get; set; } = string.Empty;
+    
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StyleText))]
     public partial LinkStyle Style { get; set; } = LinkStyle.Solid;
     
@@ -87,6 +90,7 @@ public partial class LineLinkTableRow : ObservableObject
         Seq = lineLink.Seq;
         Label = lineLink.Label;
         Note = lineLink.Note;
+        Color = lineLink.Color;
         Style = lineLink.Style;
     }
 }
@@ -180,6 +184,7 @@ public partial class LineLinkTableViewModel : ViewModelBase
             Seq = 1,
             Label = string.Empty,
             Note = string.Empty,
+            Color = string.Empty,
             Style = LinkStyle.Solid
         };
         

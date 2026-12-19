@@ -9,24 +9,23 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
 
 ## 结构
 
-- 顶层是一个对象。
-- 每张表都是一个对象，**默认以 UID 的十进制字符串为键**。
-- 值中不再重复 UID 键，但保留业务 `id`，方便调试和日志。
+- 顶层是一个对象，内部包含各个表，且每张表都是一个对象。
+- 表内的数据**默认以 UID 的十进制字符串为键**，同时保留业务 `id`，方便调试和日志。
 
 | 表 | 键 | 说明 |
 | :--- | :--- | :--- |
-| `chapters` | `uid` | 32 位 UID |
-| `characters` | `uid` | 32 位 UID |
-| `variables` | `var_name` | 文本主键 |
-| `conditions` | `condition_id` | 文本主键 |
-| `effects` | `id` | 指令组 ID；值是该组的指令数组 |
+| `chapters` | `uid` | 64 位 UID |
+| `characters` | `uid` | 64 位 UID |
+| `variables` | 待定 | 暂未实现  |
+| `conditions` | 待定 | 暂未实现  |
+| `effects` | 待定 | 暂未实现  |
 | `lines` | `uid` | 64 位 UID |
 | `line_links` | `from_line` | 起始台词的 UID，值是出边数组 |
 | `scenes` | `uid` | 64 位 UID |
 
-> UID 在 JSON 中一律使用字符串，不要用 number，否则解析有风险，可能会丢失精度。
-
-所有本地化字段统一为 `{locale_id: text}` 对象，默认语言也放在里面；默认语言由 `project.default_locale` 决定。
+- UID 在 JSON 中一律使用字符串，不要用 number，否则解析有风险，可能会丢失精度。
+- 所有本地化字段统一为 `{locale_id: text}` 对象，工作语言也放在里面。工作语言由 `project.default_locale` 决定。运行时当前语言由游戏层提供，缺少翻译时回退到 `project.fallback_locale`。  
+- `project.locale` 不进入运行时产物，叙事系统只导出 `default_locale` 和 `fallback_locale`。
 
 ## 值（除键外的字段）
 
@@ -35,30 +34,34 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `name` | string | 项目名称 |
+| `author` | string | 项目开发者 |
 | `version` | string | 项目版本 |
-| `default_locale` | string | 默认语言，如 `zh_cn` |
-| `locale` | array | `{ "id": "zh_cn", "display_name": "简体中文" }` |
+| `default_locale` | string | 工作语言，如 `zh_cn` |
+| `fallback_locale` | string | 回退语言，如 `en_us` |
 | `output_format` | string | `json` / `sqlite` / `binary` |
 | `runtime_layout` | string | `adjacency` / `csr` |
-| `binary_layout` | string/null | `edge_set` / `csr`，仅 `binary` 有效 |
+| `binary_layout` | string | `edge_set` / `csr`，仅 `binary` 有效 |
 
 ### chapters
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `id` | string | 业务 ID，如 `ch01` |
-| `title` | object | 所有语言标题，含默认语言，如 `{"zh_cn":"第一章 雨夜","en_us":"Chapter 1"}` |
+| `title` | object | 所有语言标题，如 `{"zh_cn":"第一章 雨夜","en_us":"Chapter 1"}` |
 
 ### characters
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `id` | string | 业务 ID，如 `char_0001_lin` |
-| `name` | object | 所有语言显示名，含默认语言，如 `{"zh_cn":"琳","en_us":"Lin"}` |
+| `id` | string | 业务 ID，如 `char0001` |
+| `name` | object | 所有语言显示名，如 `{"zh_cn":"琳","en_us":"Lin"}` |
 | `portrait` | string/null | 立绘资源地址 |
 | `color` | string/null | 名字颜色，如 `#E8A0A0` |
+| `type` | string | `player` / `main` / `supporting` / `npc` / `extra` / `narrator` / `system` |
 
 ### variables
+
+> variables / conditions / effects 属于第二批数据，当前未实现时可以输出空对象。
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
@@ -96,14 +99,16 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `id` | string | 业务 ID，如 `ch01_l000001` |
-| `display_type` | string | `common` / `option` / `stage` / `event`；`comment` 不烘焙 |
-| `flow_type` | string | `next` / `choice` / `random` / `end` |
-| `character_uid` | string/null | 引用 `characters` 的 UID；旁白为 `null` |
+| `id` | string | 业务 ID，如 `ch01_s0001_l000001` |
+| `character_uid` | string/null | 引用 `characters` 的 UID，旁白可为 `null` |
+| `display_type` | string | `common` / `option` / `stage` / `event`，`comment` 不烘焙 |
+| `flow_type` | string | `next` / `choice` / `random` / `end`，`comment` 不烘焙|
+| `texts` | object | 所有语言文本，如 `{"zh_cn":"你来了。","en_us":"You're here."}` |
 | `once` | boolean | 是否只触发一次 |
-| `visible_if` | string/null | 条件 ID；只适用于 option |
-| `enabled_if` | string/null | 条件 ID；只适用于 option |
-| `texts` | object | 所有语言文本，含默认语言，如 `{"zh_cn":"你来了。","en_us":"You're here."}` |
+| `visible_if` | string/null | 条件 ID，只适用于 option |
+| `enabled_if` | string/null | 条件 ID，只适用于 option |
+
+- `comment` 台词不烘焙，因此与 `comment` 台词相连的 `line_links` 也不输出。
 
 ### line_links
 
@@ -114,9 +119,6 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
 | `uid` | string | 边 UID |
 | `to_line` | string | 目标台词 UID |
 | `seq` | number | 同一起点的显示顺序，从 1 开始 |
-  
-没有出边的节点不写键，运行时视为空数组。
-
 
 ## 示例
 ### narrative.json
@@ -125,16 +127,13 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
 {
   "project": {
     "name": "雨夜",
+    "author": "YGame Narrative Team",
     "version": "0.4.0",
     "default_locale": "zh_cn",
+    "fallback_locale": "en_us",
     "output_format": "json",
     "runtime_layout": "adjacency",
-    "binary_layout": "edge_set",
-    "locale": [
-      { "id": "zh_cn", "display_name": "简体中文" },
-      { "id": "en_us", "display_name": "English" },
-      { "id": "ja_jp", "display_name": "日本語" }
-    ]
+    "binary_layout": "edge_set"
   },
   "chapters": {
     "1001": {
@@ -147,14 +146,15 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
   },
   "characters": {
     "2001": {
-      "id": "char_0001_lin",
+      "id": "char0001",
       "name": {
         "zh_cn": "琳",
         "en_us": "Lin",
         "ja_jp": "リン"
       },
       "portrait": "portrait_lin",
-      "color": "#E8A0A0"
+      "color": "#E8A0A0",
+      "type": "main"
     }
   },
   "variables": {},
@@ -183,7 +183,7 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
   },
   "lines": {
     "5001": {
-      "id": "ch01_l000001",
+      "id": "ch01_s0001_l000001",
       "display_type": "common",
       "flow_type": "next",
       "character_uid": null,
@@ -196,7 +196,7 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
       }
     },
     "5002": {
-      "id": "ch01_l000002",
+      "id": "ch01_s0001_l000002",
       "display_type": "common",
       "flow_type": "choice",
       "character_uid": "2001",
@@ -210,7 +210,7 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
       }
     },
     "5003": {
-      "id": "ch01_l000003",
+      "id": "ch01_s0001_l000003",
       "display_type": "option",
       "flow_type": "next",
       "character_uid": null,
@@ -223,7 +223,7 @@ JSON 是烘焙产物，不是编辑器工作库。字段以 [叙事数据结构.
       }
     },
     "5004": {
-      "id": "ch01_l000004",
+      "id": "ch01_s0001_l000004",
       "display_type": "common",
       "flow_type": "end",
       "character_uid": null,

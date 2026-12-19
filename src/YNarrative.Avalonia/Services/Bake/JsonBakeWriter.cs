@@ -11,7 +11,7 @@ using YNarrative.Avalonia.Models;
 namespace YNarrative.Avalonia.Services;
 
 /// <summary>
-/// 将当前项目数据写为运行时 JSON 产物。
+/// 将当前项目数据烘焙为运行时 JSON 产物。
 /// </summary>
 public static class JsonBakeWriter
 {
@@ -163,7 +163,8 @@ public static class JsonBakeWriter
         List<LineInfo> lines = session.LineData.Items
             .Where(line =>
                 line.ChapterUid == chapter.Uid &&
-                line.DisplayType != LineDisplayType.Comment)
+                line.DisplayType != LineDisplayType.Comment &&
+                line.FlowType != LineFlowType.Comment)
             .ToList();
 
         HashSet<long> bakedLineUids = lines

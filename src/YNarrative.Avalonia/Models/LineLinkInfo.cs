@@ -22,5 +22,6 @@ public sealed class LineLinkInfo : IUidEntity
     public int Seq { get; set; } = 1;
     public string Label { get; set; } = string.Empty;
     public string Note { get; set; } = string.Empty;
+    public string Color { get; set; } = string.Empty;
     public LinkStyle Style { get; set; } = LinkStyle.Solid;
 }

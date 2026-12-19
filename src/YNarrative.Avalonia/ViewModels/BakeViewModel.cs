@@ -30,19 +30,16 @@ public partial class BakeViewModel : ViewModelBase
     private readonly IFilePicker _filePicker;
     
     private readonly ProjectSessionService _projectSessionService;
-    private readonly BakeValidationService _validationService;
     private readonly ConsoleService _consoleService;
     
     public BakeViewModel(
         IFilePicker filePicker,
         ProjectSessionService projectSessionService,
-        BakeValidationService validationService,
         ConsoleService consoleService)
     {
         _filePicker = filePicker;
         
         _projectSessionService = projectSessionService;
-        _validationService = validationService;
         _consoleService = consoleService;
 
         _projectSessionService.ProjectClosed += OnProjectClosed;
@@ -101,7 +98,7 @@ public partial class BakeViewModel : ViewModelBase
             .Select(rule => rule.Rule)
             .ToHashSet();
 
-        IReadOnlyList<BakeIssue> issues = _validationService.Validate(enabledRules);
+        IReadOnlyList<BakeIssue> issues = BakeValidator.Validate(_projectSessionService, enabledRules);
 
         foreach (BakeIssue issue in issues)
         {

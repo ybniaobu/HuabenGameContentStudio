@@ -32,9 +32,9 @@ public static class LocaleExtensions
         {
             Locale.ZhCn => "简体中文",
             Locale.ZhTw => "繁体中文",
-            Locale.EnUs => "English",
-            Locale.JaJp => "日本語",
-            Locale.KoKr => "한국어",
+            Locale.EnUs => "英语",
+            Locale.JaJp => "日语",
+            Locale.KoKr => "韩语",
             _ => throw new ArgumentOutOfRangeException(nameof(value))
         };
     }

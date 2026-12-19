@@ -70,7 +70,8 @@ public partial class NodeGraphViewModel : ViewModelBase
         new(LineFlowType.Next, LineFlowType.Next.ToDisplayName()),
         new(LineFlowType.Choice, LineFlowType.Choice.ToDisplayName()),
         new(LineFlowType.Random, LineFlowType.Random.ToDisplayName()),
-        new(LineFlowType.End, LineFlowType.End.ToDisplayName())
+        new(LineFlowType.End, LineFlowType.End.ToDisplayName()),
+        new(LineFlowType.Comment, LineFlowType.Comment.ToDisplayName())
     ];
 
     public IReadOnlyList<EnumOption<LinkStyle>> LineLinkStyleOptions { get; } =

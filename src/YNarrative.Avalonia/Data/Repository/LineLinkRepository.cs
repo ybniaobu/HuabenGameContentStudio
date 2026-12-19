@@ -36,6 +36,7 @@ public static class LineLinkRepository
                 seq,
                 label,
                 note,
+                color,
                 style
             FROM line_links
             ORDER BY from_line_id, seq;
@@ -59,7 +60,8 @@ public static class LineLinkRepository
                 Seq = reader.GetInt32(9),
                 Label = reader.GetString(10),
                 Note = reader.GetString(11),
-                Style = LinkStyleExtensions.Parse(reader.GetString(12))
+                Color = reader.GetString(12),
+                Style = LinkStyleExtensions.Parse(reader.GetString(13))
             });
         }
     }
@@ -90,6 +92,7 @@ public static class LineLinkRepository
                 seq,
                 label,
                 note,
+                color,
                 style
             )
             VALUES (
@@ -105,6 +108,7 @@ public static class LineLinkRepository
                 $seq,
                 $label,
                 $note,
+                $color,
                 $style
             )
             """;
@@ -143,6 +147,7 @@ public static class LineLinkRepository
                 seq = $seq,
                 label = $label,
                 note = $note,
+                color = $color,
                 style = $style
             WHERE uid = $uid;
             """;
@@ -188,6 +193,7 @@ public static class LineLinkRepository
         command.Parameters.AddWithValue("$seq", lineLinkInfo.Seq);
         command.Parameters.AddWithValue("$label", lineLinkInfo.Label);
         command.Parameters.AddWithValue("$note", lineLinkInfo.Note);
+        command.Parameters.AddWithValue("$color", lineLinkInfo.Color);
         command.Parameters.AddWithValue("$style", lineLinkInfo.Style.ToStorageValue());
     }
 }
