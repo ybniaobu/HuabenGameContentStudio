@@ -1,0 +1,187 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Huaben.Desktop.ViewModels"
+        xmlns:views="using:Huaben.Desktop.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="1000"
+        x:Class="Huaben.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="1600" Height="1000" 
+        MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Huaben Game Content Studio">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" MinHeight="200" />
+            <RowDefinition Height="220" MinHeight="120" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部菜单 + Tab -->
+        <Border Grid.Row="0"
+                Background="WhiteSmoke"
+                BorderBrush="#E2E2E4"
+                BorderThickness="0,0,0,1"
+                Padding="12,4">
+
+            <Grid ColumnDefinitions="Auto,*">
+
+                <Menu Grid.Column="0"
+                      Background="Transparent"
+                      VerticalAlignment="Center">
+                    <MenuItem Header="文件">
+                        <MenuItem Header="新建项目" 
+                                  Command="{Binding ProjectCommands.NewProjectCommand}" />
+                        <MenuItem Header="打开项目" 
+                                  Command="{Binding ProjectCommands.OpenProjectCommand}" />
+                        <Separator />
+                        <MenuItem Header="关闭项目" 
+                                  Command="{Binding ProjectCommands.CloseProjectCommand}" 
+                                  IsEnabled="{Binding IsProjectOpen}" />
+                    </MenuItem>
+                    <MenuItem Header="编辑" />
+                    <MenuItem Header="视图" />
+                    <MenuItem Header="工具" />
+                    <MenuItem Header="帮助" />
+                </Menu>
+
+                <ListBox Grid.Column="1"
+                         Margin="16,0,0,0"
+                         Padding="0"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ItemsSource="{Binding TabSelection.TabTitles}"
+                         SelectedIndex="{Binding TabSelection.SelectedTabIndex, Mode=TwoWay}"
+                         IsEnabled="{Binding IsProjectOpen}"
+                         HorizontalAlignment="Left">
+
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}"
+                                       Margin="16,7"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+
+                </ListBox>
+
+            </Grid>
+
+        </Border>
+        
+        <!-- tab 页面内容 -->
+        <Grid Grid.Row="1">
+            
+            <Border IsVisible="{Binding !IsProjectOpen}"
+                    Background="White">
+                <views:StartView DataContext="{Binding Start}" />
+            </Border>
+
+            <Border IsVisible="{Binding IsProjectOpen}"
+                    Background="White">
+                <Grid>
+
+                    <Border IsVisible="{Binding TabSelection.IsProjectTabSelected}">
+                        <views:ProjectView DataContext="{Binding Project}" />
+                    </Border>
+                    
+                    <Border IsVisible="{Binding TabSelection.IsDataTableTabSelected}">
+                        <views:DataTableView DataContext="{Binding DataTable}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding TabSelection.IsSceneGraphTabSelected}">
+                        <views:SceneGraphView DataContext="{Binding SceneGraph}" />
+                    </Border>
+
+                    <Border IsVisible="{Binding TabSelection.IsNodeGraphTabSelected}">
+                        <views:NodeGraphView DataContext="{Binding NodeGraph}" />
+                    </Border>
+                    
+                    <Border IsVisible="{Binding TabSelection.IsBakeTabSelected}">
+                        <views:BakeView DataContext="{Binding Bake}" />
+                    </Border>
+
+                    <StackPanel IsVisible="{Binding TabSelection.IsLocalizationTabSelected}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="8">
+                        <TextBlock Text="{Binding TabSelection.CurrentTabTitle}"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="页面内容稍后实现"
+                                   FontSize="13"
+                                   Foreground="#777777"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                </Grid>
+            </Border>
+
+        </Grid>
+        
+        <!-- 控制台 -->
+        
+        <GridSplitter Grid.Row="2"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndCurrent"
+                      Background="Transparent"
+                      Height="10"
+                      Margin="0,-5,0,0"
+                      VerticalAlignment="Top"
+                      HorizontalAlignment="Stretch"
+                      Cursor="SizeNorthSouth"
+                      ZIndex="1" />
+        
+        <Border Grid.Row="2"
+                Background="WhiteSmoke"
+                BorderBrush="#E2E2E4"
+                BorderThickness="0,1,0,0">
+            
+            <views:ConsoleView DataContext="{Binding Console}" />
+            
+        </Border>
+        
+        <!-- 状态栏 -->
+        <Border Grid.Row="3"
+                Height="28"
+                Background="WhiteSmoke"
+                BorderBrush="#E2E2E4"
+                BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,Auto" Margin="12,0">
+
+                <TextBlock Text="{Binding Project.StatusText}"
+                           VerticalAlignment="Center"
+                           Foreground="#555555" />
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="20"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusBar.MemoryText}"
+                               Foreground="#777777" />
+                    <TextBlock Text="{Binding StatusBar.VersionText}"
+                               Foreground="#777777" />
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+    </Grid>
+
+</Window>

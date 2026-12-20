@@ -1,0 +1,301 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Huaben.Desktop.Models"
+             xmlns:vm="using:Huaben.Desktop.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="800"
+             x:Class="Huaben.Desktop.Views.ProjectView"
+             x:DataType="vm:ProjectViewModel">
+    
+ <Grid Background="White">
+     <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                   VerticalScrollBarVisibility="Auto">
+            <Grid>
+
+                <!-- 三栏 + 分割线 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" MinWidth="180" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="2*" MinWidth="280" />
+                        <ColumnDefinition Width="1" />
+                        <ColumnDefinition Width="2*" MinWidth="280" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左栏：项目摘要 -->
+                    <Border Grid.Column="0"
+                            Padding="20">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Text="项目摘要"
+                                       FontSize="16"
+                                       FontWeight="SemiBold" />
+
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="22"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap" />
+
+                            <Grid ColumnDefinitions="80,*"
+                                  RowDefinitions="Auto,Auto,Auto,Auto"
+                                  RowSpacing="10">
+                                
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="0"
+                                           Text="作者"
+                                           Foreground="#777777" />
+                                <TextBlock Grid.Row="0"
+                                           Grid.Column="1"
+                                           Text="{Binding Author}" />
+
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="0"
+                                           Text="版本"
+                                           Foreground="#777777" />
+                                <TextBlock Grid.Row="1"
+                                           Grid.Column="1"
+                                           Text="{Binding Version}" />
+                                
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Text="创建时间"
+                                           Foreground="#777777" />
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="1"
+                                           Text="{Binding CreatedAt}" />
+                                
+                                <TextBlock Grid.Row="3"
+                                           Grid.Column="0"
+                                           Text="更新时间"
+                                           Foreground="#777777" />
+                                <TextBlock Grid.Row="3"
+                                           Grid.Column="1"
+                                           Text="{Binding UpdatedAt}" />
+
+                            </Grid>
+
+                            <TextBlock Text="规模摘要将在后续实现。"
+                                       Foreground="#888888" />
+
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Grid.Column="1"
+                            Background="#E5E5E5"
+                            IsHitTestVisible="False" />
+                    
+                    <GridSplitter Grid.Column="1"
+                                  Width="10"
+                                  HorizontalAlignment="Center"
+                                  ResizeDirection="Columns"
+                                  ResizeBehavior="PreviousAndNext"
+                                  Background="Transparent"
+                                  Cursor="SizeWestEast"
+                                  ZIndex="1" />
+
+                    <!-- 中栏：项目设置 -->
+                    <Border Grid.Column="2"
+                            Padding="20">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Text="项目设置"
+                                       FontSize="16"
+                                       FontWeight="SemiBold" />
+
+                            <Border Padding="20">
+
+                                <Grid ColumnDefinitions="120,*"
+                                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                      RowSpacing="12">
+
+                                    <TextBlock Grid.Row="0"
+                                               Grid.Column="0"
+                                               Text="项目名称"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="0"
+                                             Grid.Column="1"
+                                             Text="{Binding Name}"
+                                             HorizontalAlignment="Stretch" />
+
+                                    <TextBlock Grid.Row="1"
+                                               Grid.Column="0"
+                                               Text="作者"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="1"
+                                             Grid.Column="1"
+                                             Text="{Binding Author}"
+                                             HorizontalAlignment="Stretch" />
+
+                                    <TextBlock Grid.Row="2"
+                                               Grid.Column="0"
+                                               Text="版本"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="2"
+                                             Grid.Column="1"
+                                             Text="{Binding Version}"
+                                             HorizontalAlignment="Stretch" />
+
+                                    <TextBlock Grid.Row="3"
+                                               Grid.Column="0"
+                                               Text="工作语言"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="3"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding LocaleOptions}"
+                                              SelectedItem="{Binding DefaultLocale, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Locale">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    
+                                    <TextBlock Grid.Row="4"
+                                               Grid.Column="0"
+                                               Text="回退语言"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="4"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding LocaleOptions}"
+                                              SelectedItem="{Binding FallbackLocale, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Locale">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="5"
+                                               Grid.Column="0"
+                                               Text="输出格式"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="5"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding OutputFormatOptions}"
+                                              SelectedItem="{Binding OutputFormat, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:OutputFormat">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="6"
+                                               Grid.Column="0"
+                                               Text="运行时布局"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="6"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding RuntimeLayoutOptions}"
+                                              SelectedItem="{Binding RuntimeLayout, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:RuntimeLayout">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBlock Grid.Row="7"
+                                               Grid.Column="0"
+                                               Text="Binary 布局"
+                                               Foreground="#777777" />
+                                    <ComboBox Grid.Row="7"
+                                              Grid.Column="1"
+                                              ItemsSource="{Binding BinaryLayoutOptions}"
+                                              SelectedItem="{Binding BinaryLayout, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsBinaryEnabled}"
+                                              HorizontalAlignment="Stretch" >
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:BinaryLayout">
+                                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    
+                                    <TextBlock Grid.Row="8"
+                                               Grid.Column="0"
+                                               Text="项目简介"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="8"
+                                             Grid.Column="1"
+                                             Text="{Binding Description}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="100" 
+                                             HorizontalAlignment="Stretch" />
+                                    
+                                    <TextBlock Grid.Row="9"
+                                               Grid.Column="0"
+                                               Text="项目备注"
+                                               Foreground="#777777" />
+                                    <TextBox Grid.Row="9"
+                                             Grid.Column="1"
+                                             Text="{Binding Note}"
+                                             AcceptsReturn="True"
+                                             TextWrapping="Wrap"
+                                             MinHeight="100" 
+                                             HorizontalAlignment="Stretch" />
+                                    
+                                </Grid>
+                            </Border>
+
+                            <Button Content="保存设置"
+                                    Command="{Binding SaveProjectCommand}"
+                                    HorizontalAlignment="Left"
+                                    Padding="24,8" />
+
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Grid.Column="3"
+                            Background="#E5E5E5"
+                            IsHitTestVisible="False" />
+                    
+                    <GridSplitter Grid.Column="3"
+                                  Width="8"
+                                  HorizontalAlignment="Center"
+                                  ResizeDirection="Columns"
+                                  ResizeBehavior="PreviousAndNext"
+                                  Background="Transparent"
+                                  Cursor="SizeWestEast"
+                                  ZIndex="1" />
+
+                    <!-- 右栏：项目数据信息 -->
+                    <Border Grid.Column="4"
+                            Padding="20">
+
+                        <StackPanel Spacing="16">
+
+                            <TextBlock Text="项目数据信息"
+                                       FontSize="16"
+                                       FontWeight="SemiBold" />
+
+                            <Border Padding="16"
+                                    Background="White"
+                                    BorderBrush="#EEEEEE"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+
+                                <TextBlock Text="数据统计将在后续实现。"
+                                           Foreground="#888888" />
+
+                            </Border>
+
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+
+    
+</UserControl>
