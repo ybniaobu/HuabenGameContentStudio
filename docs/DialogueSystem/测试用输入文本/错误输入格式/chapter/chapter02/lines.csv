@@ -1,3 +1,0 @@
-uid,id,scene_uid,display_type,flow_type,character_uid,default_text,once,visible_if,enabled_if,note,color,pos_x,pos_y,status
-5201,ch02_l000001,,common,next,,第一句,FALSE,,,,,0,100,draft
-5202,ch02_l000002,,common,next,,第二句,FALSE,,,,,0,200,draft

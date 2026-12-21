@@ -1,6 +1,0 @@
-condition_id,expr,note
-c_aff_lin_ge30,affection_lin >= 30,
-c_aff_lin_ge30,affection_lin >= 40,重复条件 ID
-,affection_lin >= 0,空条件 ID
-c_empty_expr,,空表达式
-c_bad_expr,affection_lin >=,非法表达式

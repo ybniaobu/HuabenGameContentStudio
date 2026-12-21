@@ -1,9 +1,9 @@
 {
-	"name": "com.ystudio.gameplay.narrative-system",
-	"displayName":"YGame Narrative System",
+	"name": "com.ystudio.gameplay.huaben",
+	"displayName":"Huaben Game Content Studio",
 	"version": "0.0.1",
 	"unity": "6000.6",
-	"description": "Unity runtime for YGame Narrative System",
+	"description": "Unity runtime for Huaben Game Content Studio",
 	"dependencies": {
 		"com.unity.test-framework": "1.6.0"
 	},
@@ -11,9 +11,9 @@
 		"name": "NiaoBu",
 		"url": "https://github.com/ybniaobu"
 	},
-	"changelogUrl": "https://github.com/ybniaobu/YGameNarrativeSystem/blob/main/CHANGELOG.md",
-	"documentationUrl": "https://github.com/ybniaobu/YGameNarrativeSystem/blob/main/README.md",
-	"licensesUrl": "https://github.com/ybniaobu/YGameNarrativeSystem/blob/main/LICENSE",
+	"changelogUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/CHANGELOG.md",
+	"documentationUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/README.md",
+	"licensesUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/LICENSE",
 	"hideInEditor": false,
-	"keywords": ["dialogue", "narrative"]
+	"keywords": ["gameplay", "narrative", "dialogue"]
 }

@@ -1,7 +1,0 @@
-uid,id,seq,op,target,value,note
-70001,fx_open,1,audio,sfx_door,1,
-70001,fx_open,2,audio,sfx_door,1,重复 UID
-70003,fx_open,2,audio,sfx_door,1,"重复 (id,seq)"
-70004,,1,audio,sfx_door,1,空 id
-70005,fx_bad,0,audio,sfx_door,1,seq 小于 1
-70006,fx_bad,1,teleport,sfx_door,1,非法 op

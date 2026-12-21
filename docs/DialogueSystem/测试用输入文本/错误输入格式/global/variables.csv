@@ -1,5 +1,0 @@
-var_name,type,default,note
-affection_lin,int,0,
-affection_lin,float,1,重复变量名
-,string,0,空变量名
-flag_met_lin,string,FALSE,非法类型

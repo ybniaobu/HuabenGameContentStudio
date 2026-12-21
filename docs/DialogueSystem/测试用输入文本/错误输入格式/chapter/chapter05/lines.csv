@@ -1,3 +1,0 @@
-uid,id,scene_uid,display_type,flow_type,character_uid,default_text,once,visible_if,enabled_if,note,color,pos_x,pos_y,status
-5501,ch05_l000001,,common,next,,章节元信息错误,FALSE,,,,,0,100,draft
-5502,ch05_l000002,,common,end,,结束,FALSE,,,,,0,200,draft
