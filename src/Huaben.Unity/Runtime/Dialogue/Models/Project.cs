@@ -1,6 +1,6 @@
 namespace Huaben.Unity.Dialogue.Models
 {
-    public sealed class ProjectInfo
+    internal sealed class Project
     {
         public string Name { get; internal set; }
         public string Author { get; internal set; }

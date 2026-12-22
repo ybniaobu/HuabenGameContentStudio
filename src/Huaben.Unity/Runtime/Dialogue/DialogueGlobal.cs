@@ -1,33 +1,39 @@
-using System;
 using System.Collections.Generic;
 using Huaben.Unity.Dialogue.Models;
 
+#nullable enable
+
 namespace Huaben.Unity.Dialogue
 {
-    public sealed class DialogueGlobal
+    /// <summary>
+    /// 全局对话数据，包含项目信息以及所有角色和章节信息。
+    /// </summary>
+    internal sealed class DialogueGlobal
     {
-        public ProjectInfo Project { get; }
-        public IReadOnlyDictionary<long, CharacterInfo> CharactersByUid { get; }
-        public IReadOnlyDictionary<long, ChapterInfo> ChaptersByUid { get; }
+        private readonly Dictionary<string, Character> _charactersById;
+        private readonly Dictionary<string, Chapter> _chaptersById;
         
-        internal DialogueGlobal(
-            ProjectInfo project,
-            IReadOnlyDictionary<long, CharacterInfo> charactersByUid,
-            IReadOnlyDictionary<long, ChapterInfo> chaptersByUid)
+        public Project Project { get; }
+        public IReadOnlyDictionary<string, Character> CharactersById => _charactersById;
+        public IReadOnlyDictionary<string, Chapter> ChaptersById => _chaptersById;
+        
+        internal DialogueGlobal(Project project, 
+            Dictionary<string, Character> characters, Dictionary<string, Chapter> chapters)
         {
             Project = project;
-            CharactersByUid = charactersByUid;
-            ChaptersByUid = chaptersByUid;
+            
+            _charactersById = new Dictionary<string, Character>(characters);
+            _chaptersById = new Dictionary<string, Chapter>(chapters);
         }
         
-        public bool TryGetCharacter(long uid, out CharacterInfo character)
+        public Character GetCharacter(string id)
         {
-            return CharactersByUid.TryGetValue(uid, out character);
+            return _charactersById[id];
         }
         
-        public bool TryGetChapter(long uid, out ChapterInfo chapter)
+        public Chapter GetChapter(string id)
         {
-            return ChaptersByUid.TryGetValue(uid, out chapter);
+            return _chaptersById[id];
         }
     }
 }

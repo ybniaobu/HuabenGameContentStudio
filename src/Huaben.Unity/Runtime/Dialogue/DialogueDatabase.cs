@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Huaben.Unity.Dialogue.Models;
 
+#nullable enable
+
 namespace Huaben.Unity.Dialogue
 {
     public enum DialogueRunnerState
@@ -20,9 +22,7 @@ namespace Huaben.Unity.Dialogue
         internal DialogueOption(
             int index,
             int targetNodeIndex,
-            long targetLineUid,
             string targetLineId,
-            long edgeUid,
             string text,
             string visibleIf,
             string enabledIf,
@@ -30,9 +30,7 @@ namespace Huaben.Unity.Dialogue
         {
             Index = index;
             TargetNodeIndex = targetNodeIndex;
-            TargetLineUid = targetLineUid;
             TargetLineId = targetLineId;
-            EdgeUid = edgeUid;
             Text = text;
             VisibleIf = visibleIf;
             EnabledIf = enabledIf;
@@ -42,10 +40,8 @@ namespace Huaben.Unity.Dialogue
         /// <summary>在 <see cref="DialogueDatabase.Options"/> 中的下标，也是传给 Choose 的值。</summary>
         public int Index { get; }
 
-        public int TargetNodeIndex { get; }
-        public long TargetLineUid { get; }
-        public string TargetLineId { get; }
-        public long EdgeUid { get; }
+        internal int TargetNodeIndex { get; }
+        internal string TargetLineId { get; }
         public string Text { get; }
         public string VisibleIf { get; }
         public string EnabledIf { get; }
@@ -59,111 +55,72 @@ namespace Huaben.Unity.Dialogue
     /// </summary>
     public sealed class DialogueDatabase
     {
-        private readonly DialogueGlobal _global;
+        private DialogueGlobal _global;
         private DialogueGraph _graph;
-        private readonly Random _random;
-        private readonly List<DialogueOption> _options = new List<DialogueOption>();
-        private int _currentNodeIndex = -1;
+        internal DialogueGlobal Global => _global;
+        internal DialogueGraph Graph => _graph;
+        
+        private Random _random;
+        private readonly List<DialogueOption> _options;
+        /// <summary>当前等待选择时的选项列表；其他状态下为空。</summary>
+        public IReadOnlyList<DialogueOption> Options => _options;
+        private int _currentLineIndex = -1;
+        
+        /// <summary>当前节点下标，未开始或已结束时为 -1。</summary>
+        internal int CurrentLineIndex => _currentLineIndex;
+        
         private DialogueRunnerState _state = DialogueRunnerState.NotStarted;
 
-        public DialogueDatabase(
-            DialogueGlobal global,
-            DialogueGraph graph,
-            Locale locale,
-            Locale fallbackLocale,
-            Random random = null)
+        internal DialogueDatabase(DialogueGlobal global, DialogueGraph graph, 
+            Locale locale, Locale fallbackLocale, int maxOptionCount = 5)
         {
             _global = global;
             _graph = graph;
             Locale = locale;
             FallbackLocale = fallbackLocale;
-            _random = random ?? new Random();
+            
+            _options = new List<DialogueOption>(maxOptionCount);
+            
+            _random = new Random(); // TODO: 升级为 unity 7 后改为 Random.Shared
         }
-
-        public DialogueGlobal Global => _global;
-        public DialogueGraph Graph => _graph;
         public Locale Locale { get; }
         public Locale FallbackLocale { get; }
         public DialogueRunnerState State => _state;
+        public string ProjectName => _global.Project.Name;
+        public string CurrentChapterId => _graph.Chapter.Id;
+        public string CurrentChapterTitle => _graph.Chapter.Title;
 
-        /// <summary>当前节点下标；未开始或已结束时为 -1。</summary>
-        public int CurrentNodeIndex => _currentNodeIndex;
+        internal Line CurrentLine => _graph.GetLine(_currentLineIndex);
 
-        public LineInfo CurrentLine
+        public string CurrentText => CurrentLine.Text;
+
+        internal Character? CurrentSpeaker
         {
             get
             {
-                if (_graph == null || _currentNodeIndex < 0)
-                    return null;
-
-                return _graph.TryGetLine(_currentNodeIndex, out LineInfo line) ? line : null;
+                string speakerId = CurrentLine.CharacterId;
+                if (string.IsNullOrEmpty(speakerId)) return null;
+                return _global.GetCharacter(speakerId);
             }
         }
 
-        public string CurrentText
-        {
-            get
-            {
-                LineInfo line = CurrentLine;
-                return line == null ? string.Empty : line.Text;
-            }
-        }
+        public string CurrentSpeakerName => CurrentSpeaker?.Name ?? string.Empty;
+        public string CurrentSpeakerColor => CurrentSpeaker?.Color ?? string.Empty;
 
-        public CharacterInfo CurrentCharacter
-        {
-            get
-            {
-                LineInfo line = CurrentLine;
-                if (_global == null || line == null || !line.CharacterUid.HasValue)
-                    return null;
-
-                return _global.TryGetCharacter(line.CharacterUid.Value, out CharacterInfo character)
-                    ? character
-                    : null;
-            }
-        }
-
-        public string CurrentSpeakerName
-        {
-            get
-            {
-                CharacterInfo character = CurrentCharacter;
-                return character == null ? string.Empty : character.Name;
-            }
-        }
-
-        /// <summary>当前等待选择时的选项列表；其他状态下为空。</summary>
-        public IReadOnlyList<DialogueOption> Options => _options;
-
-        public bool HasCurrentLine => CurrentLine != null;
-
-        public bool TryStart(string lineId)
-        {
-            return TryStartLine(lineId);
-        }
+        public bool HasCurrentLine => _currentLineIndex >= 0 && _currentLineIndex < _graph.NodeCount;
+        public bool IsCurrentLineEnd => CurrentLine.FlowType == LineFlowType.End;
 
         /// <summary>按台词业务 ID 直接进入一个节点。</summary>
-        public bool TryStartLine(string lineId)
+        public void StartLine(string lineId)
         {
-            if (_graph == null || string.IsNullOrEmpty(lineId))
-                return false;
-            if (!_graph.TryIndexOf(lineId, out int nodeIndex))
-                return false;
-
-            return TryEnterNode(nodeIndex);
+            EnterNode(_graph.IndexOf(lineId));
         }
 
         /// <summary>按场景业务 ID 从其入口台词开始。</summary>
-        public bool TryStartScene(string sceneId)
+        public void StartScene(string sceneId)
         {
-            if (_graph == null || string.IsNullOrEmpty(sceneId))
-                return false;
-            if (!_graph.TryGetScene(sceneId, out SceneInfo scene))
-                return false;
-            if (!_graph.TryIndexOf(scene.EntryLineId, out int nodeIndex))
-                return false;
-
-            return TryEnterNode(nodeIndex);
+            Scene scene = _graph.GetScene(sceneId);
+            StartLine(scene.EntryLineId);
         }
 
         /// <summary>
@@ -172,35 +129,26 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public bool Advance()
         {
-            if (_state != DialogueRunnerState.ShowingLine ||
-                _graph == null ||
-                !_graph.TryGetLine(_currentNodeIndex, out LineInfo line))
-            {
-                return false;
-            }
-
-            switch (line.FlowType)
+            if (State != DialogueRunnerState.ShowingLine) return false;
+            
+            switch (CurrentLine.FlowType)
             {
                 case LineFlowType.Next:
                 {
-                    ReadOnlySpan<int> successors = _graph.Successors(_currentNodeIndex);
-                    if (successors.Length != 1)
-                        return false;
-
-                    return TryEnterNode(successors[0]);
+                    ReadOnlySpan<int> successors = _graph.Successors(_currentLineIndex);
+                    EnterNode(successors[0]);
+                    return true;
                 }
 
                 case LineFlowType.Random:
                 {
-                    ReadOnlySpan<int> successors = _graph.Successors(_currentNodeIndex);
-                    if (successors.Length == 0)
-                        return false;
-
-                    return TryEnterNode(successors[_random.Next(successors.Length)]);
+                    ReadOnlySpan<int> successors = _graph.Successors(_currentLineIndex);
+                    EnterNode(successors[_random.Next(successors.Length)]);
+                    return true;
                 }
 
                 case LineFlowType.End:
-                    _currentNodeIndex = -1;
+                    _currentLineIndex = -1;
                     _options.Clear();
                     _state = DialogueRunnerState.Completed;
                     return false;
@@ -216,53 +164,41 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public bool Choose(int optionIndex)
         {
-            if (_state != DialogueRunnerState.WaitingForChoice)
-                return false;
-            if (optionIndex < 0 || optionIndex >= _options.Count)
-                return false;
+            if (_state != DialogueRunnerState.WaitingForChoice) return false;
+            
+            if (optionIndex < 0 || optionIndex >= _options.Count) return false;
 
-            return TryEnterNode(_options[optionIndex].TargetNodeIndex);
+            EnterNode(_options[optionIndex].TargetNodeIndex);
+            return true;
         }
 
         /// <summary>
         /// 替换当前章节图并重置推进状态。新章节必须存在于当前 DialogueGlobal。
         /// </summary>
-        public bool RebuildChapter(DialogueGraph graph)
+        internal bool RebuildChapter(DialogueGraph graph)
         {
-            if (_global == null || graph == null || _global.ChaptersByUid == null)
-                return false;
-            if (graph.ChapterUid <= 0)
-                return false;
-            if (!_global.ChaptersByUid.TryGetValue(graph.ChapterUid, out ChapterInfo chapter) ||
-                chapter == null)
-            {
-                return false;
-            }
-            if (!string.Equals(chapter.Id, graph.ChapterId, StringComparison.Ordinal))
-                return false;
-
             _graph = graph;
             ResetState();
             return true;
         }
 
-        /// <summary>保留当前章节图，清空当前节点、选项并回到未开始状态。</summary>
+        /// <summary>清空当前节点、选项并回到未开始状态。</summary>
         public void ResetState()
         {
-            _currentNodeIndex = -1;
+            _currentLineIndex = -1;
             _options.Clear();
             _state = DialogueRunnerState.NotStarted;
         }
 
-        private bool TryEnterNode(int nodeIndex)
+        /// <summary>
+        /// 进入一个台词节点并根据其 FlowType 设置状态。若是 Choice，则构建选项列表。
+        /// </summary>
+        private void EnterNode(int lineIndex)
         {
-            if (_graph == null || !_graph.TryGetLine(nodeIndex, out LineInfo line))
-                return false;
-
-            _currentNodeIndex = nodeIndex;
+            _currentLineIndex = lineIndex;
             _options.Clear();
 
-            if (line.FlowType == LineFlowType.Choice)
+            if (CurrentLine.FlowType == LineFlowType.Choice)
             {
                 _state = DialogueRunnerState.WaitingForChoice;
                 BuildOptions();
@@ -271,26 +207,20 @@ namespace Huaben.Unity.Dialogue
             {
                 _state = DialogueRunnerState.ShowingLine;
             }
-
-            return true;
         }
 
         private void BuildOptions()
         {
-            ReadOnlySpan<int> successors = _graph.Successors(_currentNodeIndex);
+            ReadOnlySpan<int> successors = _graph.Successors(_currentLineIndex);
             for (int i = 0; i < successors.Length; i++)
             {
                 int targetNodeIndex = successors[i];
-                if (!_graph.TryGetLine(targetNodeIndex, out LineInfo target))
-                    continue;
-
-                _graph.TryGetEdgeUid(_currentNodeIndex, i, out long edgeUid);
+                Line target = _graph.GetLine(targetNodeIndex);
+                
                 _options.Add(new DialogueOption(
                     i,
                     targetNodeIndex,
-                    target.Uid,
                     target.Id,
-                    edgeUid,
                     target.Text,
                     target.VisibleIf,
                     target.EnabledIf,

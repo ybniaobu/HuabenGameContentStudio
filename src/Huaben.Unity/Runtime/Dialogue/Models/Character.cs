@@ -1,8 +1,9 @@
+
+
 namespace Huaben.Unity.Dialogue.Models
 {
-    public sealed class CharacterInfo
+    internal sealed class Character
     {
-        public long Uid { get; internal set; }
         public string Id { get; internal set; }
         public string Name { get; internal set; }
         public string Portrait { get; internal set; }

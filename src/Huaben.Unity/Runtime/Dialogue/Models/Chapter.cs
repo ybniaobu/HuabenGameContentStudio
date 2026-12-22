@@ -1,8 +1,7 @@
 namespace Huaben.Unity.Dialogue.Models
 {
-    public sealed class ChapterInfo
+    internal sealed class Chapter
     {
-        public long Uid { get; internal set; }
         public string Id { get; internal set; }
         public string Title { get; internal set; }
     }

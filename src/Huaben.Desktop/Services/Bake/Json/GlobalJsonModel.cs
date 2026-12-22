@@ -56,18 +56,12 @@ public sealed class ProjectJsonModel
 
 public sealed class ChaptersJsonModel
 {
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
-
     [JsonPropertyName("title")]
     public required Dictionary<string, string> Title { get; init; }
 }
 
 public sealed class CharactersJsonModel
 {
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
-
     [JsonPropertyName("name")]
     public required Dictionary<string, string> Name { get; init; }
 

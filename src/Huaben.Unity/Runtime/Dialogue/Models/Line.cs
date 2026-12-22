@@ -1,11 +1,10 @@
 namespace Huaben.Unity.Dialogue.Models
 {
-    public sealed class LineInfo
+    internal sealed class Line
     {
-        public long Uid { get; internal set; }
         public string Id { get; internal set; }
         
-        public long? CharacterUid { get; internal set; }
+        public string CharacterId { get; internal set; }
         
         public LineDisplayType DisplayType { get; internal set; }
         public LineFlowType FlowType { get; internal set; }

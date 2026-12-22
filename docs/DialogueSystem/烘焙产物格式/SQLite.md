@@ -2,6 +2,23 @@
 
 文件：`narrative.db`，**一个库装所有章**。章节内容通过 `chapter_uid` 过滤加载，不为每章建一套表。
 
+## 键约定
+
+SQLite 产物与 JSON 产物不同：**SQLite 继续使用 UID 作为存储层主键，业务 ID 作为唯一业务键**。
+
+| 用途 | 使用的键 |
+| :--- | :--- |
+| 主要实体表的主键 | `uid INTEGER PRIMARY KEY` |
+| 表间关系、外键、JOIN | 整数 UID 列，如 `chapter_uid`、`character_uid`、`entry_line`、`from_line`、`to_line` |
+| 业务查询、对外展示 | 业务 `id`，如 `chapters.id`、`lines.id`，通过 `WHERE id = ?` 定位 |
+
+- `uid` 是 64 位正整数，稳定不变，供外键约束和表间 JOIN 使用；`id` 可读、可编辑，并在对应表中保持唯一。
+- 运行时 loader 读取 SQLite 后，仍以业务 ID 建立对外的查找索引，图边使用节点下标；游戏业务层不需要直接使用 `uid`。
+- `line_links` 没有业务 ID，也不额外定义 `line_id`：每条边仍以 `uid` 作为主键，`seq` 表示同一起点的顺序。它和 JSON 中的有序出边数组表达的是同一组边。
+- `project` 是以固定 `id = 1` 标识的单例表；第二批规则表 `variables`、`conditions` 分别以 `var_name`、`condition_id` 作为主键，不使用 UID。
+
+也就是说：**外键和 JOIN 用 `uid`，对外按业务 `id` 查询。**
+
 ## 烘焙写入阶段
 
 ### 命名
@@ -28,6 +45,7 @@ CREATE TABLE project (
 );
 
 -- locale 列表不进入运行时库，project 只保存 default_locale（工作语言）和 fallback_locale（回退语言）。
+-- runtime_layout 只决定运行时加载后构建邻接表（adjacency）还是 CSR（csr），不改变本文件的表结构和键约定。
 
 -- 全局资源
 CREATE TABLE chapters (
@@ -250,6 +268,10 @@ PRAGMA user_version;
 **按章节加载内容：**
 
 ```sql
+-- 先用章节业务 ID 定位存储层的 uid
+SELECT uid FROM chapters WHERE id = 'ch01';
+
+-- 再用 uid 过滤章节内容
 SELECT * FROM scenes     WHERE chapter_uid = ?;
 SELECT * FROM lines      WHERE chapter_uid = ?;
 SELECT * FROM line_links WHERE chapter_uid = ?;

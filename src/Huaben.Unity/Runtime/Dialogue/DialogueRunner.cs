@@ -2,6 +2,8 @@ using System.IO;
 using Huaben.Unity.Dialogue.Models;
 using UnityEngine;
 
+#nullable enable
+
 namespace Huaben.Unity.Dialogue
 {
     /// <summary>
@@ -14,12 +16,10 @@ namespace Huaben.Unity.Dialogue
         [SerializeField] private Locale locale = Locale.ZhCn;
         [SerializeField] private string chapterId = "ch01";
         [SerializeField] private string startSceneId = "ch01_s0001";
-        [SerializeField] private bool startOnAwake = true;
 
         private string _resolvedDirectory;
 
-        public DialogueDatabase Database { get; private set; }
-        public string LastError { get; private set; }
+        public DialogueDatabase? Database { get; private set; }
 
         private void Awake()
         {
@@ -31,33 +31,17 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public bool InitializeDatabase()
         {
-            Database = null;
-            LastError = null;
             _resolvedDirectory = ResolveDirectory();
 
-            if (!DialogueJsonLoader.TryLoadGlobal(
-                    _resolvedDirectory, locale, out DialogueGlobal global, out string error))
-            {
-                return Fail(error);
-            }
+            DialogueJsonLoader.TryLoadGlobal(_resolvedDirectory, locale, out DialogueGlobal global);
 
             Locale fallbackLocale = global.Project.FallbackLocale;
-            if (!DialogueJsonLoader.TryLoadChapter(
-                    _resolvedDirectory, global, chapterId, locale, fallbackLocale,
-                    out DialogueGraph graph, out error))
-            {
-                return Fail(error);
-            }
+            DialogueJsonLoader.TryLoadChapter(_resolvedDirectory, global, chapterId, locale, fallbackLocale,
+                    out DialogueGraph graph);
+
 
             Database = new DialogueDatabase(global, graph, locale, fallbackLocale);
-
-            if (startOnAwake &&
-                !string.IsNullOrEmpty(startSceneId) &&
-                !Database.TryStartScene(startSceneId))
-            {
-                return Fail("无法启动场景：" + startSceneId);
-            }
-
+            Database.StartScene(startSceneId);
             return true;
         }
 
@@ -66,41 +50,31 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public bool TrySwitchChapter(string newChapterId)
         {
-            if (Database == null)
-                return Fail("DialogueDatabase 尚未初始化。");
-            if (string.IsNullOrEmpty(newChapterId))
-                return Fail("章节 ID 不能为空。");
+            if (Database == null) return false;
+            
+            DialogueJsonLoader.TryLoadChapter(
+                _resolvedDirectory, Database.Global, newChapterId,
+                Database.Locale, Database.FallbackLocale,
+                out DialogueGraph graph);
 
-            if (!DialogueJsonLoader.TryLoadChapter(
-                    _resolvedDirectory, Database.Global, newChapterId,
-                    Database.Locale, Database.FallbackLocale,
-                    out DialogueGraph graph, out string error))
-            {
-                return Fail(error);
-            }
-
-            if (!Database.RebuildChapter(graph))
-            {
-                return Fail("无法重建章节：" + newChapterId);
-            }
-
-            LastError = null;
+            Database.RebuildChapter(graph);
+            
             return true;
         }
 
-        public bool TryStartScene(string sceneId)
+        public void StartScene(string sceneId)
         {
-            return Database != null && Database.TryStartScene(sceneId);
+            Database?.StartScene(sceneId);
         }
 
         public bool Advance()
         {
-            return Database != null && Database.Advance();
+            return Database?.Advance() ?? false;
         }
 
         public bool Choose(int optionIndex)
         {
-            return Database != null && Database.Choose(optionIndex);
+            return Database?.Choose(optionIndex) ?? false;
         }
 
         private string ResolveDirectory()
@@ -111,13 +85,6 @@ namespace Huaben.Unity.Dialogue
                 return dialogueDirectory;
 
             return Path.Combine(Application.streamingAssetsPath, dialogueDirectory);
-        }
-
-        private bool Fail(string message)
-        {
-            LastError = message ?? "未知错误";
-            Debug.LogError(LastError, this);
-            return false;
         }
     }
 }

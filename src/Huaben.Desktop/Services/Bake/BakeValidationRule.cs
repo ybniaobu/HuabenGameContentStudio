@@ -1,4 +1,4 @@
-﻿namespace Huaben.Desktop.Services;
+namespace Huaben.Desktop.Services;
 
 public enum BakeValidationRule
 {
@@ -11,6 +11,10 @@ public enum BakeValidationRule
     /// 人物姓名不能为空。
     /// </summary>
     CharacterNameRequired,
+    /// <summary>
+    /// 角色未被任何台词引用时警告，提醒删除未使用的角色。
+    /// </summary>
+    CharacterUnused,
     
     /// <summary>
     /// 1. 场景的章节归属为空则警告

@@ -31,6 +31,11 @@ public static class BakeValidator
             ValidateCharacterNameRequired(issues, characterData);
         }
 
+        if (rules.Contains(BakeValidationRule.CharacterUnused))
+        {
+            ValidateCharacterUnused(issues, characterData, lineData);
+        }
+
         if (rules.Contains(BakeValidationRule.SceneChapterRequired))
         {
             ValidateSceneChapterRequired(issues, sceneData, chapterData);
@@ -117,6 +122,32 @@ public static class BakeValidator
                 string entityInfo = EntityInfo("character", character.Id, character.Uid);
                 issues.Add(BakeIssue.Error(entityInfo, "角色姓名为空。"));
             }
+        }
+    }
+
+    private static void ValidateCharacterUnused(List<BakeIssue> issues,
+        KeyedTableData<CharacterInfo> characterData, KeyedTableData<LineInfo> lineData)
+    {
+        HashSet<long> referencedCharacterUids = new();
+        for (int i = 0; i < lineData.Count; i++)
+        {
+            long? characterUid = lineData[i].CharacterUid;
+            if (characterUid is not null)
+            {
+                referencedCharacterUids.Add(characterUid.Value);
+            }
+        }
+
+        for (int i = 0; i < characterData.Count; i++)
+        {
+            CharacterInfo character = characterData[i];
+            if (referencedCharacterUids.Contains(character.Uid))
+            {
+                continue;
+            }
+
+            string entityInfo = EntityInfo("character", character.Id, character.Uid);
+            issues.Add(BakeIssue.Warning(entityInfo, "角色未被任何台词引用，建议删除该角色。"));
         }
     }
 
@@ -451,15 +482,31 @@ public static class BakeValidator
             targets.Add(toLineUid.Value);
         }
 
+        // 构建每个场景的台词集合，以免每次都遍历整个台词表构建当前场景的台词集合
+        Dictionary<long, List<LineInfo>> linesBySceneUid = new();
+        for (int i = 0; i < lineData.Count; i++)
+        {
+            LineInfo line = lineData[i];
+            if (line.SceneUid is null)
+            {
+                continue;
+            }
+
+            if (!linesBySceneUid.TryGetValue(line.SceneUid.Value, out List<LineInfo>? sceneLines))
+            {
+                sceneLines = new List<LineInfo>();
+                linesBySceneUid.Add(line.SceneUid.Value, sceneLines);
+            }
+
+            sceneLines.Add(line);
+        }
+        
         // 检查每个场景的多余台词
         for (int i = 0; i < sceneData.Count; i++)
         {
             SceneInfo scene = sceneData[i];
-            List<LineInfo> sceneLines = lineData.Items
-                .Where(line => line.SceneUid == scene.Uid)
-                .ToList();
-
-            if (sceneLines.Count == 0)
+            
+            if (!linesBySceneUid.TryGetValue(scene.Uid, out List<LineInfo>? sceneLines) || sceneLines.Count == 0)
             {
                 continue; // 如果场景没有台词，则无需检查可达性
             }

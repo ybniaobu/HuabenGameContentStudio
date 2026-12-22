@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -59,9 +58,8 @@ public static class JsonBakeWriter
         for (int i = 0; i < chapterData.Count; i++)
         {
             ChapterInfo chapter = chapterData[i];
-            chapters[JsonUid(chapter.Uid)] = new ChaptersJsonModel
+            chapters[chapter.Id] = new ChaptersJsonModel
             {
-                Id = chapter.Id,
                 Title = Localize(defaultLocale, chapter.Title)
             };
         }
@@ -71,9 +69,8 @@ public static class JsonBakeWriter
         for (int i = 0; i < characterData.Count; i++)
         {
             CharacterInfo character = characterData[i];
-            characters[JsonUid(character.Uid)] = new CharactersJsonModel
+            characters[character.Id] = new CharactersJsonModel
             {
-                Id = character.Id,
                 Name = Localize(defaultLocale, character.Name),
                 Portrait = NullIfWhiteSpace(character.Portrait),
                 Color = NullIfWhiteSpace(character.Color),
@@ -130,43 +127,36 @@ public static class JsonBakeWriter
         KeyedTableData<SceneInfo> sceneData = session.SceneData;
         KeyedTableData<LineInfo> lineData = session.LineData;
         UidTableData<LineLinkInfo> lineLinkData = session.LineLinkData;
-
-        // 构建场景字典
-        Dictionary<string, SceneJsonModel> scenes = new();
-        for (int i = 0; i < sceneData.Count; i++)
+        
+        // 构建 scene json model 字典
+        List<SceneInfo> scenes = sceneData.Items
+            .Where(scene => 
+                scene.ChapterUid == chapter.Uid && 
+                !string.IsNullOrWhiteSpace(scene.EntryLineId))
+            .ToList();
+        
+        Dictionary<string, SceneJsonModel> sceneModels = new();
+        foreach (SceneInfo scene in scenes)
         {
-            SceneInfo scene = sceneData[i];
-            if (scene.ChapterUid != chapter.Uid)  continue;
-            if (scene.EntryLineUid is null) continue;
-
-            scenes[JsonUid(scene.Uid)] = new SceneJsonModel
+            sceneModels[scene.Id] = new SceneJsonModel
             {
-                Id = scene.Id,
-                EntryLine = JsonUid(scene.EntryLineUid.Value)
+                EntryLine = scene.EntryLineId
             };
         }
-        
-        // 构建台词字典
+
+        // 构建 line json model 字典
         List<LineInfo> lines = lineData.Items
-            .Where(line =>
-                line.ChapterUid == chapter.Uid &&
-                line.DisplayType != LineDisplayType.Comment &&
-                line.FlowType != LineFlowType.Comment)
+            .Where(line => line.ChapterUid == chapter.Uid &&
+                           line.DisplayType != LineDisplayType.Comment &&
+                           line.FlowType != LineFlowType.Comment)
             .ToList();
 
-        HashSet<long> bakedLineUids = lines
-            .Select(line => line.Uid)
-            .ToHashSet();
-        
         Dictionary<string, LineJsonModel> lineModels = new();
         foreach (LineInfo line in lines)
         {
-            lineModels[JsonUid(line.Uid)] = new LineJsonModel
+            lineModels[line.Id] = new LineJsonModel
             {
-                Id = line.Id,
-                CharacterUid = line.CharacterUid is long characterUid
-                    ? JsonUid(characterUid)
-                    : null,
+                CharacterId = NullIfWhiteSpace(line.CharacterId),
                 DisplayType = line.DisplayType.ToStorageValue(),
                 FlowType = line.FlowType.ToStorageValue(),
                 Once = line.Once,
@@ -175,45 +165,43 @@ public static class JsonBakeWriter
                 Texts = Localize(defaultLocale, line.DefaultText)
             };
         }
-
-        // 构建台词连线字典
-        List<LineLinkInfo> links = lineLinkData.Items
-            .Where(link =>
-                link.ChapterUid == chapter.Uid &&
-                link.FromLineUid != null &&
-                bakedLineUids.Contains(link.FromLineUid.Value) &&
-                link.ToLineUid != null &&
-                bakedLineUids.Contains(link.ToLineUid.Value))
-            .OrderBy(link => link.FromLineUid)
+        
+        // 构建 line link json model 字典
+        HashSet<string> bakedLineIds = lines.Select(line => line.Id).ToHashSet();
+        List<LineLinkInfo> lineLinks = lineLinkData.Items
+            .Where(lineLink =>
+                lineLink.ChapterUid == chapter.Uid &&
+                !string.IsNullOrWhiteSpace(lineLink.FromLineId) &&
+                bakedLineIds.Contains(lineLink.FromLineId) &&
+                !string.IsNullOrWhiteSpace(lineLink.ToLineId) &&
+                bakedLineIds.Contains(lineLink.ToLineId))
+            .OrderBy(link => link.FromLineId, StringComparer.Ordinal)
             .ThenBy(link => link.Seq)
             .ToList();
         
-        Dictionary<string, List<LineLinkJsonModel>> lineLinks = new();
-        foreach (LineLinkInfo link in links)
+        Dictionary<string, List<LineLinkJsonModel>> lineLinkModels = new();
+        foreach (LineLinkInfo link in lineLinks)
         {
-            long fromLineUid = link.FromLineUid!.Value;
-            string fromKey = JsonUid(fromLineUid);
+            string fromKey = link.FromLineId;
 
-            if (!lineLinks.TryGetValue(fromKey, out List<LineLinkJsonModel>? outgoing))
+            if (!lineLinkModels.TryGetValue(fromKey, out List<LineLinkJsonModel>? outgoing))
             {
                 outgoing = new List<LineLinkJsonModel>();
-                lineLinks[fromKey] = outgoing;
+                lineLinkModels[fromKey] = outgoing;
             }
 
             outgoing.Add(new LineLinkJsonModel
             {
-                Uid = JsonUid(link.Uid),
-                ToLine = JsonUid(link.ToLineUid!.Value)
+                ToLine = link.ToLineId
             });
         }
 
         return new ChapterJsonModel
         {
-            ChapterUid = JsonUid(chapter.Uid),
             ChapterId = chapter.Id,
-            Scenes = scenes,
+            Scenes = sceneModels,
             Lines = lineModels,
-            LineLinks = lineLinks
+            LineLinks = lineLinkModels
         };
     }
 
@@ -228,11 +216,6 @@ public static class JsonBakeWriter
     private static string? NullIfWhiteSpace(string value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : value;
-    }
-
-    private static string JsonUid(long uid)
-    {
-        return uid.ToString(CultureInfo.InvariantCulture);
     }
 
     private static void WriteJson<T>(string path, T model)

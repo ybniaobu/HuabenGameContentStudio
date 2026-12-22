@@ -57,6 +57,7 @@ public partial class BakeViewModel : ViewModelBase
     [
         new (BakeValidationRule.ChapterTitleRequired, "章节标题缺失"),
         new (BakeValidationRule.CharacterNameRequired, "角色姓名缺失"),
+        new (BakeValidationRule.CharacterUnused, "未使用角色检查"),
         new (BakeValidationRule.SceneChapterRequired, "场景章节引用缺失或错误"),
         new (BakeValidationRule.SceneEntryLineRequired, "场景入口台词缺失或错误"),
         new (BakeValidationRule.SceneEntryLineReferenceMatch, "入口台词归属匹配"),
@@ -119,7 +120,7 @@ public partial class BakeViewModel : ViewModelBase
             SaveBakeSettings(); // TODO：加入保存功能后，移出
             
             JsonBakeWriter.Write(_projectSessionService, directory);
-            _consoleService.Error($"正在烘焙：存在 {errorCount} 个错误，{warningCount} 个警告。");
+            _consoleService.Info($"正在烘焙：存在 {errorCount} 个错误，{warningCount} 个警告。");
             _consoleService.Info($"烘焙完成：{directory}");
         }
         catch (Exception e)

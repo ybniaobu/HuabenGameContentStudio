@@ -1,6 +1,6 @@
-﻿namespace Huaben.Unity.Dialogue.Models
+namespace Huaben.Unity.Dialogue.Models
 {
-    public enum LineDisplayType
+    internal enum LineDisplayType
     {
         /// <summary>
         /// 普通

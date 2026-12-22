@@ -1,4 +1,4 @@
-﻿namespace Huaben.Unity.Dialogue.Models
+namespace Huaben.Unity.Dialogue.Models
 {
     public enum CharacterType
     {

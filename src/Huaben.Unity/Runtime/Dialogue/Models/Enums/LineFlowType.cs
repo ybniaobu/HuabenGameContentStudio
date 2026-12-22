@@ -1,6 +1,6 @@
-﻿namespace Huaben.Unity.Dialogue.Models
+namespace Huaben.Unity.Dialogue.Models
 {
-    public enum LineFlowType
+    internal enum LineFlowType
     {
         /// <summary>
         /// 下一句

@@ -2,91 +2,70 @@ using System;
 using System.Collections.Generic;
 using Huaben.Unity.Dialogue.Models;
 
+#nullable enable
+
 namespace Huaben.Unity.Dialogue
 {
     /// <summary>
-    /// 某一章加载后的完整运行时数据，包含邻接表索引。
-    /// 加载完成后不可变，只由运行时读取。
+    /// 某一章加载后的完整运行时数据。
+    /// 邻接关系通过 <see cref="ILineAdjacency"/> 查询，当前由 CSR 实现。
     /// </summary>
-    public sealed class DialogueGraph
+    internal sealed class DialogueGraph
     {
-        private readonly LineInfo[] _lines;
-        private readonly SceneInfo[] _scenes;
-        private readonly int[] _rowPtr;
-        private readonly int[] _colIdx;
-        private readonly long[] _edgeUids;
+        public Chapter Chapter { get; }
+        
+        private readonly Scene[] _scenes;
+        public IReadOnlyList<Scene> Scenes => _scenes;
+        private readonly Dictionary<string, Scene> _sceneById;
+        
+        private readonly Line[] _lines;
+        public IReadOnlyList<Line> Lines => _lines;
         private readonly Dictionary<string, int> _lineIndexById;
-        private readonly Dictionary<string, SceneInfo> _sceneById;
-
-        public long ChapterUid { get; }
-        public string ChapterId { get; }
-        public string Title { get; }
-
-        public IReadOnlyList<LineInfo> Lines => _lines;
-        public IReadOnlyList<SceneInfo> Scenes => _scenes;
-        public IReadOnlyList<int> RowPtr => _rowPtr;
-        public IReadOnlyList<int> ColIdx => _colIdx;
-        public IReadOnlyList<long> EdgeUids => _edgeUids;
+        
+        private readonly ILineAdjacency _lineAdjacency;
+        
+        
 
         public int NodeCount => _lines.Length;
-        public int EdgeCount => _colIdx.Length;
+        public int EdgeCount => _lineAdjacency.EdgeCount;
 
-        internal DialogueGraph(
-            ChapterInfo chapter,
-            LineInfo[] lines,
-            SceneInfo[] scenes,
-            int[] rowPtr,
-            int[] colIdx,
-            long[] edgeUids)
+        internal DialogueGraph(Chapter chapter, Line[] lines, Scene[] scenes, ILineAdjacency lineAdjacency)
         {
-            ChapterUid = chapter == null ? 0L : chapter.Uid;
-            ChapterId = chapter == null ? string.Empty : chapter.Id;
-            Title = chapter == null ? string.Empty : chapter.Title;
-
-            _lines = lines ?? Array.Empty<LineInfo>();
-            _scenes = scenes ?? Array.Empty<SceneInfo>();
-            _rowPtr = rowPtr ?? new[] { 0 };
-            _colIdx = colIdx ?? Array.Empty<int>();
-            _edgeUids = edgeUids ?? Array.Empty<long>();
+            Chapter = chapter;
+            _lines = lines;
+            _scenes = scenes;
+            _lineAdjacency = lineAdjacency;
 
             _lineIndexById = new Dictionary<string, int>(_lines.Length, StringComparer.Ordinal);
             for (int i = 0; i < _lines.Length; i++)
             {
-                LineInfo line = _lines[i];
-                if (line != null && !string.IsNullOrEmpty(line.Id) && !_lineIndexById.ContainsKey(line.Id))
+                Line line = _lines[i];
+                if (!string.IsNullOrEmpty(line.Id) && !_lineIndexById.ContainsKey(line.Id))
                     _lineIndexById.Add(line.Id, i);
             }
 
-            _sceneById = new Dictionary<string, SceneInfo>(_scenes.Length, StringComparer.Ordinal);
+            _sceneById = new Dictionary<string, Scene>(_scenes.Length, StringComparer.Ordinal);
             for (int i = 0; i < _scenes.Length; i++)
             {
-                SceneInfo scene = _scenes[i];
-                if (scene != null && !string.IsNullOrEmpty(scene.Id) && !_sceneById.ContainsKey(scene.Id))
+                Scene scene = _scenes[i];
+                if (!string.IsNullOrEmpty(scene.Id) && !_sceneById.ContainsKey(scene.Id))
                     _sceneById.Add(scene.Id, scene);
             }
         }
 
-        public bool TryIndexOf(string lineId, out int index)
+        public int IndexOf(string lineId)
         {
-            if (string.IsNullOrEmpty(lineId))
-            {
-                index = -1;
-                return false;
-            }
-
-            return _lineIndexById.TryGetValue(lineId, out index);
+            return _lineIndexById[lineId]; // throw if not found
         }
-
-        public bool TryGetLine(int nodeIndex, out LineInfo line)
+        
+        public Line GetLine(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _lines.Length)
-            {
-                line = null;
-                return false;
-            }
-
-            line = _lines[nodeIndex];
-            return line != null;
+            return _lines[nodeIndex];
+        }
+        
+        public Scene GetScene(string sceneId)
+        {
+            return _sceneById[sceneId];
         }
 
         /// <summary>
@@ -95,50 +74,13 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public ReadOnlySpan<int> Successors(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _lines.Length || _rowPtr.Length != _lines.Length + 1)
-                return ReadOnlySpan<int>.Empty;
-
-            int start = _rowPtr[nodeIndex];
-            int length = _rowPtr[nodeIndex + 1] - start;
-            return new ReadOnlySpan<int>(_colIdx, start, length);
+            return _lineAdjacency.Successors(nodeIndex);
         }
 
         /// <summary>节点下标无效时返回 0。</summary>
         public int OutDegree(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _lines.Length || _rowPtr.Length != _lines.Length + 1)
-                return 0;
-
-            return _rowPtr[nodeIndex + 1] - _rowPtr[nodeIndex];
-        }
-
-        public bool TryGetEdgeUid(int nodeIndex, int localEdgeIndex, out long edgeUid)
-        {
-            edgeUid = 0;
-            if (nodeIndex < 0 || nodeIndex >= _lines.Length || _rowPtr.Length != _lines.Length + 1)
-                return false;
-
-            int start = _rowPtr[nodeIndex];
-            int degree = _rowPtr[nodeIndex + 1] - start;
-            if (localEdgeIndex < 0 || localEdgeIndex >= degree ||
-                start + localEdgeIndex < 0 || start + localEdgeIndex >= _edgeUids.Length)
-            {
-                return false;
-            }
-
-            edgeUid = _edgeUids[start + localEdgeIndex];
-            return true;
-        }
-
-        public bool TryGetScene(string sceneId, out SceneInfo scene)
-        {
-            if (string.IsNullOrEmpty(sceneId))
-            {
-                scene = null;
-                return false;
-            }
-
-            return _sceneById.TryGetValue(sceneId, out scene);
+            return _lineAdjacency.OutDegree(nodeIndex);
         }
     }
 }

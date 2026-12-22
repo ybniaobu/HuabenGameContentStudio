@@ -8,9 +8,6 @@ namespace Huaben.Desktop.Services;
 /// </summary>
 public sealed class ChapterJsonModel
 {
-    [JsonPropertyName("chapter_uid")]
-    public required string ChapterUid { get; init; }
-
     [JsonPropertyName("chapter_id")]
     public required string ChapterId { get; init; }
 
@@ -26,20 +23,14 @@ public sealed class ChapterJsonModel
 
 public sealed class SceneJsonModel
 {
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
-
     [JsonPropertyName("entry_line")]
     public required string EntryLine { get; init; }
 }
 
 public sealed class LineJsonModel
 {
-    [JsonPropertyName("id")]
-    public required string Id { get; init; }
-    
-    [JsonPropertyName("character_uid")]
-    public string? CharacterUid { get; init; }
+    [JsonPropertyName("character_id")]
+    public string? CharacterId { get; init; }
 
     [JsonPropertyName("display_type")]
     public required string DisplayType { get; init; }
@@ -62,9 +53,6 @@ public sealed class LineJsonModel
 
 public sealed class LineLinkJsonModel
 {
-    [JsonPropertyName("uid")]
-    public required string Uid { get; init; }
-
     [JsonPropertyName("to_line")]
     public required string ToLine { get; init; }
 }
