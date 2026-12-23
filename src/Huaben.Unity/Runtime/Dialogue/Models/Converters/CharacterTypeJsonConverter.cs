@@ -1,0 +1,19 @@
+﻿using System;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Huaben.Unity.Dialogue.Models
+{
+    internal sealed class CharacterTypeJsonConverter : JsonConverter<CharacterType>
+    {
+        public override CharacterType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return CharacterTypeExtensions.Parse(reader.ValueSpan);
+        }
+        
+        public override void Write(Utf8JsonWriter writer, CharacterType value, JsonSerializerOptions options)
+        {
+            writer.WriteStringValue(value.ToStorageValue());
+        }
+    }
+}

@@ -1,18 +1,31 @@
+using System.Text.Json.Serialization;
+
 namespace Huaben.Unity.Dialogue.Models
 {
     internal sealed class Line
     {
-        public string Id { get; internal set; }
+        [JsonIgnore]
+        public string Id { get; set; } = string.Empty;
         
-        public string CharacterId { get; internal set; }
+        [JsonPropertyName("character_id")]
+        public string CharacterId { get; set; } = string.Empty;
         
-        public LineDisplayType DisplayType { get; internal set; }
-        public LineFlowType FlowType { get; internal set; }
-        public bool Once { get; internal set; }
+        [JsonPropertyName("display_type")] 
+        public LineDisplayType DisplayType { get; set; } = LineDisplayType.Common;
         
-        public string VisibleIf { get; internal set; }
-        public string EnabledIf { get; internal set; }
+        [JsonPropertyName("flow_type")]
+        public LineFlowType FlowType { get; set; } = LineFlowType.Next;
         
-        public string Text { get; internal set; }
+        [JsonPropertyName("once")]
+        public bool Once { get; set; }
+        
+        [JsonPropertyName("visible_if")]
+        public string VisibleIf { get; set; } = string.Empty;
+        
+        [JsonPropertyName("enabled_if")]
+        public string EnabledIf { get; set; } = string.Empty;
+        
+        [JsonPropertyName("texts")]
+        public LocalizedText Text { get; set; } = LocalizedText.Empty;
     }
 }

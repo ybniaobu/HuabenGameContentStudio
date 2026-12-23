@@ -1,8 +1,13 @@
+using System.Text.Json.Serialization;
+
 namespace Huaben.Unity.Dialogue.Models
 {
     internal sealed class Chapter
     {
-        public string Id { get; internal set; }
-        public string Title { get; internal set; }
+        [JsonIgnore]
+        public string Id { get; set; } = string.Empty;
+        
+        [JsonPropertyName("title")]
+        public LocalizedText Title { get; set; } = LocalizedText.Empty;
     }
 }

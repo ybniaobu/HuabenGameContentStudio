@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+#nullable enable
+
 namespace Huaben.Unity.Dialogue
 {
     /// <summary>
@@ -12,49 +14,14 @@ namespace Huaben.Unity.Dialogue
         private readonly int[] _successorOffsets; // CSR RowPtr
         private readonly int[] _successorIndices; // CSR ColIdx
 
-        internal CsrLineAdjacency(int nodeCount, int[] successorOffsets, int[] successorIndices)
+        internal CsrLineAdjacency(int nodeCount, List<int> successorOffsets, List<int> successorIndices)
         {
             _nodeCount = nodeCount < 0 ? 0 : nodeCount;
-            _successorOffsets = successorOffsets ?? Array.Empty<int>();
-            _successorIndices = successorIndices ?? Array.Empty<int>();
+            _successorOffsets = successorOffsets.ToArray(); // TODO: Unity 7 后，去掉 ToArray()，把 _successorOffsets 改为 List<int>
+            _successorIndices = successorIndices.ToArray(); // TODO: Unity 7 后，去掉 ToArray()，把 _successorIndices 改为 List<int>
         }
 
         public int EdgeCount => _successorIndices.Length;
-
-        /// <summary>
-        /// 将每个节点的出边列表（值为目标节点下标）压缩为 CSR。
-        /// </summary>
-        internal static CsrLineAdjacency Build(IReadOnlyList<List<int>> outgoing)
-        {
-            int nodeCount = outgoing?.Count ?? 0;
-            int[] successorOffsets = new int[nodeCount + 1];
-
-            for (int i = 0; i < nodeCount; i++)
-            {
-                successorOffsets[i + 1] = successorOffsets[i] + (outgoing![i]?.Count ?? 0);
-            }
-
-            int edgeCount = successorOffsets[nodeCount];
-            int[] successorIndices = new int[edgeCount];
-            int cursor = 0;
-
-            for (int i = 0; i < nodeCount; i++)
-            {
-                List<int> edges = outgoing![i];
-                if (edges == null)
-                {
-                    continue;
-                }
-
-                for (int j = 0; j < edges.Count; j++)
-                {
-                    successorIndices[cursor] = edges[j];
-                    cursor++;
-                }
-            }
-
-            return new CsrLineAdjacency(nodeCount, successorOffsets, successorIndices);
-        }
 
         public ReadOnlySpan<int> Successors(int nodeIndex)
         {

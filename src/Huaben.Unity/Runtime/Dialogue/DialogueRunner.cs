@@ -1,6 +1,6 @@
 using System.IO;
-using Huaben.Unity.Dialogue.Models;
 using UnityEngine;
+using Huaben.Unity.Dialogue.Models;
 
 #nullable enable
 
@@ -14,6 +14,7 @@ namespace Huaben.Unity.Dialogue
     {
         [SerializeField] private string dialogueDirectory = "Dialogue";
         [SerializeField] private Locale locale = Locale.ZhCn;
+        [SerializeField] private Locale fallbackLocale = Locale.EnUs;
         [SerializeField] private string chapterId = "ch01";
         [SerializeField] private string startSceneId = "ch01_s0001";
 
@@ -33,9 +34,8 @@ namespace Huaben.Unity.Dialogue
         {
             _resolvedDirectory = ResolveDirectory();
 
-            DialogueJsonLoader.TryLoadGlobal(_resolvedDirectory, locale, out DialogueGlobal global);
-
-            Locale fallbackLocale = global.Project.FallbackLocale;
+            DialogueGlobal global = DialogueJsonLoader.LoadGlobal(_resolvedDirectory, locale, fallbackLocale);
+            
             DialogueJsonLoader.TryLoadChapter(_resolvedDirectory, global, chapterId, locale, fallbackLocale,
                     out DialogueGraph graph);
 

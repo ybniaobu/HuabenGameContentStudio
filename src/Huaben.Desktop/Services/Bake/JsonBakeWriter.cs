@@ -54,22 +54,28 @@ public static class JsonBakeWriter
         string defaultLocale = project.DefaultLocale.ToStorageValue();
         
         // 构建章节字典
-        Dictionary<string, ChaptersJsonModel> chapters = new();
-        for (int i = 0; i < chapterData.Count; i++)
+        List<ChapterInfo> chapters = chapterData.Items
+            .OrderBy(chapter => chapter.Id, StringComparer.Ordinal)
+            .ToList();
+        
+        Dictionary<string, ChaptersJsonModel> chapterModels = new();
+        foreach (ChapterInfo chapter in chapters)
         {
-            ChapterInfo chapter = chapterData[i];
-            chapters[chapter.Id] = new ChaptersJsonModel
+            chapterModels[chapter.Id] = new ChaptersJsonModel
             {
                 Title = Localize(defaultLocale, chapter.Title)
             };
         }
 
         // 构建角色字典
-        Dictionary<string, CharactersJsonModel> characters = new();
-        for (int i = 0; i < characterData.Count; i++)
+        List<CharacterInfo> characters = characterData.Items
+            .OrderBy(character => character.Id, StringComparer.Ordinal)
+            .ToList();
+        
+        Dictionary<string, CharactersJsonModel> characterModels = new();
+        foreach (CharacterInfo character in characters)
         {
-            CharacterInfo character = characterData[i];
-            characters[character.Id] = new CharactersJsonModel
+            characterModels[character.Id] = new CharactersJsonModel
             {
                 Name = Localize(defaultLocale, character.Name),
                 Portrait = NullIfWhiteSpace(character.Portrait),
@@ -91,8 +97,8 @@ public static class JsonBakeWriter
                 RuntimeLayout = project.RuntimeLayout.ToStorageValue(),
                 BinaryLayout = project.BinaryLayout.ToStorageValue()
             },
-            Chapters = chapters,
-            Characters = characters,
+            Chapters = chapterModels,
+            Characters = characterModels,
             Variables = new Dictionary<string, object>(),
             Conditions = new Dictionary<string, object>(),
             Effects = new Dictionary<string, object>()
@@ -133,6 +139,7 @@ public static class JsonBakeWriter
             .Where(scene => 
                 scene.ChapterUid == chapter.Uid && 
                 !string.IsNullOrWhiteSpace(scene.EntryLineId))
+            .OrderBy(scene => scene.Id, StringComparer.Ordinal)
             .ToList();
         
         Dictionary<string, SceneJsonModel> sceneModels = new();
@@ -149,6 +156,7 @@ public static class JsonBakeWriter
             .Where(line => line.ChapterUid == chapter.Uid &&
                            line.DisplayType != LineDisplayType.Comment &&
                            line.FlowType != LineFlowType.Comment)
+            .OrderBy(line => line.Id, StringComparer.Ordinal)
             .ToList();
 
         Dictionary<string, LineJsonModel> lineModels = new();

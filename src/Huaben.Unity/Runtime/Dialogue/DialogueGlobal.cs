@@ -1,7 +1,6 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Huaben.Unity.Dialogue.Models;
-
-#nullable enable
 
 namespace Huaben.Unity.Dialogue
 {
@@ -10,30 +9,16 @@ namespace Huaben.Unity.Dialogue
     /// </summary>
     internal sealed class DialogueGlobal
     {
-        private readonly Dictionary<string, Character> _charactersById;
-        private readonly Dictionary<string, Chapter> _chaptersById;
+        [JsonPropertyName("project")]
+        public Project Project { get; set; }
         
-        public Project Project { get; }
-        public IReadOnlyDictionary<string, Character> CharactersById => _charactersById;
-        public IReadOnlyDictionary<string, Chapter> ChaptersById => _chaptersById;
+        [JsonPropertyName("chapters")]
+        public Dictionary<string, Chapter> Chapters { get; set; }
         
-        internal DialogueGlobal(Project project, 
-            Dictionary<string, Character> characters, Dictionary<string, Chapter> chapters)
-        {
-            Project = project;
-            
-            _charactersById = new Dictionary<string, Character>(characters);
-            _chaptersById = new Dictionary<string, Chapter>(chapters);
-        }
+        [JsonPropertyName("characters")]
+        public Dictionary<string, Character> Characters { get; set; }
         
-        public Character GetCharacter(string id)
-        {
-            return _charactersById[id];
-        }
-        
-        public Chapter GetChapter(string id)
-        {
-            return _chaptersById[id];
-        }
+        public Character GetCharacter(string id) => Characters[id];
+        public Chapter GetChapter(string id) => Chapters[id];
     }
 }

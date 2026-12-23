@@ -88,11 +88,11 @@ namespace Huaben.Unity.Dialogue
         public DialogueRunnerState State => _state;
         public string ProjectName => _global.Project.Name;
         public string CurrentChapterId => _graph.Chapter.Id;
-        public string CurrentChapterTitle => _graph.Chapter.Title;
+        public string CurrentChapterTitle => _graph.Chapter.Title.Value;
 
         internal Line CurrentLine => _graph.GetLine(_currentLineIndex);
 
-        public string CurrentText => CurrentLine.Text;
+        public string CurrentText => CurrentLine.Text.Value;
 
         internal Character? CurrentSpeaker
         {
@@ -104,7 +104,7 @@ namespace Huaben.Unity.Dialogue
             }
         }
 
-        public string CurrentSpeakerName => CurrentSpeaker?.Name ?? string.Empty;
+        public string CurrentSpeakerName => CurrentSpeaker?.Name.Value ?? string.Empty;
         public string CurrentSpeakerColor => CurrentSpeaker?.Color ?? string.Empty;
 
         public bool HasCurrentLine => _currentLineIndex >= 0 && _currentLineIndex < _graph.NodeCount;
@@ -221,7 +221,7 @@ namespace Huaben.Unity.Dialogue
                     i,
                     targetNodeIndex,
                     target.Id,
-                    target.Text,
+                    target.Text.Value,
                     target.VisibleIf,
                     target.EnabledIf,
                     target.Once));
