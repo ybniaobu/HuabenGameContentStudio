@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 #nullable enable
 
-namespace Huaben.Unity.Dialogue.Models
+namespace Huaben.Unity.Dialogue.Json
 {
     internal sealed class LocalizedTextJsonConverter : JsonConverter<LocalizedText>
     {
@@ -25,26 +25,22 @@ namespace Huaben.Unity.Dialogue.Models
             string? defaultText = null;
             string? fallbackText = null;
 
-            while (reader.Read())
+            while (reader.Read()) // PropertyName
             {
-                if (reader.TokenType == JsonTokenType.EndObject)
-                    break;
+                if (reader.TokenType == JsonTokenType.EndObject) break;
 
-                if (reader.TokenType != JsonTokenType.PropertyName)
-                    throw new JsonException("texts 的属性名必须是 locale。");
-
-                bool isDefault = reader.ValueTextEquals(_locale.AsSpan());
-                bool isFallback = reader.ValueTextEquals(_fallbackLocale.AsSpan());
+                bool isDefault = reader.ValueTextEquals(_locale);
+                bool isFallback = reader.ValueTextEquals(_fallbackLocale);
                 
-                reader.Read();
+                reader.Read(); // String
                 
-                if (reader.TokenType == JsonTokenType.Null) continue;
+                if (!isDefault && !isFallback) continue;
                 if (reader.ValueTextEquals(string.Empty)) continue;
                 
-                string? text = reader.GetString();
-                
-                if (isDefault) defaultText ??= text;
-                else if (isFallback) fallbackText ??= text;
+                if (isDefault) 
+                    defaultText ??= reader.GetString();
+                else if (isFallback && defaultText == null) // fallbackText 在 defaultText 前读取时会有一次多余的 string 分配
+                    fallbackText ??= reader.GetString();
             }
 
             return new LocalizedText(defaultText ?? fallbackText ?? string.Empty);

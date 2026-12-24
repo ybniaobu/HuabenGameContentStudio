@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 using Huaben.Unity.Dialogue.Models;
 
 namespace Huaben.Unity.Dialogue
@@ -9,13 +8,10 @@ namespace Huaben.Unity.Dialogue
     /// </summary>
     internal sealed class DialogueGlobal
     {
-        [JsonPropertyName("project")]
         public Project Project { get; set; }
         
-        [JsonPropertyName("chapters")]
         public Dictionary<string, Chapter> Chapters { get; set; }
         
-        [JsonPropertyName("characters")]
         public Dictionary<string, Character> Characters { get; set; }
         
         public Character GetCharacter(string id) => Characters[id];

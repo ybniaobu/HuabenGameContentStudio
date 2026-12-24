@@ -1,6 +1,6 @@
 using System.IO;
 using UnityEngine;
-using Huaben.Unity.Dialogue.Models;
+using Huaben.Unity.Dialogue.Json;
 
 #nullable enable
 
@@ -30,19 +30,17 @@ namespace Huaben.Unity.Dialogue
         /// <summary>
         /// 读取全局数据和初始章节并启动。可由 Awake 自动调用，也可以手动重试。
         /// </summary>
-        public bool InitializeDatabase()
+        public void InitializeDatabase()
         {
             _resolvedDirectory = ResolveDirectory();
-
-            DialogueGlobal global = DialogueJsonLoader.LoadGlobal(_resolvedDirectory, locale, fallbackLocale);
             
-            DialogueJsonLoader.TryLoadChapter(_resolvedDirectory, global, chapterId, locale, fallbackLocale,
-                    out DialogueGraph graph);
+            DialogueJsonLoader.InitializeLocalization(locale, fallbackLocale);
 
-
+            DialogueGlobal global = DialogueJsonLoader.LoadGlobal(_resolvedDirectory);
+            DialogueGraph graph = DialogueJsonLoader.LoadChapter(_resolvedDirectory, global, chapterId);
+            
             Database = new DialogueDatabase(global, graph, locale, fallbackLocale);
             Database.StartScene(startSceneId);
-            return true;
         }
 
         /// <summary>
@@ -52,11 +50,7 @@ namespace Huaben.Unity.Dialogue
         {
             if (Database == null) return false;
             
-            DialogueJsonLoader.TryLoadChapter(
-                _resolvedDirectory, Database.Global, newChapterId,
-                Database.Locale, Database.FallbackLocale,
-                out DialogueGraph graph);
-
+            DialogueGraph graph = DialogueJsonLoader.LoadChapter(_resolvedDirectory, Database.Global, newChapterId);
             Database.RebuildChapter(graph);
             
             return true;

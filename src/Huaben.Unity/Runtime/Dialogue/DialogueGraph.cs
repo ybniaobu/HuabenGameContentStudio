@@ -17,14 +17,14 @@ namespace Huaben.Unity.Dialogue
         
         private readonly Dictionary<string, Scene> _sceneById;
         
-        private readonly Line[] _lines;
+        private readonly List<Line> _lines;
         private readonly Dictionary<string, int> _lineIndexById;
         private readonly ILineAdjacency _lineAdjacency;
         
-        public int NodeCount => _lines.Length;
+        public int NodeCount => _lines.Count;
         public int EdgeCount => _lineAdjacency.EdgeCount;
 
-        internal DialogueGraph(Chapter chapter, Line[] lines, 
+        internal DialogueGraph(Chapter chapter, List<Line> lines, 
             Dictionary<string, int> lineIndexById, Dictionary<string, Scene> sceneById,
             ILineAdjacency lineAdjacency)
         {

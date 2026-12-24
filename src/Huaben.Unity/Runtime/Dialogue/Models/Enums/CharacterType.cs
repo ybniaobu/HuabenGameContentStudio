@@ -1,10 +1,8 @@
 using System;
 using System.Text;
-using System.Text.Json.Serialization;
 
 namespace Huaben.Unity.Dialogue.Models
 {
-    [JsonConverter(typeof(CharacterTypeJsonConverter))]
     public enum CharacterType
     {
         Player,

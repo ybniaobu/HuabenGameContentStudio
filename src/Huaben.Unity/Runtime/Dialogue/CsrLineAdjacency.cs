@@ -8,6 +8,7 @@ namespace Huaben.Unity.Dialogue
     /// <summary>
     /// 使用 CSR（Compressed Sparse Row）存储台词出边。
     /// </summary>
+    /// TODO： Unity 7 后，新增 DictionaryLineAdjacency
     internal sealed class CsrLineAdjacency : ILineAdjacency
     {
         private readonly int _nodeCount;

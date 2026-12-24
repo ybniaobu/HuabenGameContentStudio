@@ -1,11 +1,9 @@
 using System;
 using System.Text;
-using System.Text.Json.Serialization;
 using UnityEngine;
 
 namespace Huaben.Unity
 {
-    [JsonConverter(typeof(LocaleJsonConverter))]
     public enum Locale
     {
         [InspectorName("Simplified Chinese")] ZhCn,
