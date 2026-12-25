@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Huaben.Unity.Dialogue.Models
 {
-    internal enum LineFlowType
+    public enum LineFlowType
     {
         /// <summary>
         /// 下一句

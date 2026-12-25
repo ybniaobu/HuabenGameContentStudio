@@ -2,12 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace Huaben.Unity.Dialogue.Models
 {
-    internal sealed class Scene
+    public sealed class Scene
     {
-        [JsonIgnore]
-        public string Id { get; set; } = string.Empty;
+        [JsonInclude]
+        [JsonPropertyName("id")]
+        public string Id { get; internal set; } = string.Empty;
         
+        [JsonInclude]
         [JsonPropertyName("entry_line")]
-        public string EntryLineId { get; set; } = string.Empty;
+        public string EntryLineId { get; internal set; } = string.Empty;
     }
 }

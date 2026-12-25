@@ -5,16 +5,43 @@ namespace Huaben.Unity.Dialogue.Models
 {
     public enum CharacterType
     {
+        /// <summary>
+        /// 玩家
+        /// </summary>
         Player,
+        
+        /// <summary>
+        /// 主角
+        /// </summary>
         Main,
+        
+        /// <summary>
+        /// 配角
+        /// </summary>
         Supporting,
+        
+        /// <summary>
+        /// 非玩家角色
+        /// </summary>
         Npc,
+        
+        /// <summary>
+        /// 群演
+        /// </summary>
         Extra,
+        
+        /// <summary>
+        /// 旁白
+        /// </summary>
         Narrator,
+        
+        /// <summary>
+        /// 系统
+        /// </summary>
         System
     }
 
-    public static class CharacterTypeExtensions
+    internal static class CharacterTypeExtensions
     {
         public static string ToStorageValue(this CharacterType value)
         {

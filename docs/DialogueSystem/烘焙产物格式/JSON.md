@@ -3,30 +3,32 @@
 | 文件 | 内容表 |
 | :--- | :--- |
 | `dialogue_global.json` | `project` `chapters` `characters` `variables` `conditions` `effects` |
-| `dialogue_{chapter_id}.json` | `lines` `line_links` `scenes` |
+| `dialogue_{chapter_id}.json` | `scenes` `lines` `line_links` |
 
 JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准，编辑器内部字段和 UID 不进入运行时，有些调试字段可能仍会保留。
 
-## 结构与键
+## 结构
 
-- 顶层是一个对象，内部按表划分，且每张表本身也是一个对象。
-- 表内数据直接以**业务 ID** 为键，方便开发人员直观地查看和使用。
+- 顶层是一个对象，内部按表划分。
+- `chapters`、`characters`、`scenes`、`lines` 是对象列表，每个元素通过 `id` 字段保存**业务 ID**。
+- `line_links` 是分组列表：每行用 `from_line` 保存起始台词业务 ID，用 `to_lines` 保存按显示顺序排列的目标台词业务 ID 数组。
+- `variables`、`conditions`、`effects` 仍是对象，属于第二批数据，当前可输出空对象。
 
-| 表 | 键 | 引用字段 |
+| 表 | 形式 | ID / 引用字段 |
 | :---- | :---- | :---- |
-| `chapters` | 章节业务 ID，如 `ch01` | 无 |
-| `characters` | 角色业务 ID，如 `char0001` | 无 |
-| `variables` | 待定（暂未实现） | — |
-| `conditions` | 待定（暂未实现） | — |
-| `effects` | 待定（暂未实现）  | — |
-| `scenes` | 场景业务 ID，如 `ch01_s0001` | `entry_line` |
-| `lines` | 台词业务 ID，如 `ch01_s0001_l000001` | `character_id` |
-| `line_links` | 起始台词的业务 ID | `to_line` |
+| `chapters` | array | `id`，如 `ch01` |
+| `characters` | array | `id`，如 `char0001` |
+| `variables` | object | 待定（暂未实现） |
+| `conditions` | object | 待定（暂未实现） |
+| `effects` | object | 待定（暂未实现） |
+| `scenes` | array | `id`，如 `ch01_s0001`，`entry_line` 引用 `lines` |
+| `lines` | array | `id`，如 `ch01_s0001_l000001`，`character_id` 引用 `characters` |
+| `line_links` | array | `from_line` / `to_lines` 引用 `lines` |
 
-- 所有本地化字段统一为 `{locale_id: text}` 对象，工作语言也放在里面。工作语言由 `project.default_locale` 决定。运行时当前语言由游戏层提供，缺少翻译时回退到 `project.fallback_locale`。
+- 所有本地化字段统一为 `{locale_id: text}` 对象，工作语言也放在里面。运行时当前语言和回退语言由游戏层提供，`project.fallback_locale` 可作为默认配置。
 - `project.locale` 不进入运行时产物，叙事系统只导出 `default_locale` 和 `fallback_locale`。
 
-## 值（除键外的字段）
+## 字段
 
 ### project
 
@@ -45,12 +47,14 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
+| `id` | string | 章节业务 ID |
 | `title` | object | 所有语言标题，如 `{"zh_cn":"第一章 雨夜","en_us":"Chapter 1"}` |
 
 ### characters
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
+| `id` | string | 角色业务 ID |
 | `name` | object | 所有语言显示名，如 `{"zh_cn":"琳","en_us":"Lin"}` |
 | `portrait` | string/null | 立绘资源地址 |
 | `color` | string/null | 名字颜色，如 `#E8A0A0` |
@@ -86,6 +90,7 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
+| `id` | string | 场景业务 ID |
 | `entry_line` | string | 入口台词的业务 ID，如 `ch01_s0001_l000001` |
 
 `scene_links` 是编辑器草图，不烘焙。
@@ -94,6 +99,7 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
+| `id` | string | 台词业务 ID |
 | `character_id` | string/null | 引用 `characters` 的业务 ID，旁白可为 `null` |
 | `display_type` | string | `common` / `option` / `stage` / `event`，`comment` 不烘焙 |
 | `flow_type` | string | `next` / `choice` / `random` / `end`，`comment` 不烘焙|
@@ -106,13 +112,14 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 
 ### line_links
 
-键是起始台词 `from_line` 的业务 ID，值是**按显示顺序排列**的出边数组（顺序按 `seq` 从 1 开始排列），其中每个元素：  
+`line_links` 是按 `from_line` 升序排列的数组，只包含有出边的台词。每行：
 
 | 字段 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `to_line` | string | 目标台词的业务 ID |
+| `from_line` | string | 起始台词的业务 ID |
+| `to_lines` | string[] | 目标台词的业务 ID 数组，按 `seq` 从 1 开始排列 |
 
-- 数组从下标 0 开始，对应业务上的 `seq` 从 1 开始。
+- `to_lines` 从下标 0 开始，对应业务上的 `seq` 从 1 开始。
 
 ## 示例
 ### dialogue_global.json
@@ -129,16 +136,18 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
     "runtime_layout": "adjacency",
     "binary_layout": "edge_set"
   },
-  "chapters": {
-    "ch01": {
+  "chapters": [
+    {
+      "id": "ch01",
       "title": {
         "zh_cn": "第一章 雨夜",
         "en_us": "Chapter 1: Rainy Night"
       }
     }
-  },
-  "characters": {
-    "char0001": {
+  ],
+  "characters": [
+    {
+      "id": "char0001",
       "name": {
         "zh_cn": "琳",
         "en_us": "Lin",
@@ -148,7 +157,7 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
       "color": "#E8A0A0",
       "type": "main"
     }
-  },
+  ],
   "variables": {},
   "conditions": {
     "c_aff_lin_ge30": { "expr": "affection_lin >= 30" }
@@ -166,13 +175,15 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 ```json
 {
   "chapter_id": "ch01",
-  "scenes": {
-    "ch01_s0001": {
+  "scenes": [
+    {
+      "id": "ch01_s0001",
       "entry_line": "ch01_s0001_l000001"
     }
-  },
-  "lines": {
-    "ch01_s0001_l000001": {
+  ],
+  "lines": [
+    {
+      "id": "ch01_s0001_l000001",
       "display_type": "common",
       "flow_type": "next",
       "character_id": null,
@@ -184,7 +195,8 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
         "en_us": "It rained all night."
       }
     },
-    "ch01_s0001_l000002": {
+    {
+      "id": "ch01_s0001_l000002",
       "display_type": "common",
       "flow_type": "choice",
       "character_id": "char0001",
@@ -197,7 +209,8 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
         "ja_jp": "来たね。"
       }
     },
-    "ch01_s0001_l000003": {
+    {
+      "id": "ch01_s0001_l000003",
       "display_type": "option",
       "flow_type": "next",
       "character_id": null,
@@ -209,7 +222,8 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
         "en_us": "I've been waiting."
       }
     },
-    "ch01_s0001_l000004": {
+    {
+      "id": "ch01_s0001_l000004",
       "display_type": "option",
       "flow_type": "next",
       "character_id": null,
@@ -221,7 +235,8 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
         "en_us": "Who are you?"
       }
     },
-    "ch01_s0001_l000005": {
+    {
+      "id": "ch01_s0001_l000005",
       "display_type": "common",
       "flow_type": "end",
       "character_id": null,
@@ -233,21 +248,24 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
         "en_us": "The end."
       }
     }
-  },
-  "line_links": {
-    "ch01_s0001_l000001": [
-      { "to_line": "ch01_s0001_l000002" }
-    ],
-    "ch01_s0001_l000002": [
-      { "to_line": "ch01_s0001_l000003" },
-      { "to_line": "ch01_s0001_l000004" }
-    ],
-    "ch01_s0001_l000003": [
-      { "to_line": "ch01_s0001_l000005" }
-    ],
-    "ch01_s0001_l000004": [
-      { "to_line": "ch01_s0001_l000005" }
-    ]
-  }
+  ],
+  "line_links": [
+    {
+      "from_line": "ch01_s0001_l000001",
+      "to_lines": ["ch01_s0001_l000002"]
+    },
+    {
+      "from_line": "ch01_s0001_l000002",
+      "to_lines": ["ch01_s0001_l000003", "ch01_s0001_l000004"]
+    },
+    {
+      "from_line": "ch01_s0001_l000003",
+      "to_lines": ["ch01_s0001_l000005"]
+    },
+    {
+      "from_line": "ch01_s0001_l000004",
+      "to_lines": ["ch01_s0001_l000005"]
+    }
+  ]
 }
 ```

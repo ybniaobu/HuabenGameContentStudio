@@ -58,13 +58,14 @@ public static class JsonBakeWriter
             .OrderBy(chapter => chapter.Id, StringComparer.Ordinal)
             .ToList();
         
-        Dictionary<string, ChaptersJsonModel> chapterModels = new();
+        List<ChaptersJsonModel> chapterModels = new(chapters.Count);
         foreach (ChapterInfo chapter in chapters)
         {
-            chapterModels[chapter.Id] = new ChaptersJsonModel
+            chapterModels.Add(new ChaptersJsonModel
             {
+                Id = chapter.Id,
                 Title = Localize(defaultLocale, chapter.Title)
-            };
+            });
         }
 
         // 构建角色字典
@@ -72,16 +73,17 @@ public static class JsonBakeWriter
             .OrderBy(character => character.Id, StringComparer.Ordinal)
             .ToList();
         
-        Dictionary<string, CharactersJsonModel> characterModels = new();
+        List<CharactersJsonModel> characterModels = new(characters.Count);
         foreach (CharacterInfo character in characters)
         {
-            characterModels[character.Id] = new CharactersJsonModel
+            characterModels.Add(new CharactersJsonModel
             {
+                Id = character.Id,
                 Name = Localize(defaultLocale, character.Name),
                 Portrait = NullIfWhiteSpace(character.Portrait),
                 Color = NullIfWhiteSpace(character.Color),
                 Type = character.Type.ToStorageValue()
-            };
+            });
         }
 
         return new GlobalJsonModel
@@ -142,13 +144,14 @@ public static class JsonBakeWriter
             .OrderBy(scene => scene.Id, StringComparer.Ordinal)
             .ToList();
         
-        Dictionary<string, SceneJsonModel> sceneModels = new();
+        List<SceneJsonModel> sceneModels = new(scenes.Count);
         foreach (SceneInfo scene in scenes)
         {
-            sceneModels[scene.Id] = new SceneJsonModel
+            sceneModels.Add(new SceneJsonModel
             {
+                Id = scene.Id,
                 EntryLine = scene.EntryLineId
-            };
+            });
         }
 
         // 构建 line json model 字典
@@ -159,11 +162,12 @@ public static class JsonBakeWriter
             .OrderBy(line => line.Id, StringComparer.Ordinal)
             .ToList();
 
-        Dictionary<string, LineJsonModel> lineModels = new();
+        List<LineJsonModel> lineModels = new(lines.Count);
         foreach (LineInfo line in lines)
         {
-            lineModels[line.Id] = new LineJsonModel
+            lineModels.Add(new LineJsonModel
             {
+                Id = line.Id,
                 CharacterId = NullIfWhiteSpace(line.CharacterId),
                 DisplayType = line.DisplayType.ToStorageValue(),
                 FlowType = line.FlowType.ToStorageValue(),
@@ -171,7 +175,7 @@ public static class JsonBakeWriter
                 VisibleIf = NullIfWhiteSpace(line.VisibleIf),
                 EnabledIf = NullIfWhiteSpace(line.EnabledIf),
                 Texts = Localize(defaultLocale, line.DefaultText)
-            };
+            });
         }
         
         // 构建 line link json model 字典
@@ -187,21 +191,26 @@ public static class JsonBakeWriter
             .ThenBy(link => link.Seq)
             .ToList();
         
-        Dictionary<string, List<LineLinkJsonModel>> lineLinkModels = new();
+        List<LineLinkJsonModel> lineLinkModels = new();
+        
+        string? currentFrom = null;
+        List<string>? currentToLines = null;
+        
         foreach (LineLinkInfo link in lineLinks)
         {
-            string fromKey = link.FromLineId;
-
-            if (!lineLinkModels.TryGetValue(fromKey, out List<LineLinkJsonModel>? outgoing))
+            if (!string.Equals(currentFrom, link.FromLineId, StringComparison.Ordinal))
             {
-                outgoing = new List<LineLinkJsonModel>();
-                lineLinkModels[fromKey] = outgoing;
+                currentFrom = link.FromLineId;
+                currentToLines = new List<string>();
+
+                lineLinkModels.Add(new LineLinkJsonModel
+                {
+                    FromLine = currentFrom,
+                    ToLines = currentToLines
+                });
             }
 
-            outgoing.Add(new LineLinkJsonModel
-            {
-                ToLine = link.ToLineId
-            });
+            currentToLines!.Add(link.ToLineId);
         }
 
         return new ChapterJsonModel

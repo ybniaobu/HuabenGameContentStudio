@@ -12,23 +12,29 @@ public sealed class ChapterJsonModel
     public required string ChapterId { get; init; }
 
     [JsonPropertyName("scenes")]
-    public required Dictionary<string, SceneJsonModel> Scenes { get; init; }
+    public required List<SceneJsonModel> Scenes { get; init; }
 
     [JsonPropertyName("lines")]
-    public required Dictionary<string, LineJsonModel> Lines { get; init; }
+    public required List<LineJsonModel> Lines { get; init; }
 
     [JsonPropertyName("line_links")]
-    public required Dictionary<string, List<LineLinkJsonModel>> LineLinks { get; init; }
+    public required List<LineLinkJsonModel> LineLinks { get; init; }
 }
 
 public sealed class SceneJsonModel
 {
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+    
     [JsonPropertyName("entry_line")]
     public required string EntryLine { get; init; }
 }
 
 public sealed class LineJsonModel
 {
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+    
     [JsonPropertyName("character_id")]
     public string? CharacterId { get; init; }
 
@@ -53,6 +59,9 @@ public sealed class LineJsonModel
 
 public sealed class LineLinkJsonModel
 {
-    [JsonPropertyName("to_line")]
-    public required string ToLine { get; init; }
+    [JsonPropertyName("from_line")]
+    public required string FromLine { get; init; }
+    
+    [JsonPropertyName("to_lines")]
+    public required List<string> ToLines { get; init; }
 }

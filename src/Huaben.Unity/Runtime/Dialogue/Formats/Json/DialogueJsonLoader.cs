@@ -54,6 +54,8 @@ namespace Huaben.Unity.Dialogue.Json
         /// 同步加载全局对话数据 <c>dialogue_global.json</c> 并构建运行时全局对话数据模型。
         /// </summary>
         /// <param name="directoryPath">烘焙产物目录。</param>
+        /// <exception cref="IOException">全局文件不存在、路径无效或读取失败。</exception>
+        /// <exception cref="JsonException">JSON 格式无效或无法反序列化。</exception>
         /// <remarks>
         /// 调用前必须已通过 <see cref="InitializeLocalization"/> 配置本地化语言。
         /// </remarks>
@@ -75,17 +77,24 @@ namespace Huaben.Unity.Dialogue.Json
         /// <param name="directoryPath">烘焙产物目录。</param>
         /// <param name="global">由 <see cref="LoadGlobal"/> 返回的全局数据。</param>
         /// <param name="chapterKey">要加载的章节业务 ID。</param>
+        /// <param name="runtimeMode">运行时邻接结构类型。</param>
+        /// <exception cref="IOException">全局文件不存在、路径无效或读取失败。</exception>
+        /// <exception cref="JsonException">JSON 格式无效或无法反序列化。</exception>
         /// <remarks>
         /// 调用前必须已通过 <see cref="InitializeLocalization"/> 配置本地化语言。
         /// </remarks>
-        public static DialogueGraph LoadChapter(string directoryPath, DialogueGlobal global, string chapterKey)
+        public static DialogueGraph LoadChapter(string directoryPath, DialogueGlobal global, string chapterKey, 
+            DialogueRuntimeMode runtimeMode = DialogueRuntimeMode.Csr)
         {
             Chapter chapter = global.GetChapter(chapterKey);
             string path = Path.Combine(directoryPath, $"dialogue_{chapter.Id}.json");
             
             JsonSerializerOptions rootOptions = new(); // 每章新建，交给 GC
-            rootOptions.Converters.Add(new DialogueGraphJsonConverter(chapter));
-
+            if (runtimeMode == DialogueRuntimeMode.Csr)
+                rootOptions.Converters.Add(new CsrDialogueGraphJsonConverter(chapter));
+            else
+                rootOptions.Converters.Add(new ListDialogueGraphJsonConverter(chapter));
+            
             using FileStream stream = File.OpenRead(path);
             DialogueGraph graph = JsonSerializer.Deserialize<DialogueGraph>(stream, rootOptions)!;
             return graph;

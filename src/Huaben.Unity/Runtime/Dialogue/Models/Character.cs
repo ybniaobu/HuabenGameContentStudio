@@ -2,21 +2,26 @@ using System.Text.Json.Serialization;
 
 namespace Huaben.Unity.Dialogue.Models
 {
-    internal sealed class Character
+    public sealed class Character
     {
-        [JsonIgnore]
-        public string Id { get; set; } = string.Empty;
+        [JsonInclude]
+        [JsonPropertyName("id")]
+        public string Id { get; internal set; } = string.Empty;
         
+        [JsonInclude]
         [JsonPropertyName("name")]
-        public LocalizedText Name { get; set; } = LocalizedText.Empty;
+        public LocalizedText Name { get; internal set; } = LocalizedText.Empty;
         
+        [JsonInclude]
         [JsonPropertyName("portrait")]
-        public string Portrait { get; set; } = string.Empty;
+        public string Portrait { get; internal set; } = string.Empty;
         
+        [JsonInclude]
         [JsonPropertyName("color")]
-        public string Color { get; set; } = string.Empty;
+        public string Color { get; internal set; } = string.Empty;
         
+        [JsonInclude]
         [JsonPropertyName("type")]
-        public CharacterType Type { get; set; } = CharacterType.Npc;
+        public CharacterType Type { get; internal set; } = CharacterType.Npc;
     }
 }

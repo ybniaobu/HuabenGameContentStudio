@@ -35,6 +35,7 @@ namespace Huaben.Unity.Dialogue.Json
                 reader.Read(); // String
                 
                 if (!isDefault && !isFallback) continue;
+                
                 if (reader.ValueTextEquals(string.Empty)) continue;
                 
                 if (isDefault) 

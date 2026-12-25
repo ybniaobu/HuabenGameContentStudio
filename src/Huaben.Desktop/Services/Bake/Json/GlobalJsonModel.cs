@@ -12,10 +12,12 @@ public sealed class GlobalJsonModel
     public required ProjectJsonModel Project { get; init; }
 
     [JsonPropertyName("chapters")]
-    public required Dictionary<string, ChaptersJsonModel> Chapters { get; init; }
+    public required List<ChaptersJsonModel> Chapters { get; init; }
 
     [JsonPropertyName("characters")]
-    public required Dictionary<string, CharactersJsonModel> Characters { get; init; }
+    public required List<CharactersJsonModel> Characters { get; init; }
+    
+    // TODO：第二批 variables、conditions、effects 再改。暂时 Dictionary<string, object>
 
     [JsonPropertyName("variables")]
     public required Dictionary<string, object> Variables { get; init; }
@@ -56,12 +58,18 @@ public sealed class ProjectJsonModel
 
 public sealed class ChaptersJsonModel
 {
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+    
     [JsonPropertyName("title")]
     public required Dictionary<string, string> Title { get; init; }
 }
 
 public sealed class CharactersJsonModel
 {
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+    
     [JsonPropertyName("name")]
     public required Dictionary<string, string> Name { get; init; }
 

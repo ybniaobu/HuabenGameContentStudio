@@ -15,6 +15,7 @@ namespace Huaben.Unity.Dialogue
         public Dictionary<string, Character> Characters { get; set; }
         
         public Character GetCharacter(string id) => Characters[id];
+        
         public Chapter GetChapter(string id) => Chapters[id];
     }
 }

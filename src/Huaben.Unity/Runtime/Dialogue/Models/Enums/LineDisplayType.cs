@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Huaben.Unity.Dialogue.Models
 {
-    internal enum LineDisplayType
+    public enum LineDisplayType
     {
         /// <summary>
         /// 普通

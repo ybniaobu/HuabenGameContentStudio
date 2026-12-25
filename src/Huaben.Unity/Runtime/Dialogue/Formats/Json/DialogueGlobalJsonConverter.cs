@@ -33,12 +33,12 @@ namespace Huaben.Unity.Dialogue.Json
                 }
                 else if (reader.ValueTextEquals("chapters"))
                 {
-                    reader.Read(); // StartObject
+                    reader.Read(); // StartArray
                     chapters = ReadChapters(ref reader);
                 }
                 else if (reader.ValueTextEquals("characters"))
                 {
-                    reader.Read(); // StartObject
+                    reader.Read(); // StartArray
                     characters = ReadCharacters(ref reader);
                 }
                 else
@@ -62,16 +62,12 @@ namespace Huaben.Unity.Dialogue.Json
         {
             Dictionary<string, Chapter> chapters = new Dictionary<string, Chapter>();
 
-            while (reader.Read()) // PropertyName
+            while (reader.Read()) // StartObject
             {
-                if (reader.TokenType == JsonTokenType.EndObject) break;
+                if (reader.TokenType == JsonTokenType.EndArray) break;
                 
-                string id = reader.GetString()!;
-                reader.Read(); // StartObject
-
                 Chapter chapter = JsonSerializer.Deserialize<Chapter>(ref reader, DialogueJsonLoader.ItemOptions)!;
-                chapter.Id = id;
-                chapters.Add(id, chapter);
+                chapters.Add(chapter.Id, chapter);
             }
 
             return chapters;
@@ -81,16 +77,12 @@ namespace Huaben.Unity.Dialogue.Json
         {
             Dictionary<string, Character> characters = new Dictionary<string, Character>();
 
-            while (reader.Read()) // PropertyName
+            while (reader.Read()) // StartObject
             {
-                if (reader.TokenType == JsonTokenType.EndObject) break;
-
-                string id = reader.GetString()!;
-                reader.Read(); // StartObject
+                if (reader.TokenType == JsonTokenType.EndArray) break;
 
                 Character character = JsonSerializer.Deserialize<Character>(ref reader, DialogueJsonLoader.ItemOptions)!;
-                character.Id = id;
-                characters.Add(id, character);
+                characters.Add(character.Id, character);
             }
 
             return characters;
