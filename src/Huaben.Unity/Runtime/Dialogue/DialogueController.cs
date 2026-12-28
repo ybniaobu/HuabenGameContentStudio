@@ -18,8 +18,6 @@ namespace Huaben.Unity.Dialogue
         [SerializeField] private Locale locale = Locale.ZhCn;
         [SerializeField] private Locale fallbackLocale = Locale.EnUs;
         [SerializeField] private DialogueRuntimeMode runtimeMode = DialogueRuntimeMode.Csr;
-        [SerializeField] private string chapterId = "ch01";
-        [SerializeField] private string startSceneId = "ch01_s0001";
 
         private string _resolvedDirectory = string.Empty;
 
@@ -28,15 +26,10 @@ namespace Huaben.Unity.Dialogue
         /// </summary>
         public DialogueRunner? Dialogue { get; private set; }
 
-        private void Awake()
-        {
-            InitializeDatabase();
-        }
-
         /// <summary>
         /// 读取全局数据和初始章节并启动。
         /// </summary>
-        public void InitializeDatabase()
+        public void InitializeDatabase(string chapterId = "ch01")
         {
             _resolvedDirectory = ResolveDirectory();
             
@@ -46,8 +39,6 @@ namespace Huaben.Unity.Dialogue
             DialogueGraph graph = DialogueJsonLoader.LoadChapter(_resolvedDirectory, global, chapterId, runtimeMode);
             
             Dialogue = new DialogueRunner(global, graph, locale, fallbackLocale);
-            
-            Dialogue.StartScene(startSceneId);
         }
 
         /// <summary>
