@@ -41,22 +41,15 @@ namespace Huaben.Unity.Dialogue
         internal DialogueGlobal Global { get; private set; }
         internal DialogueGraph Graph { get; private set; }
         
-        public Locale Locale { get; }
-        public Locale FallbackLocale { get; }
-        
         private readonly Random _random;
         
-        internal DialogueRunner(DialogueGlobal global, DialogueGraph graph, 
-            Locale locale, Locale fallbackLocale, int maxOptionCount = 5)
+        internal DialogueRunner(DialogueGlobal global, DialogueGraph graph, int optionCapacity = 5)
         {
             Global = global;
             Graph = graph;
-            Locale = locale;
-            FallbackLocale = fallbackLocale;
+            _options = new List<Line>(optionCapacity);
             
             _random = new Random(); // TODO: 升级为 unity 7 后改为 Random.Shared
-            
-            _options = new List<Line>(maxOptionCount);
         }
         
         /// <summary>
@@ -75,12 +68,27 @@ namespace Huaben.Unity.Dialogue
         private readonly List<Line> _options;
         
         /// <summary>
+        /// 每次进入新台词时触发，订阅方可刷新界面显示当前台词。
+        /// </summary>
+        public event Action<Line>? EnterLine;
+        
+        /// <summary>
         /// 当进入等待玩家选择状态时触发，参数为当前台词节点的选项列表。
         /// </summary>
         /// <remarks>
         /// 事件参数是内部选项列表的只读列表，会在选择或重置后被清空，订阅方不应长期保存该列表引用。
         /// </remarks>
         public event Action<IReadOnlyList<Line>>? EnterChoice;
+        
+        /// <summary>
+        /// 当离开等待玩家选择状态时触发。
+        /// </summary>
+        public event Action? ExitChoice;
+        
+        /// <summary>
+        /// 当当前对话场景推进到 End 节点并进入 Completed 状态时触发。
+        /// </summary>
+        public event Action? EndScene;
         
         /// <summary>
         /// 当前对话项目。
@@ -165,6 +173,7 @@ namespace Huaben.Unity.Dialogue
                 {
                     _currentLineIndex = -1;
                     State = DialogueState.Completed;
+                    EndScene?.Invoke();
                     break;
                 }
 
@@ -209,6 +218,7 @@ namespace Huaben.Unity.Dialogue
                 {
                     _currentLineIndex = -1;
                     State = DialogueState.Completed;
+                    EndScene?.Invoke();
                     return true;
                 }
 
@@ -229,8 +239,12 @@ namespace Huaben.Unity.Dialogue
                 throw new InvalidOperationException("当前不在等待选择状态。");
             
             int optionNodeIndex = Graph.IndexOf(_options[optionIndex].Id);
-            EnterNode(optionNodeIndex);
+            _currentLineIndex = optionNodeIndex;
+            State = DialogueState.ShowingLine; // 这里不触发 EnterLine，因为后续会立即调用 Advance() 触发 EnterLine
+            
             _options.Clear();
+            ExitChoice?.Invoke();
+            
             Advance();
         }
 
@@ -245,8 +259,12 @@ namespace Huaben.Unity.Dialogue
             if (optionIndex < 0 || optionIndex >= _options.Count) return false;
 
             int optionNodeIndex = Graph.IndexOf(_options[optionIndex].Id);
-            EnterNode(optionNodeIndex);
+            _currentLineIndex = optionNodeIndex;
+            State = DialogueState.ShowingLine; // 这里不触发 EnterLine，因为后续会立即调用 TryAdvance() 触发 EnterLine
+            
             _options.Clear();
+            ExitChoice?.Invoke();
+            
             return TryAdvance();
         }
 
@@ -257,6 +275,7 @@ namespace Huaben.Unity.Dialogue
         {
             _currentLineIndex = lineIndex;
             State = DialogueState.ShowingLine;
+            EnterLine?.Invoke(CurrentLine);
         }
 
         /// <summary>
@@ -265,10 +284,9 @@ namespace Huaben.Unity.Dialogue
         private void BuildOptions()
         {
             ReadOnlySpan<int> optionNodeIndices = Graph.Successors(_currentLineIndex);
-            
-            for (int i = 0; i < optionNodeIndices.Length; i++)
+
+            foreach (int optionNodeIndex in optionNodeIndices)
             {
-                int optionNodeIndex = optionNodeIndices[i];
                 Line option = Graph.GetLine(optionNodeIndex);
                 _options.Add(option);
             }

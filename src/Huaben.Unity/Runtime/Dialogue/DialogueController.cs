@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using Huaben.Unity.Dialogue.Json;
@@ -14,10 +13,11 @@ namespace Huaben.Unity.Dialogue
     /// </summary>
     public sealed class DialogueController : MonoBehaviour
     {
-        [SerializeField] private string dialogueDirectory = "Dialogue";
+        [SerializeField] private string dialogueDirectory = string.Empty;
         [SerializeField] private Locale locale = Locale.ZhCn;
         [SerializeField] private Locale fallbackLocale = Locale.EnUs;
         [SerializeField] private DialogueRuntimeMode runtimeMode = DialogueRuntimeMode.Csr;
+        [SerializeField] private int maxOptionCount = 5;
 
         private string _resolvedDirectory = string.Empty;
 
@@ -25,10 +25,11 @@ namespace Huaben.Unity.Dialogue
         /// DialogueRunner 实例。可能为 null，表示尚未初始化或初始化失败。
         /// </summary>
         public DialogueRunner? Dialogue { get; private set; }
-
+        
         /// <summary>
         /// 读取全局数据和初始章节并启动。
         /// </summary>
+        /// <param name="chapterId">初始章节 ID。</param>
         public void InitializeDatabase(string chapterId = "ch01")
         {
             _resolvedDirectory = ResolveDirectory();
@@ -38,7 +39,24 @@ namespace Huaben.Unity.Dialogue
             DialogueGlobal global = DialogueJsonLoader.LoadGlobal(_resolvedDirectory);
             DialogueGraph graph = DialogueJsonLoader.LoadChapter(_resolvedDirectory, global, chapterId, runtimeMode);
             
-            Dialogue = new DialogueRunner(global, graph, locale, fallbackLocale);
+            Dialogue = new DialogueRunner(global, graph, maxOptionCount);
+        }
+
+        /// <summary>
+        /// 读取全局数据和初始章节并启动。
+        /// </summary>
+        /// <param name="chapterId">初始章节 ID。</param>
+        /// <param name="dataDirectory">显式数据目录绝对路径</param>
+        public void InitializeDatabase(string chapterId, string dataDirectory)
+        {
+            _resolvedDirectory = Path.GetFullPath(dataDirectory);
+            
+            DialogueJsonLoader.InitializeLocalization(locale, fallbackLocale);
+
+            DialogueGlobal global = DialogueJsonLoader.LoadGlobal(_resolvedDirectory);
+            DialogueGraph graph = DialogueJsonLoader.LoadChapter(_resolvedDirectory, global, chapterId, runtimeMode);
+            
+            Dialogue = new DialogueRunner(global, graph, maxOptionCount);
         }
 
         /// <summary>
@@ -100,14 +118,13 @@ namespace Huaben.Unity.Dialogue
             Dialogue?.Choose(optionIndex);
         }
 
+        /// <summary>
+        /// TODO: 日后实现基于 Addressable 的资源加载。暂时使用 Application.dataPath + dialogueDirectory。
+        /// </summary>
+        /// <returns></returns>
         private string ResolveDirectory()
         {
-            if (string.IsNullOrEmpty(dialogueDirectory))
-                return Application.streamingAssetsPath;
-            if (Path.IsPathRooted(dialogueDirectory))
-                return dialogueDirectory;
-
-            return Path.Combine(Application.streamingAssetsPath, dialogueDirectory);
+            return Path.Combine(Application.dataPath, dialogueDirectory);
         }
     }
 }

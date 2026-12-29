@@ -12,6 +12,7 @@ namespace Huaben.Unity.Dialogue.Json
     /// </summary>
     /// <remarks>
     /// 切换语言需要重启游戏并重新初始化本地化配置。
+    /// TODO: 日后实现基于 Addressable 的资源加载，当前仅使用 System.IO 读取。
     /// TODO：补充异步加载接口。
     /// </remarks>
     internal static class DialogueJsonLoader
