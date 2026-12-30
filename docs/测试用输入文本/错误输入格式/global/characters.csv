@@ -1,9 +1,0 @@
-uid,id,name,name_locale,portrait,color,description,type,note
-10001,char_001_lin,琳,"{""en_us"": ""Lin""}",lin,,,main,
-10001,char_002_kai,凯,"{""en_us"": ""Kai""}",kai,,,supporting,重复 UID
-10002,char_001_lin,琳二,"{""en_us"": ""Lin Two""}",lin2,,,main,重复 ID
-,,空角色,{},,,,npc,空 UID 和空 ID
-10003,char_003_unused,闲置角色,"{""en_us"": ""Unused""}",unused,,,npc,没有被任何台词使用
-10004,char_004_noname,,{},,,,npc,空角色名
-10005,char_005_badlocale,坏本地化,{bad json},,,,hero,非法 JSON 和非法 type
-10006,char_006_badtype,坏人,"{""en_us"": ""Villain""}",,,,villain,非法 type

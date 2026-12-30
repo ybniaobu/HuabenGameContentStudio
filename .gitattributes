@@ -4,8 +4,12 @@
 # C# diff
 *.cs diff=csharp
 
+# SVG vector sources
+*.svg text eol=lf
+
 # Binary assets
 *.png binary
+*.ico binary
 *.jpg binary
 *.jpeg binary
 *.gif binary

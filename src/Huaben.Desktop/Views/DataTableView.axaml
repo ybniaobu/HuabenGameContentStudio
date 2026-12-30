@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Huaben.Desktop.ViewModels"
+             xmlns:tables="using:Huaben.Desktop.ViewModels.Tables"
+             xmlns:tableViews="using:Huaben.Desktop.Views.Tables"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="800"
+             x:Class="Huaben.Desktop.Views.DataTableView"
+             x:DataType="vm:DataTableViewModel">
+    
+    <Design.DataContext>
+        <vm:DataTableViewModel />
+    </Design.DataContext>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="tables:ChapterDetailViewModel">
+            <tableViews:ChapterDetailView />
+        </DataTemplate>
+
+        <DataTemplate DataType="tables:CharacterDetailViewModel">
+            <tableViews:CharacterDetailView />
+        </DataTemplate>
+
+        <DataTemplate DataType="tables:SceneDetailViewModel">
+            <tableViews:SceneDetailView />
+        </DataTemplate>
+
+        <DataTemplate DataType="tables:SceneLinkDetailViewModel">
+            <tableViews:SceneLinkDetailView />
+        </DataTemplate>
+
+        <DataTemplate DataType="tables:LineDetailViewModel">
+            <tableViews:LineDetailView />
+        </DataTemplate>
+
+        <DataTemplate DataType="tables:LineLinkDetailViewModel">
+            <tableViews:LineLinkDetailView />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    
+    <Grid Background="White">
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"
+                              MinWidth="140"
+                              MaxWidth="260" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*"
+                              MinWidth="300" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="320"
+                              MinWidth="240" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧表列表 -->
+        <Border Grid.Column="0"
+                Padding="16">
+
+            <StackPanel Spacing="16">
+
+                <TextBlock Text="全局表"
+                           FontWeight="SemiBold" />
+
+                <ListBox ItemsSource="{Binding GlobalTables}"
+                         SelectedItem="{Binding SelectedGlobalTable, Mode=TwoWay}"
+                         Margin="0,4">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}"
+                                       FontSize="13" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="章节表"
+                           Margin="0,12,0,0"
+                           FontWeight="SemiBold" />
+
+                <ListBox ItemsSource="{Binding ChapterTables}"
+                         SelectedItem="{Binding SelectedChapterTable, Mode=TwoWay}"
+                         Margin="0,4">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding}"
+                                       FontSize="13" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+            </StackPanel>
+        </Border>
+        
+        <Border Grid.Column="1"
+                Background="#E5E5E5"
+                IsHitTestVisible="False" />
+        
+        <GridSplitter Grid.Column="1"
+                      Width="10"
+                      HorizontalAlignment="Center"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="Transparent"
+                      Cursor="SizeWestEast"
+                      ZIndex="1" />
+
+        <!-- 中间表格区 -->
+        <Border Grid.Column="2">
+
+            <Grid>
+
+                <!-- 非 chapters 表：占位 -->
+                <StackPanel IsVisible="{Binding IsOtherTableSelected}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8">
+
+                    <TextBlock Text="{Binding SelectedTable}"
+                               FontSize="24"
+                               FontWeight="SemiBold" />
+
+                    <TextBlock Text="表格内容稍后实现"
+                               Foreground="#888888" />
+
+                </StackPanel>
+
+                <!-- chapters 表 -->
+                <Border IsVisible="{Binding IsChaptersTableSelected}">
+                    <tableViews:ChapterTableView
+                        DataContext="{Binding ChapterTable}" />
+                </Border>
+
+                <!-- characters 表 -->
+                <Border IsVisible="{Binding IsCharactersTableSelected}">
+                    <tableViews:CharacterTableView
+                        DataContext="{Binding CharacterTable}" />
+                </Border>
+
+                <!-- scenes 表 -->
+                <Border IsVisible="{Binding IsScenesTableSelected}">
+                    <tableViews:SceneTableView
+                        DataContext="{Binding SceneTable}" />
+                </Border>
+
+                <!-- scene_links 表 -->
+                <Border IsVisible="{Binding IsSceneLinksTableSelected}">
+                    <tableViews:SceneLinkTableView
+                        DataContext="{Binding SceneLinkTable}" />
+                </Border>
+
+                <!-- lines 表 -->
+                <Border IsVisible="{Binding IsLinesTableSelected}">
+                    <tableViews:LineTableView
+                        DataContext="{Binding LineTable}" />
+                </Border>
+
+                <!-- line_links 表 -->
+                <Border IsVisible="{Binding IsLineLinksTableSelected}">
+                    <tableViews:LineLinkTableView
+                        DataContext="{Binding LineLinkTable}" />
+                </Border>
+
+            </Grid>
+        </Border>
+        
+        <Border Grid.Column="3"
+                Background="#E5E5E5"
+                IsHitTestVisible="False" />
+        
+        <GridSplitter Grid.Column="3"
+                      Width="10"
+                      HorizontalAlignment="Center"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="Transparent"
+                      Cursor="SizeWestEast"
+                      ZIndex="1" />
+
+        <!-- 右侧详情区 -->
+        <Border Grid.Column="4"
+                Padding="16">
+
+            <Grid>
+
+                <ContentControl Content="{Binding CurrentDetail}" />
+
+                <StackPanel IsVisible="{Binding !HasCurrentDetail}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8">
+
+                    <TextBlock Text="行详情"
+                               FontSize="20"
+                               FontWeight="SemiBold" />
+
+                    <TextBlock Text="选中一行后显示"
+                               Foreground="#888888" />
+
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+    </Grid>
+</UserControl>

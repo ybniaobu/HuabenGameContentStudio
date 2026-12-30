@@ -1,0 +1,99 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tables="using:Huaben.Desktop.ViewModels.Tables"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
+             x:Class="Huaben.Desktop.Views.Tables.ChapterTableView"
+             x:DataType="tables:ChapterTableViewModel">
+    
+    <Grid RowDefinitions="Auto,*"
+          Background="White">
+
+        <!-- 表名 + 新增/删除按钮 -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              Margin="0,0,0,8">
+
+            <TextBlock Grid.Column="0"
+                       Text="chapters"
+                       FontSize="16"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Center">
+                
+                <Button Content="新增章节"
+                        Command="{Binding AddChapterCommand}"
+                        Padding="16,6" />
+
+                <Button Content="删除章节"
+                        Command="{Binding DeleteChapterCommand}"
+                        Padding="16,6" />
+
+            </StackPanel>
+
+        </Grid>
+        
+        <!-- 表格 -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Disabled">
+
+            <TableView ItemsSource="{Binding Rows}"
+                       SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                       SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
+                       HorizontalAlignment="Center"
+                       CornerRadius="0"
+                       BorderThickness="1"
+                       Margin="2"
+                       CanUserResizeColumns="True"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                <TableView.Columns>
+
+                    <TableViewColumn Header="UID"
+                                     Width="160"
+                                     Binding="{Binding Uid}" />
+
+                    <TableViewColumn Header="业务 ID"
+                                     Width="100"
+                                     Binding="{Binding Id}" />
+
+                    <TableViewColumn Header="标题"
+                                     Width="100"
+                                     Binding="{Binding Title}" />
+                    
+                    <TableViewColumn Header="描述"
+                                     Width="240"
+                                     Binding="{Binding Description}" />
+
+                    <TableViewColumn Header="备注"
+                                     Width="200"
+                                     Binding="{Binding Note}" />
+
+                    <TableViewColumn Header="状态"
+                                     Width="80"
+                                     Binding="{Binding StatusText}" />
+                    
+                    <TableViewColumn Header="创建于"
+                                     Width="160"
+                                     Binding="{Binding CreatedAt}" />
+
+                    <TableViewColumn Header="更新于"
+                                     Width="160"
+                                     Binding="{Binding UpdatedAt}" />
+
+                </TableView.Columns>
+
+            </TableView>
+            
+        </ScrollViewer>
+        
+    </Grid>
+    
+</UserControl>

@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tables="using:Huaben.Desktop.ViewModels.Tables"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="200"
+             x:Class="Huaben.Desktop.Views.Tables.LineLinkTableView"
+             x:DataType="tables:LineLinkTableViewModel">
+    
+    <Grid RowDefinitions="Auto,*" 
+          Background="White">
+        
+        <Grid Grid.Row="0" 
+              ColumnDefinitions="Auto,*,Auto,*,Auto" 
+              Margin="0,0,0,8">
+            
+            <TextBlock Grid.Column="0" 
+                       Text="章节" 
+                       Foreground="#777777" 
+                       VerticalAlignment="Center" 
+                       Margin="0,0,8,0" />
+            
+            <ComboBox Grid.Column="1" 
+                      ItemsSource="{Binding ChapterOptions}" 
+                      SelectedItem="{Binding SelectedChapterOption, Mode=TwoWay}" 
+                      DisplayMemberBinding="{Binding DisplayName}" 
+                      Width="220" 
+                      HorizontalAlignment="Left" />
+            
+            <TextBlock Grid.Column="2" 
+                       Text="场景" 
+                       Foreground="#777777" 
+                       VerticalAlignment="Center" 
+                       Margin="16,0,8,0" />
+            
+            <ComboBox Grid.Column="3" 
+                      ItemsSource="{Binding SceneOptions}" 
+                      SelectedItem="{Binding SelectedSceneOption, Mode=TwoWay}" 
+                      DisplayMemberBinding="{Binding DisplayName}" 
+                      Width="220" 
+                      HorizontalAlignment="Left" />
+            
+            <StackPanel Grid.Column="4" 
+                        Orientation="Horizontal" 
+                        Spacing="8" 
+                        VerticalAlignment="Center">
+                
+                <Button Content="新增连线" 
+                        Command="{Binding AddLineLinkCommand}" 
+                        Padding="16,6" />
+                
+                <Button Content="删除连线" 
+                        Command="{Binding DeleteLineLinkCommand}" 
+                        Padding="16,6" />
+                
+            </StackPanel>
+            
+        </Grid>
+        
+        <ScrollViewer Grid.Row="1" 
+                      HorizontalScrollBarVisibility="Auto" 
+                      VerticalScrollBarVisibility="Disabled">
+            
+            <TableView ItemsSource="{Binding Rows}"
+                       SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                       SelectedIndex="{Binding SelectedRowIndex, Mode=TwoWay}"
+                       MinWidth="960" 
+                       HorizontalAlignment="Center"
+                       CornerRadius="1" 
+                       BorderThickness="1" 
+                       Margin="2"
+                       CanUserResizeColumns="True"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+                
+                <TableView.Columns>
+                    
+                    <TableViewColumn Header="UID" 
+                                     Width="160" 
+                                     Binding="{Binding Uid}" />
+                    
+                    <TableViewColumn Header="所属章节 UID"
+                                     Width="160"
+                                     Binding="{Binding ChapterUid}" />
+                    
+                    <TableViewColumn Header="所属章节 ID"
+                                     Width="100"
+                                     Binding="{Binding ChapterId}" />
+                    
+                    <TableViewColumn Header="所属场景 UID"
+                                     Width="160"
+                                     Binding="{Binding SceneUid}" />
+                    
+                    <TableViewColumn Header="所属场景 ID"
+                                     Width="100"
+                                     Binding="{Binding SceneId}" />
+                    
+                    <TableViewColumn Header="源台词 UID" 
+                                     Width="160" 
+                                     Binding="{Binding FromLineUid}" />
+                    
+                    <TableViewColumn Header="源台词 ID"
+                                     Width="100"
+                                     Binding="{Binding FromLineId}" />
+                    
+                    <TableViewColumn Header="目标台词 UID" 
+                                     Width="160" 
+                                     Binding="{Binding ToLineUid}" />
+                    
+                    <TableViewColumn Header="目标台词 ID"
+                                     Width="100"
+                                     Binding="{Binding ToLineId}" />
+                    
+                    <TableViewColumn Header="顺序" 
+                                     Width="80" 
+                                     Binding="{Binding Seq}" />
+                    
+                    <TableViewColumn Header="标签" 
+                                     Width="100" 
+                                     Binding="{Binding Label}" />
+                    
+                    <TableViewColumn Header="备注" 
+                                     Width="200" 
+                                     Binding="{Binding Note}" />
+                    
+                    <TableViewColumn Header="颜色"
+                                     Width="80"
+                                     Binding="{Binding Color}" />
+                    
+                    <TableViewColumn Header="连线样式"
+                                     Width="80"
+                                     Binding="{Binding StyleText}" />
+                    
+                </TableView.Columns>
+                
+            </TableView>
+            
+        </ScrollViewer>
+        
+    </Grid>
+    
+</UserControl>

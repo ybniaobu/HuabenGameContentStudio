@@ -1,6 +1,0 @@
-uid,id,name,name_locale,portrait,color,description,type,note
-2001,char_001_shen,沈砚,"{""en_us"": ""Shen Yan""}",portrait_shen,,,main,
-2002,char_002_gu,顾清辞,"{""en_us"": ""Gu Qingci""}",portrait_gu,,,main,
-2003,char_003_lu,陆怀舟,"{""en_us"": ""Lu Huaizhou""}",portrait_lu,,,supporting,
-2004,char_004_su,苏婆婆,"{""en_us"": ""Granny Su""}",portrait_su,,,npc,
-2005,char_005_pei,裴无咎,"{""en_us"": ""Pei Wujiu""}",portrait_pei,,,supporting,

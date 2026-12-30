@@ -1,2 +1,0 @@
-name,author,version,default_locale,locale,output_format,runtime_layout,binary_layout,description,create_time
-风雪旧城,test,0.1.0,zh_cn,"[{""id"": ""zh_cn"", ""display_name"": ""简体中文""}, {""id"": ""en_us"", ""display_name"": ""English""}]",json,adjacency,edge_set,测试用古代小说双章样例,2026-11-28 00:00:00

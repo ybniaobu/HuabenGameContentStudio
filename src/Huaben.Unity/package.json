@@ -1,0 +1,26 @@
+{
+	"name": "com.ystudio.gameplay.huaben",
+	"displayName":"Huaben Game Content Studio",
+	"version": "0.0.1",
+	"unity": "6000.6",
+	"description": "Unity runtime for Huaben Game Content Studio",
+	"dependencies": {
+		"com.unity.test-framework": "1.6.0"
+	},
+	"author": {
+		"name": "NiaoBu",
+		"url": "https://github.com/ybniaobu"
+	},
+	"changelogUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/CHANGELOG.md",
+	"documentationUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/README.md",
+	"licensesUrl": "https://github.com/ybniaobu/HuabenGameContentStudio/blob/main/LICENSE",
+	"hideInEditor": false,
+	"keywords": ["gameplay", "narrative", "dialogue"],
+	"samples": [
+		{
+			"displayName": "Baldur's Gate 3-Style Dialogue Demo",
+			"description": "A Huaben dialogue sample featuring chapter and scene selection, line-by-line progression and branching choices.",
+			"path": "Samples~/BaldurGate3LikeDialogue"
+		}
+	]
+}

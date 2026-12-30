@@ -1,0 +1,151 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tables="using:Huaben.Desktop.ViewModels.Tables"
+             xmlns:models="using:Huaben.Desktop.Models"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="800"
+             x:Class="Huaben.Desktop.Views.Tables.ChapterDetailView"
+             x:DataType="tables:ChapterDetailViewModel">
+    
+    <Grid>
+
+        <ScrollViewer IsVisible="{Binding HasSelectedRow}"
+                      VerticalScrollBarVisibility="Auto">
+
+            <StackPanel Spacing="16">
+
+                <TextBlock Text="章节详情"
+                           FontSize="20"
+                           FontWeight="SemiBold" />
+
+                <TextBlock Text="运行时数据"
+                           FontWeight="SemiBold"
+                           Foreground="#555555" />
+
+                <Grid ColumnDefinitions="100,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      RowSpacing="8">
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="UID"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="1"
+                               Text="{Binding Uid}"/>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Text="业务 ID"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Text="{Binding Id, Mode=TwoWay}"
+                             HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Text="标题"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="2"
+                             Grid.Column="1"
+                             Text="{Binding Title, Mode=TwoWay}"
+                             HorizontalAlignment="Stretch"/>
+
+                </Grid>
+
+                <Separator />
+
+                <TextBlock Text="编辑器数据"
+                           FontWeight="SemiBold"
+                           Foreground="#555555" />
+
+                <Grid ColumnDefinitions="100,*"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                      RowSpacing="8">
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="描述"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="0"
+                             Grid.Column="1"
+                             Text="{Binding Description, Mode=TwoWay}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MinHeight="100" 
+                             HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Text="备注"
+                               Foreground="#777777" />
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Text="{Binding Note, Mode=TwoWay}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             MinHeight="100" 
+                             HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Text="状态"
+                               Foreground="#777777" />
+                    <ComboBox Grid.Row="2"
+                              Grid.Column="1"
+                              ItemsSource="{Binding StatusOptions}"
+                              SelectedItem="{Binding ChapterStatus, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:Status">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="0"
+                               Text="创建于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="3"
+                               Grid.Column="1"
+                               Text="{Binding CreatedAt}"
+                               TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="0"
+                               Text="更新于"
+                               Foreground="#777777" />
+                    <TextBlock Grid.Row="4"
+                               Grid.Column="1"
+                               Text="{Binding UpdatedAt}"
+                               TextWrapping="Wrap" />
+
+                </Grid>
+                
+                <Button Content="保存"
+                        Command="{Binding SaveCommand}"
+                        HorizontalAlignment="Stretch"
+                        Padding="24,8" />
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel IsVisible="{Binding !HasSelectedRow}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+
+            <TextBlock Text="行详情"
+                       FontSize="20"
+                       FontWeight="SemiBold" />
+
+            <TextBlock Text="选中一行后显示"
+                       Foreground="#888888" />
+
+        </StackPanel>
+
+    </Grid>
+    
+</UserControl>

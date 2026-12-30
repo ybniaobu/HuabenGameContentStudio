@@ -1,0 +1,97 @@
+using Microsoft.Extensions.DependencyInjection;
+using Huaben.Desktop.Data;
+using Huaben.Desktop.Services;
+using Huaben.Desktop.ViewModels.Commands;
+
+namespace Huaben.Desktop.ViewModels;
+
+public partial class MainViewModel : ViewModelBase
+{
+    public ProjectCommands ProjectCommands { get; }
+    
+    public TabSelectionViewModel TabSelection { get; }
+    public ConsoleViewModel Console { get; }
+    public StatusBarViewModel StatusBar { get; }
+    
+    public StartViewModel Start { get; }
+    public ProjectViewModel Project { get; }
+    public DataTableViewModel DataTable { get; }
+    public SceneGraphViewModel SceneGraph { get; }
+    public NodeGraphViewModel NodeGraph { get; }
+    public BakeViewModel Bake { get; }
+    
+    public MainViewModel()
+    {
+        ProjectSessionService projectSessionService = new();
+        ConsoleService consoleService = new();
+        AvaloniaFilePicker filePicker = new();
+        
+        ProjectDataService projectDataService = new();
+        ChapterDataService chapterDataService = new();
+        CharacterDataService characterDataService = new();
+        SceneDataService sceneDataService = new();
+        SceneLinkDataService sceneLinkDataService = new();
+        LineDataService lineDataService = new();
+        LineLinkDataService lineLinkDataService = new();
+
+        ProjectCommands = new(filePicker, projectSessionService, consoleService);
+        TabSelection = new();
+        Console = new(consoleService);
+        StatusBar = new();
+        
+        Start = new(ProjectCommands);
+        Project = new(projectSessionService, projectDataService, consoleService);
+        DataTable = new();
+        SceneGraph = new(projectSessionService, sceneDataService, sceneLinkDataService, consoleService);
+        NodeGraph = new(projectSessionService, lineDataService, lineLinkDataService, consoleService);
+        Bake = new(filePicker, projectSessionService, projectDataService, consoleService);
+    }
+
+    [ActivatorUtilitiesConstructor]
+    public MainViewModel(
+        ProjectCommands projectCommands,
+        TabSelectionViewModel tabSelection,
+        ConsoleViewModel console,
+        StatusBarViewModel statusBar,
+        StartViewModel start,
+        ProjectViewModel project,
+        DataTableViewModel dataTable,
+        SceneGraphViewModel sceneGraph,
+        NodeGraphViewModel nodeGraph,
+        BakeViewModel bake,
+        ProjectSessionService projectSessionService)
+    {
+        ProjectCommands = projectCommands;
+        TabSelection = tabSelection;
+        Console = console;
+        StatusBar = statusBar;
+        Start = start;
+        Project = project;
+        DataTable = dataTable;
+        SceneGraph = sceneGraph;
+        NodeGraph = nodeGraph;
+        Bake = bake;
+        
+        _projectSessionService = projectSessionService;
+        _projectSessionService.ProjectOpened += OnProjectOpened;
+        _projectSessionService.ProjectClosed += OnProjectClosed;
+    }
+    
+    // ================================================================================
+    // 状态
+    // ================================================================================
+    
+    private readonly ProjectSessionService _projectSessionService;
+    
+    public bool IsProjectOpen => _projectSessionService.IsProjectOpened;
+    
+    private void OnProjectOpened()
+    {
+        OnPropertyChanged(nameof(IsProjectOpen));
+    }
+    
+    private void OnProjectClosed()
+    {
+        OnPropertyChanged(nameof(IsProjectOpen));
+    }
+}

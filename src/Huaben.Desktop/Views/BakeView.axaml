@@ -1,0 +1,256 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:Huaben.Desktop.Models"
+             xmlns:vm="using:Huaben.Desktop.ViewModels"
+             xmlns:services="using:Huaben.Desktop.Services"
+             xmlns:converters="using:Huaben.Desktop.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="800"
+             x:Class="Huaben.Desktop.Views.BakeView"
+             x:DataType="vm:BakeViewModel">
+    
+    <UserControl.Resources>
+        <converters:BakeIssueSeverityBrushConverter x:Key="BakeIssueSeverityBrushConverter" />
+    </UserControl.Resources>
+    
+    <Grid Background="White">
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1*" MinWidth="220" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="4*" MinWidth="600" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左栏：烘焙设置 -->
+        <Border Grid.Column="0"
+                Padding="20">
+
+            <StackPanel Spacing="16">
+
+                <TextBlock Text="烘焙设置"
+                           FontSize="16"
+                           FontWeight="SemiBold" />
+                
+                <Grid ColumnDefinitions="90,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      RowSpacing="12">
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="输出格式"
+                               Foreground="#777777" />
+
+                    <ComboBox Grid.Row="0"
+                              Grid.Column="1"
+                              ItemsSource="{Binding OutputFormatOptions}"
+                              SelectedItem="{Binding OutputFormat, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:OutputFormat">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Text="运行时布局"
+                               Foreground="#777777" />
+
+                    <ComboBox Grid.Row="1"
+                              Grid.Column="1"
+                              ItemsSource="{Binding RuntimeLayoutOptions}"
+                              SelectedItem="{Binding RuntimeLayout, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:RuntimeLayout">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Grid.Row="2"
+                               Grid.Column="0"
+                               Text="Binary 布局"
+                               Foreground="#777777" />
+
+                    <ComboBox Grid.Row="2"
+                              Grid.Column="1"
+                              ItemsSource="{Binding BinaryLayoutOptions}"
+                              SelectedItem="{Binding BinaryLayout, Mode=TwoWay}"
+                              IsEnabled="{Binding IsBinaryEnabled}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:BinaryLayout">
+                                <TextBlock Text="{Binding Converter={StaticResource EnumDisplayConverter}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                </Grid>
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+
+                    <Button Content="校验"
+                            Command="{Binding ValidateCommand}"
+                            Width="120"
+                            MinWidth="80"
+                            Padding="24,8"
+                            HorizontalContentAlignment="Center"/>
+
+                    <Button Content="烘焙"
+                            Command="{Binding BakeCommand}"
+                            Width="120"
+                            MinWidth="80"
+                            Padding="24,8"
+                            HorizontalContentAlignment="Center"/>
+
+                </StackPanel>
+
+            </StackPanel>
+
+        </Border>
+
+        <Border Grid.Column="1"
+                Background="#E5E5E5"
+                IsHitTestVisible="False" />
+
+        <GridSplitter Grid.Column="1"
+                      Width="10"
+                      HorizontalAlignment="Center"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="Transparent"
+                      Cursor="SizeWestEast"
+                      ZIndex="1" />
+
+        <!-- 右栏：校验与烘焙 -->
+        <Border Grid.Column="2"
+                Padding="20">
+
+            <Grid RowDefinitions="1*,2*"
+                  RowSpacing="16">
+
+                <!-- 上半：校验选项 -->
+                <Grid Grid.Row="0"
+                      RowDefinitions="Auto,*"
+                      RowSpacing="16">
+
+                    <TextBlock Grid.Row="0"
+                               Text="校验选项"
+                               FontSize="16"
+                               FontWeight="SemiBold" />
+
+                    <Border Grid.Row="1"
+                            BorderBrush="#EEEEEE"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="12">
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+
+                            <ItemsControl ItemsSource="{Binding Rules}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"
+                                                   ItemWidth="180" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BakeRuleOption">
+                                        <CheckBox Content="{Binding DisplayName}"
+                                                  IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                                  HorizontalAlignment="Stretch"
+                                                  Margin="0,4,0,4" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                        </ScrollViewer>
+
+                    </Border>
+
+                </Grid>
+
+                <!-- 下半：校验信息 -->
+                <Grid Grid.Row="1"
+                      RowDefinitions="Auto,*"
+                      RowSpacing="16">
+
+                    <TextBlock Grid.Row="0"
+                               Text="校验信息"
+                               FontSize="16"
+                               FontWeight="SemiBold" />
+
+                    <Border Grid.Row="1"
+                            BorderBrush="#EEEEEE"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="12">
+
+                        <Grid>
+
+                            <TextBlock Text="暂无校验信息"
+                                       IsVisible="{Binding !HasValidationIssues}"
+                                       Foreground="#888888"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" />
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+
+                                <ItemsControl ItemsSource="{Binding ValidationIssues}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="services:BakeIssue">
+                                            <Border BorderBrush="#EEEEEE"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="0,6">
+
+                                                <Grid ColumnDefinitions="48,*">
+
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding SeverityText}"
+                                                               Foreground="{Binding Severity, Converter={StaticResource BakeIssueSeverityBrushConverter}}"
+                                                               FontWeight="SemiBold"
+                                                               VerticalAlignment="Top" />
+
+                                                    <StackPanel Grid.Column="1"
+                                                                Orientation="Horizontal"
+                                                                Spacing="2">
+
+                                                        <SelectableTextBlock Text="{Binding EntityInfo}"
+                                                                             Foreground="#777777"
+                                                                             FontSize="11" />
+
+                                                        <SelectableTextBlock Text="{Binding Message}"
+                                                                             Foreground="#222222"
+                                                                             TextWrapping="Wrap" />
+
+                                                    </StackPanel>
+
+                                                </Grid>
+
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                            </ScrollViewer>
+
+                        </Grid>
+
+                    </Border>
+
+                </Grid>
+
+            </Grid>
+
+        </Border>
+
+    </Grid>
+    
+</UserControl>

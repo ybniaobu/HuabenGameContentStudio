@@ -1,0 +1,121 @@
+{
+  "project": {
+    "name": "灰烬王冠：余烬之誓",
+    "author": "YGame Narrative Demo",
+    "version": "1.0.0",
+    "default_locale": "zh_cn",
+    "fallback_locale": "en_us",
+    "output_format": "json",
+    "runtime_layout": "adjacency",
+    "binary_layout": "edge_set"
+  },
+  "chapters": [
+    {
+      "id": "ch01",
+      "title": {
+        "zh_cn": "余烬觉醒"
+      }
+    },
+    {
+      "id": "ch02",
+      "title": {
+        "zh_cn": "无冕之冠"
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "char0001",
+      "name": {
+        "zh_cn": "伊岚"
+      },
+      "portrait": null,
+      "color": "#D7A54B",
+      "type": "player"
+    },
+    {
+      "id": "char0002",
+      "name": {
+        "zh_cn": "瑟琳"
+      },
+      "portrait": null,
+      "color": "#B05C78",
+      "type": "main"
+    },
+    {
+      "id": "char0003",
+      "name": {
+        "zh_cn": "奥德里克"
+      },
+      "portrait": null,
+      "color": "#4F86A6",
+      "type": "main"
+    },
+    {
+      "id": "char0004",
+      "name": {
+        "zh_cn": "卡西安"
+      },
+      "portrait": null,
+      "color": "#C49A52",
+      "type": "main"
+    },
+    {
+      "id": "char0005",
+      "name": {
+        "zh_cn": "涅娅"
+      },
+      "portrait": null,
+      "color": "#7C9A5C",
+      "type": "supporting"
+    },
+    {
+      "id": "char0006",
+      "name": {
+        "zh_cn": "格鲁姆"
+      },
+      "portrait": null,
+      "color": "#8B6F55",
+      "type": "supporting"
+    },
+    {
+      "id": "char0007",
+      "name": {
+        "zh_cn": "维瑟尔"
+      },
+      "portrait": null,
+      "color": "#7C4D8C",
+      "type": "main"
+    },
+    {
+      "id": "char0008",
+      "name": {
+        "zh_cn": "黎赛尔"
+      },
+      "portrait": null,
+      "color": "#B8B2A2",
+      "type": "supporting"
+    },
+    {
+      "id": "char0009",
+      "name": {
+        "zh_cn": "芙蕾"
+      },
+      "portrait": null,
+      "color": "#D58A5A",
+      "type": "supporting"
+    },
+    {
+      "id": "char0010",
+      "name": {
+        "zh_cn": "余烬低语"
+      },
+      "portrait": null,
+      "color": "#E07A3A",
+      "type": "narrator"
+    }
+  ],
+  "variables": {},
+  "conditions": {},
+  "effects": {}
+}

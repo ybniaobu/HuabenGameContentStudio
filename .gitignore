@@ -33,6 +33,24 @@ artifacts/
 *.coveragexml
 coverage*.xml
 coverage*.json
+*.cobertura.xml
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Extra IDE caches
+*.userosscache
+*.rsuser
+*.VC.db
+*.VC.opendb
 
 # Unity project leftovers, in case Unity is opened at the repository root
 /.utmp/

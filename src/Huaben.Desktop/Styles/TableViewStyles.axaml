@@ -1,0 +1,51 @@
+﻿<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <Design.PreviewWith>
+        <Border Padding="20"
+                Background="White">
+            <TableView Width="1000" Height="200">
+                <TableView.Columns>
+                    <TableViewColumn Header="uid" Width="80" />
+                    <TableViewColumn Header="id" Width="80" />
+                    <TableViewColumn Header="name" Width="120" />
+                    <TableViewColumn Header="description" Width="160" />
+                    <TableViewColumn Header="note" Width="160" />
+                </TableView.Columns>
+            </TableView>
+        </Border>
+    </Design.PreviewWith>
+    
+    <Style Selector="TableView">
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TableViewCell">
+        <Setter Property="BorderBrush" Value="#D9D9D9" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TableViewColumnHeader">
+        <Setter Property="Background" Value="#F2F2F2" />
+        <Setter Property="BorderBrush" Value="#D0D0D0" />
+        <Setter Property="BorderThickness" Value="0,0,0,0" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TableViewRow">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="BorderThickness" Value="0,0,0,0"/>
+    </Style>
+
+    <!-- <Style Selector="TableViewCell:pointerover"> -->
+    <!--     <Setter Property="Background" Value="#F5F5F5" /> -->
+    <!-- </Style> -->
+    
+</Styles>

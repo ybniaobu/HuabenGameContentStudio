@@ -1,0 +1,22 @@
+{
+    "name": "Huaben.Unity.Editor",
+    "rootNamespace": "Huaben.Unity.Editor",
+    "references": [
+        "Huaben.Unity",
+        "UnityEngine.UI",
+        "UnityEditor.UI",
+        "Unity.Timeline",
+        "Unity.Timeline.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

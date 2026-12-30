@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Huaben.Desktop.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="1000"
+             x:Class="Huaben.Desktop.Views.StartView"
+             x:DataType="vm:StartViewModel">
+    
+    <Grid Background="White">
+        <Border Width="560"
+                Padding="36"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="White"
+                BorderBrush="#E5E5E5"
+                BorderThickness="1"
+                CornerRadius="8">
+
+            <StackPanel Spacing="16">
+
+                <TextBlock Text="Huaben Game Content Studio"
+                           FontSize="28"
+                           FontWeight="SemiBold" />
+
+                <TextBlock Text="叙事编辑器"
+                           FontSize="14"
+                           Foreground="#666666" />
+
+                <StackPanel Spacing="8" Margin="0,12,0,0">
+
+                    <Button Content="新建项目"
+                            Command="{Binding Commands.NewProjectCommand}"
+                            HorizontalAlignment="Stretch" />
+
+                    <Button Content="打开项目"
+                            Command="{Binding Commands.OpenProjectCommand}"
+                            HorizontalAlignment="Stretch" />
+
+                </StackPanel>
+
+                <TextBlock Text="最近项目"
+                           Margin="0,16,0,0"
+                           FontWeight="SemiBold" />
+
+                <Border Padding="12"
+                        Background="#FAFAFA"
+                        BorderBrush="#EEEEEE"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                    <TextBlock Text="暂无最近项目"
+                               Foreground="#888888" />
+                </Border>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

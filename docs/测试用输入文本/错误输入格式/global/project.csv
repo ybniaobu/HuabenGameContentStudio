@@ -1,2 +1,0 @@
-name,author,version,default_locale,locale,output_format,runtime_layout,binary_layout,description,create_time
-,test,0.0.1,fr_fr,"[{""id"": ""zh_cn"", ""display_name"": ""简体中文""}, {""id"": ""zh_cn"", ""display_name"": ""重复语言""}]",xml,tree,packed,故意写错,not-a-time
