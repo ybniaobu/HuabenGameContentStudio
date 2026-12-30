@@ -1,6 +1,10 @@
 # 运行时（C#）
 
-```csharp
+**TODO: 待更新文档**
+
+这里的代码是示意性的，实际实现中可能会有更多细节。
+
+``` C#
 public sealed class DialogueGraph
 {
     public readonly string[] Ids;

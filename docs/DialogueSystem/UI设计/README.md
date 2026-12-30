@@ -1,5 +1,7 @@
 # Avalonia 编辑器 UI 设计
 
+**TODO：待更新文档**
+
 ## 当前范围
 
 - 编辑器是独立的 Avalonia 桌面应用。

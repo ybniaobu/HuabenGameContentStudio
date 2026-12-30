@@ -1,6 +1,8 @@
 # Unity 对话系统 UI
 
-本文档描述 Unity 侧对话系统 UGUI 的整体设计。目标是用轻量的 MVP 和分层 UIService，让对话 UI 能接入整个游戏的 UI 体系，而不是只做一个单独的演示脚本。
+本文档描述 Unity 侧对话系统 UGUI 的整体设计。目标是用轻量的 MVP 和分层 UIService，让对话 UI 能接入整个游戏的 UI 体系。
+
+**TODO: 待补充完整、简化和更新**
 
 ## 目标和原则
 
@@ -8,8 +10,7 @@
 - UGUI 只负责显示和接收用户操作；
 - `DialoguePresenter` 负责把 `DialogueRunner` 的状态转换为 View 的显示；
 - `UIService` 负责整个 UI 层面的打开、关闭、层级和输入互斥；
-- 不使用全局事件总线，不引入重型 UI 框架；
-- 刷新以事件和 dirty flag 为主，不在 `Update` 中每帧重建界面。
+- 刷新以事件为主，或者考虑 dirty flag 在 `Update` 中重建界面。
 
 ## 整体分层
 
@@ -145,13 +146,13 @@ public interface IDialogueView
 ```text
 View 显示时：
     view 事件订阅
-    runner.EnterChoice 订阅
-    调用 Refresh() 刷新当前状态
+    runner（model 层）事件订阅
+    刷新当前状态
 
 View 隐藏时：
     取消 View 事件订阅
-    取消 runner.EnterChoice 订阅
-    清理选项显示
+    取消 runner（model 层）事件订阅
+    清理当前状态、选项显示等
 ```
 
 主要流程：

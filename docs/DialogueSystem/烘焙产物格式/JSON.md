@@ -37,11 +37,6 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
 | `name` | string | 项目名称 |
 | `author` | string | 项目开发者 |
 | `version` | string | 项目版本 |
-| `default_locale` | string | 工作语言，如 `zh_cn` |
-| `fallback_locale` | string | 回退语言，如 `en_us` |
-| `output_format` | string | `json` / `sqlite` / `binary` |
-| `runtime_layout` | string | `adjacency` / `csr` |
-| `binary_layout` | string | `edge_set` / `csr`，仅 `binary` 有效 |
 
 ### chapters
 
@@ -129,12 +124,7 @@ JSON 产物的字段以 [对话数据结构.md](../对话数据结构.md) 为准
   "project": {
     "name": "雨夜",
     "author": "YGame Narrative Team",
-    "version": "0.4.0",
-    "default_locale": "zh_cn",
-    "fallback_locale": "en_us",
-    "output_format": "json",
-    "runtime_layout": "adjacency",
-    "binary_layout": "edge_set"
+    "version": "0.4.0"
   },
   "chapters": [
     {
